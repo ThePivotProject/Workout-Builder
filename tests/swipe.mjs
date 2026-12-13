@@ -34,6 +34,27 @@ try {
     await page.goto(process.env.BASE_URL || "http://localhost:3000");
     await page.getByText("Training hub").waitFor();
     await check("home");
+    const icon = await page
+      .locator('link[rel="apple-touch-icon"]')
+      .evaluate((el) => el.href);
+    assert.equal((await page.request.get(icon)).status(), 200);
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "share", {
+        value: async (data) => (window.shared = data),
+      }),
+    );
+    await click("Add to Home Screen");
+    await page
+      .getByRole("dialog")
+      .getByText(/Safari/)
+      .waitFor();
+    await page.screenshot({ path: "/tmp/install-" + width + ".png" });
+    await click("Share app link");
+    assert.deepEqual(await page.evaluate(() => window.shared), {
+      title: "GRIT",
+      url: new URL("./", page.url()).href,
+    });
+    await click("Close");
     assert.ok(
       await page
         .locator(".stadium img")

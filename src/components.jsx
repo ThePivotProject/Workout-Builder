@@ -3,6 +3,7 @@ import { Photos } from "./photos";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Dumbbell,
+  Share,
   CalendarDays,
   Layers,
   ArrowUpRight,
@@ -52,6 +53,7 @@ export function Home({ go }) {
       <div className="section">
         <h2>Training hub</h2>
         <i />
+        <HomeScreen />
       </div>
       <div className="tiles">
         {[Dumbbell, CalendarDays, Layers].map((Icon, i) => (
@@ -456,6 +458,72 @@ export function Detail({ e, level = 1, athlete = false }) {
             </div>
           ))}{" "}
       </Deck>
+    </>
+  );
+}
+
+function HomeScreen() {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const url = new URL("./", location.href).href;
+  const installed =
+    navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  async function share() {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "GRIT", url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setMessage("Link copied");
+    } catch (e) {
+      if (e.name !== "AbortError") setMessage(url);
+    }
+  }
+  return (
+    <>
+      <button
+        className="home-link"
+        onClick={() => {
+          setMessage("");
+          setOpen(true);
+        }}
+      >
+        <Share size={15} />
+        {installed ? "Share GRIT" : "Add to Home Screen"}
+      </button>
+      {open && (
+        <Modal close={() => setOpen(false)}>
+          <div className="install">
+            <img src="./grit-180.png" width="66" height="66" alt="GRIT" />
+            <h2>{installed ? "Share GRIT" : "Add to Home Screen"}</h2>
+            <ol>
+              <li>
+                Open GRIT in <b>Safari</b> on your iPhone.
+              </li>
+              <li>
+                Tap <b>Share</b> <Share size={16} />. If hidden, tap the three
+                dots first.
+              </li>
+              <li>
+                Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.
+              </li>
+            </ol>
+            <p>
+              On Android, open the browser menu and choose Install app or Add to
+              Home screen.
+            </p>
+            <button className="hot" onClick={share}>
+              <Share />
+              {navigator.share ? "Share app link" : "Copy app link"}
+            </button>
+            <p role="status">
+              {message ||
+                "Only the app link is shared. Saved plans stay in this browser."}
+            </p>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

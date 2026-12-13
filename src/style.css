@@ -918,3 +918,50 @@ fieldset button {
     bottom: 10%;
   }
 }
+.home-link {
+  font-size: 12px;
+  min-height: 40px;
+  padding: 5px 10px;
+  gap: 6px;
+  background: #121212;
+}
+.home-link svg,
+.install svg {
+  color: var(--accent);
+  vertical-align: middle;
+}
+.home-link svg {
+  width: 16px;
+}
+.install {
+  max-width: 425px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.install img {
+  border-radius: 15px;
+  margin-bottom: 10px;
+}
+.install li {
+  margin: 10px 0;
+}
+.install ol {
+  padding-left: 20px;
+}
+.install .hot svg {
+  color: inherit;
+}
+dialog:has(.install) {
+  width: min(470px, 94vw);
+}
+@media (max-width: 680px) {
+  .section:has(.home-link) {
+    gap: 6px;
+    margin: 5px 0;
+  }
+  .home-link {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+}
+@media(max-width:680px){.stadium{margin-top:4px}.section:has(.home-link){margin:3px 0}}

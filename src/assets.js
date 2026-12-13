@@ -8,6 +8,9 @@ export const editorial = ["hero", "card0", "card1", "card2"].map((name) => ({
 for (const file of [
   "grit.webp",
   "grit-icon.png",
+  "grit-180.png",
+  "grit-192.png",
+  "grit-512.png",
   "stadium.webp",
   "field.webp",
   "earned.webp",
