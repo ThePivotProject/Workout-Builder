@@ -1,56 +1,407 @@
-import {Photos} from './photos'
-import React,{useState,useRef,useEffect} from 'react'
-import {Dumbbell,CalendarDays,Layers,ArrowUpRight,ArrowRight,Bookmark,FolderOpen,X,Plus,} from 'lucide-react'
-import {library,roles,sports,levels,places,phases,gearList,goals,matches,variations} from './library'
-import {weekDays} from './program'
-import {eligible} from './rules'
-export const nav=['Home','Workout Builder','Program Builder','Exercise Library','Saved Workouts','Saved Programs']
-export function Home({go}){
-return <><section className="hero"><div className="eyebrow">Athlete training program</div><h1>Already a<br/>step ahead<span>.</span></h1><button className="hot" onClick={()=>go(1)}>Build a workout <ArrowRight/></button></section>
-<div className="section"><h2>Training hub</h2><i/></div>
-<div className="tiles">{[Dumbbell,CalendarDays,Layers].map((Icon,i)=><button key={i} onClick={()=>go(i+1)} style={{backgroundImage:'linear-gradient(90deg,#101010 0%,#101010eb 29%,#10101022 90%),url(./card'+i+'.webp)'}}><Icon/><strong>{nav[i+1].split(' ')[0]}<br/>{nav[i+1].split(' ')[1]}</strong><ArrowUpRight/></button>)}</div>
-<div className="row saved">{[Bookmark,FolderOpen].map((Icon,i)=><button key={i} onClick={()=>go(i+4)}><Icon/>{nav[i+4]}<ArrowRight/></button>)}</div></>
+import { Photos } from "./photos";
+import React, { useState, useRef, useEffect } from "react";
+import {
+  Dumbbell,
+  CalendarDays,
+  Layers,
+  ArrowUpRight,
+  ArrowRight,
+  Bookmark,
+  FolderOpen,
+  X,
+  Plus,
+} from "lucide-react";
+import {
+  library,
+  roles,
+  sports,
+  levels,
+  places,
+  phases,
+  gearList,
+  goals,
+  matches,
+  variations,
+} from "./library";
+import { weekDays } from "./program";
+import { eligible } from "./rules";
+export const nav = [
+  "Home",
+  "Workout Builder",
+  "Program Builder",
+  "Exercise Library",
+  "Saved Workouts",
+  "Saved Programs",
+];
+export function Home({ go }) {
+  return (
+    <>
+      <section className="hero">
+        <div className="eyebrow">Athlete training program</div>
+        <h1>
+          Already a<br />
+          step ahead<span>.</span>
+        </h1>
+        <button className="hot" onClick={() => go(1)}>
+          Build a workout <ArrowRight />
+        </button>
+      </section>
+      <div className="section">
+        <h2>Training hub</h2>
+        <i />
+      </div>
+      <div className="tiles">
+        {[Dumbbell, CalendarDays, Layers].map((Icon, i) => (
+          <button
+            key={i}
+            onClick={() => go(i + 1)}
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg,#101010 0%,#101010eb 29%,#10101022 90%),url(./card" +
+                i +
+                ".webp)",
+            }}
+          >
+            <Icon />
+            <strong>
+              {nav[i + 1].split(" ")[0]}
+              <br />
+              {nav[i + 1].split(" ")[1]}
+            </strong>
+            <ArrowUpRight />
+          </button>
+        ))}
+      </div>
+      <div className="row saved">
+        {[Bookmark, FolderOpen].map((Icon, i) => (
+          <button key={i} onClick={() => go(i + 4)}>
+            <Icon />
+            {nav[i + 4]}
+            <ArrowRight />
+          </button>
+        ))}
+      </div>
+    </>
+  );
 }
-export function Field({label,value,set,options,type='text',...props}){
- const change=e=>set(typeof value==='number'?Number(e.target.value):e.target.value)
- return <label>{label}{options?<select value={value} onChange={change}>{options.map(x=><option key={x} value={x}>{x||'All'}</option>)}</select>:<input type={type} value={value} onChange={change} {...props}/>}</label>
+export function Field({ label, value, set, options, type = "text", ...props }) {
+  const change = (e) =>
+    set(typeof value === "number" ? Number(e.target.value) : e.target.value);
+  return (
+    <label>
+      {label}
+      {options ? (
+        <select value={value} onChange={change}>
+          {options.map((x) => (
+            <option key={x} value={x}>
+              {x || "All"}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input type={type} value={value} onChange={change} {...props} />
+      )}
+    </label>
+  );
 }
-function Chips({label,list,value,set}){
- return <fieldset><legend>{label}</legend>{list.map(v=><button key={v} type="button" aria-pressed={value.includes(v)} onClick={()=>set(value.includes(v)?value.filter(x=>x!==v):[...value,v])}>{v}</button>)}</fieldset>
+function Chips({ label, list, value, set }) {
+  return (
+    <fieldset>
+      <legend>{label}</legend>
+      {list.map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={value.includes(v)}
+          onClick={() =>
+            set(
+              value.includes(v) ? value.filter((x) => x !== v) : [...value, v],
+            )
+          }
+        >
+          {v}
+        </button>
+      ))}
+    </fieldset>
+  );
 }
-const distinct=k=>[...new Set(library.map(e=>e[k]))].sort()
-export function Setup({program,p,set,submit,extend}){
- const field=(key,label,options,extra={})=><Field {...{label,options,value:p[key],set:v=>set({...p,[key]:v,...(key==='sport'?{role:roles[v].split(' ')[0]}:{})})}} {...extra}/>
- const chips=(key,label,list)=><Chips {...{label,list,value:p[key],set:v=>set({...p,[key]:v})}}/>
- return <form onSubmit={e=>{e.preventDefault();submit(false)}} className="setup">
- <section><h3>01 &nbsp; Athlete profile</h3><div className="grid">{field('name',program?'Program name':'Athlete or workout name',null,{placeholder:program?'Preseason':'New workout'})}{field('age','Age',Array.from({length:10},(_,i)=>9+i))}{field('sport','Sport',sports)}{field('role','Position',roles[p.sport].split(' '))}{field('experience','Experience',levels)}{field('place','Environment',places)}</div>
- <h3>02 &nbsp; Training goals</h3><div className="grid">{field('goal','Primary goal',goals)}{field('secondary','Secondary goal',goals)}{field('focus','Training focus',phases)}{field('minutes','Duration · minutes',[10,15,20,25,30,35,45,60])}</div>
- {chips('gear','Equipment & support · bodyweight included',gearList)}</section>
- <section><h3>03 &nbsp; Readiness</h3><div className="grid">{field('ready','Readiness',['Ready','Low energy','Pain or injury'])}{field('proximity','Practice / competition',['Clear','Within 24 hours','Just finished'])}</div>
- {chips('exclude','Exclude movement patterns',distinct('pattern'))}
- {program&&<><h3>04 &nbsp; Weekly schedule</h3><div className="grid">{field('weeks','Weeks',[2,3,4,5,6])}{field('days','Sessions per week',[1,2,3,4])}{field('recovery','Recovery',['Balanced','Light'])}</div>{chips('practice','Practice days',weekDays)}{chips('games','Competition days',weekDays)}</>}
- {extend&&<p>Session one retains your exercise edits and notes.</p>}
- {p.ready==='Pain or injury'?<p role="alert">Stop training and review with a coach. Do not resume through pain.</p>:<div className="row"><button className="hot">Generate {program?'program':'workout'} <ArrowRight/></button>{!program&&<button type="button" onClick={()=>submit(true)}>Build manually</button>}</div>}</section></form>
+const distinct = (k) => [...new Set(library.map((e) => e[k]))].sort();
+export function Setup({ program, p, set, submit, extend }) {
+  const field = (key, label, options, extra = {}) => (
+    <Field
+      {...{
+        label,
+        options,
+        value: p[key],
+        set: (v) =>
+          set({
+            ...p,
+            [key]: v,
+            ...(key === "sport" ? { role: roles[v].split(" ")[0] } : {}),
+          }),
+      }}
+      {...extra}
+    />
+  );
+  const chips = (key, label, list) => (
+    <Chips
+      {...{ label, list, value: p[key], set: (v) => set({ ...p, [key]: v }) }}
+    />
+  );
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit(false);
+      }}
+      className="setup"
+    >
+      <section>
+        <h3>01 &nbsp; Athlete profile</h3>
+        <div className="grid">
+          {field(
+            "name",
+            program ? "Program name" : "Athlete or workout name",
+            null,
+            { placeholder: program ? "Preseason" : "New workout" },
+          )}
+          {field(
+            "age",
+            "Age",
+            Array.from({ length: 10 }, (_, i) => 9 + i),
+          )}
+          {field("sport", "Sport", sports)}
+          {field("role", "Position", roles[p.sport].split(" "))}
+          {field("experience", "Experience", levels)}
+          {field("place", "Environment", places)}
+        </div>
+        <h3>02 &nbsp; Training goals</h3>
+        <div className="grid">
+          {field("goal", "Primary goal", goals)}
+          {field("secondary", "Secondary goal", goals)}
+          {field("focus", "Training focus", phases)}
+          {field(
+            "minutes",
+            "Duration · minutes",
+            [10, 15, 20, 25, 30, 35, 45, 60],
+          )}
+        </div>
+        {chips("gear", "Equipment & support · bodyweight included", gearList)}
+      </section>
+      <section>
+        <h3>03 &nbsp; Readiness</h3>
+        <div className="grid">
+          {field("ready", "Readiness", [
+            "Ready",
+            "Low energy",
+            "Pain or injury",
+          ])}
+          {field("proximity", "Practice / competition", [
+            "Clear",
+            "Within 24 hours",
+            "Just finished",
+          ])}
+        </div>
+        {p.place === "Home" && (
+          <button
+            type="button"
+            aria-pressed={!!p.shortHome}
+            onClick={() => set({ ...p, shortHome: !p.shortHome })}
+          >
+            Allow a shorter home option · up to 10 min
+          </button>
+        )}
+        {chips("exclude", "Exclude movement patterns", distinct("pattern"))}
+        {program && (
+          <>
+            <h3>04 &nbsp; Weekly schedule</h3>
+            <div className="grid">
+              {field("weeks", "Weeks", [2, 3, 4, 5, 6])}
+              {field("days", "Sessions per week", [1, 2, 3, 4])}
+              {field("recovery", "Recovery", ["Balanced", "Light"])}
+            </div>
+            {chips("practice", "Practice days", weekDays)}
+            {chips("games", "Competition days", weekDays)}
+          </>
+        )}
+        {extend && <p>Session one retains your exercise edits and notes.</p>}
+        {p.ready === "Pain or injury" ? (
+          <p role="alert">
+            Stop training and review with a coach. Do not resume through pain.
+          </p>
+        ) : (
+          <div className="row">
+            <button className="hot">
+              Generate {program ? "program" : "workout"} <ArrowRight />
+            </button>
+            {!program && (
+              <button type="button" onClick={() => submit(true)}>
+                Build manually
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+    </form>
+  );
 }
-export function Modal({close,children}){
- const ref=useRef()
- useEffect(()=>{ref.current.showModal()},[])
- return <dialog ref={ref} onCancel={close}><button className="close" aria-label="Close" onClick={close}><X/></button>{children}</dialog>
+export function Modal({ close, children }) {
+  const ref = useRef();
+  useEffect(() => {
+    ref.current.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} onCancel={close}>
+      <button className="close" aria-label="Close" onClick={close}>
+        <X />
+      </button>
+      {children}
+    </dialog>
+  );
 }
-export function Catalog({onAdd,p,swap,used=[]}){
- const [f,set]=useState({query:''}),[detail,show]=useState(null)
- const field=(k,label,options)=><Field key={k} label={label} value={f[k]||''} options={options&&['',...options]} set={v=>set({...f,[k]:v})}/>
- const list=library.filter(e=>matches(e,f)&&!used.includes(e.id)&&(!swap||eligible(e,p)&&e.id!==swap))
- return <><div className="grid">{field('query','Search exercises')}{field('category','Category',phases)}</div>
- <details><summary>More filters</summary><div className="grid">{field('sports','Sport',sports)}{field('roles','Position',[...new Set(Object.values(roles).join(' ').split(' '))])}{field('muscle','Muscle',[...new Set([...distinct('primary'),...distinct('secondary')])].sort())}{field('pattern','Pattern',distinct('pattern'))}{field('gear','Equipment',distinct('gear'))}{field('difficulty','Experience',levels)}{field('places','Environment',places)}{field('objective','Objective',goals)}</div></details>
- <p>{list.length} exercises {swap?'· eligible replacements':''}</p><div className="list">{list.map(e=><article key={e.id}><button className="grow" onClick={()=>show(e)}><small>{e.category}</small>{e.name}<small>{e.gear} · {e.age}+</small></button><button disabled={p&&!eligible(e,p)} aria-label={'Add '+e.name} onClick={()=>onAdd(e)}><Plus/></button></article>)}</div>
- {detail&&<Modal close={()=>show(null)}><Detail e={detail}/><button className="hot" disabled={p&&!eligible(detail,p)} onClick={()=>{show(null);onAdd(detail)}}>{swap?'Replace exercise':p?'Add to session':'Start workout with exercise'}</button></Modal>}</>
+export function Catalog({ onAdd, p, swap, used = [] }) {
+  const [f, set] = useState({ query: "" }),
+    [detail, show] = useState(null);
+  const field = (k, label, options) => (
+    <Field
+      key={k}
+      label={label}
+      value={f[k] || ""}
+      options={options && ["", ...options]}
+      set={(v) => set({ ...f, [k]: v })}
+    />
+  );
+  const list = library.filter(
+    (e) =>
+      matches(e, f) &&
+      !used.includes(e.id) &&
+      (!swap || (eligible(e, p) && e.id !== swap)),
+  );
+  return (
+    <>
+      <div className="grid">
+        {field("query", "Search exercises")}
+        {field("category", "Category", phases)}
+      </div>
+      <details>
+        <summary>More filters</summary>
+        <div className="grid">
+          {field("sports", "Sport", sports)}
+          {field("roles", "Position", [
+            ...new Set(Object.values(roles).join(" ").split(" ")),
+          ])}
+          {field(
+            "muscle",
+            "Muscle",
+            [
+              ...new Set([...distinct("primary"), ...distinct("secondary")]),
+            ].sort(),
+          )}
+          {field("pattern", "Pattern", distinct("pattern"))}
+          {field("gear", "Equipment", distinct("gear"))}
+          {field("difficulty", "Experience", levels)}
+          {field("places", "Environment", places)}
+          {field("objective", "Objective", goals)}
+        </div>
+      </details>
+      <p>
+        {list.length} exercises {swap ? "· eligible replacements" : ""}
+      </p>
+      <div className="list">
+        {list.map((e) => (
+          <article key={e.id}>
+            <button className="grow" onClick={() => show(e)}>
+              <small>{e.category}</small>
+              {e.name}
+              <small>
+                {e.gear} · {e.age}+
+              </small>
+            </button>
+            <button
+              disabled={p && !eligible(e, p)}
+              aria-label={"Add " + e.name}
+              onClick={() => onAdd(e)}
+            >
+              <Plus />
+            </button>
+          </article>
+        ))}
+      </div>
+      {detail && (
+        <Modal close={() => show(null)}>
+          <Detail e={detail} />
+          <button
+            className="hot"
+            disabled={p && !eligible(detail, p)}
+            onClick={() => {
+              show(null);
+              onAdd(detail);
+            }}
+          >
+            {swap
+              ? "Replace exercise"
+              : p
+                ? "Add to session"
+                : "Start workout with exercise"}
+          </button>
+        </Modal>
+      )}
+    </>
+  );
 }
-export function Detail({e,level=1,athlete=false}){
- const [v,set]=useState(level)
- return <><small>{e.category} / {e.pattern}</small><h2>{e.name}</h2>
- <Photos exercise={e}/>
- <div className="row">{variations.map((x,i)=><button key={x} disabled={athlete&&i>level} aria-pressed={i===v} onClick={()=>set(i)}>{x}</button>)}</div>
- <h3>{[e.easy,e.name,e.hard][v]}</h3><p>{e.start}. {e.action}. {e.finish}.</p>
- {Object.entries({'Coaching cue':e.cue,'Watch for':e.mistake,'Performance':e.benefit,'Muscles':e.primary+' · '+e.secondary,'Safety':e.safety,'Setup':e.gear+(e.pattern==='read'&&e.gear==='Ball'?' + Partner':'')+' · '+e.places.join(', ')+' · '+e.age+'+ · '+e.difficulty,'Dose':e.sets+' × '+(e.reps?e.reps+' reps':e.seconds+'s')+' · '+e.rest+'s rest · '+e.intensity}).map(([k,x])=><p key={k}><b>{k}</b> &nbsp; {x}</p>)}</>
+export function Detail({ e, level = 1, athlete = false }) {
+  const [v, set] = useState(level);
+  return (
+    <>
+      <small>
+        {e.category} / {e.pattern}
+      </small>
+      <h2>{e.name}</h2>
+      <Photos exercise={e} />
+      <div className="row">
+        {variations.map((x, i) => (
+          <button
+            key={x}
+            disabled={athlete && i > level}
+            aria-pressed={i === v}
+            onClick={() => set(i)}
+          >
+            {x}
+          </button>
+        ))}
+      </div>
+      <h3>{[e.easy, e.name, e.hard][v]}</h3>
+      <p>
+        {e.start}. {e.action}. {e.finish}.
+      </p>
+      {Object.entries({
+        "Coaching cue": e.cue,
+        "Watch for": e.mistake,
+        Performance: e.benefit,
+        Muscles: e.primary + " · " + e.secondary,
+        Safety: e.safety,
+        Setup:
+          e.gear +
+          (e.pattern === "read" && e.gear === "Ball" ? " + Partner" : "") +
+          " · " +
+          e.places.join(", ") +
+          " · " +
+          e.age +
+          "+ · " +
+          e.difficulty,
+        Dose:
+          e.sets +
+          " × " +
+          (e.reps ? e.reps + " reps" : e.seconds + "s") +
+          " · " +
+          e.rest +
+          "s rest · " +
+          e.intensity,
+      }).map(([k, x]) => (
+        <p key={k}>
+          <b>{k}</b> &nbsp; {x}
+        </p>
+      ))}
+    </>
+  );
 }

@@ -1,56 +1,390 @@
-import React,{useState,useEffect} from 'react'
-import {createRoot} from 'react-dom/client'
-import {Menu,UserRound,ChevronDown,ArrowLeft,Bookmark,ArrowRight} from 'lucide-react'
-import {Home,Setup,Catalog,Field,Modal,nav} from './components'
-import {Editor} from './editor'
-import {roles} from './library'
-import {initial} from './workout'
-import {build} from './program'
-import {prescription,eligible} from './rules'
-import {identity,db} from './auth'
-import {load,write} from './storage'
-import '@fontsource/barlow-condensed/latin-800-italic.css'
-import '@fontsource/inter/latin-500.css'
-import './style.css'
-function App(){
- const [page,route]=useState(0),[user,login]=useState(),[data,store]=useState(),[popup,open]=useState(),[msg,notify]=useState(''),[plan,set]=useState(),[index,select]=useState(0),[p,configure]=useState(initial),[base,seed]=useState(),[swap,pick]=useState(-1),[mode,toggle]=useState(false),[assignment,active]=useState()
- const athlete=mode||user?.kind==='athlete'
- async function run(fn){try{await fn()}catch(e){notify(e.message)}}
- useEffect(()=>{if(!db)run(async()=>{login(await identity());store(await load())})},[])
- useEffect(()=>{const t=setTimeout(()=>notify(''),4500);return()=>clearTimeout(t)},[msg])
- const toast=msg&&<button className="toast" role="status" onClick={()=>notify('')}>{msg}</button>
- if(!data)return <main>{toast}{!db?'Loading local library…':<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{const u=await identity(f.get('email'),f.get('password'));login(u);store(await load());route(u.kind==='coach'?0:7)})}}><h1>GRIT</h1><label>Email<input name="email" type="email" required/></label><label>Password<input name="password" type="password" required/></label><button className="hot">Sign in</button></form>}</main>
- function go(n){route(n);open(null);seed(null);window.scrollTo(0,0);if(n===7)run(async()=>store(await load()))}
- function edit(a){set(a);select(0);go(6)}
- function add(e){
- if(!plan){
- const q={...initial,place:e.places[0],sport:e.sports[0]||initial.sport,role:e.roles[0],gear:[...new Set([...initial.gear,e.gear])]}
- if(!roles[q.sport].split(" ").includes(q.role))q.role=roles[q.sport].split(" ")[0];const a=build(q,false,null,true);a.sessions[0].items.push(prescription(e,q));edit(a);return
- }
- const a=structuredClone(plan),s=a.sessions[index]
- if(!eligible(e,s.p))return notify('Exercise conflicts with session limits')
- s.items.splice(popup==='pick'&&swap>=0?swap:s.items.length,popup==='pick'&&swap>=0?1:0,prescription(e,s.p))
- set(a);open(null);route(6)
- }
- function persist(table,row){return run(async()=>{store(await write(table,row));open(null);notify(table==='plans'?'Plan saved':table==='reports'?'Check-in recorded':'Approved snapshot assigned');if(table==='plans')set(row.body);if(table==='reports')go(7)})}
- const links=athlete?[7]:[0,1,2,3,4,5]
- const link=i=><button key={i} aria-current={page===i?'page':undefined} onClick={()=>go(i)}>{nav[i]||'Assignments'}</button>
- const title=nav[page]||(page===6?plan.name:'Assignments')
- const saved=data.plans.filter(x=>x.body.program===(page===5))
- return <><header><div className="bar"><button aria-label="Menu" className="mobile" onClick={()=>open('nav')}><Menu/></button><button className="logo" onClick={()=>go(athlete?7:0)}>GRIT</button><nav>{links.map(link)}</nav><button className="profile" onClick={()=>open('profile')}><UserRound/>{athlete?'Athlete':'Coach'}<ChevronDown size={15}/></button></div></header>
- <main>{page!==0&&<div className="section"><button aria-label="Back" onClick={()=>go(athlete?7:0)}><ArrowLeft/></button><h2>{title}</h2>{plan&&!athlete&&page!==6&&<button onClick={()=>go(6)}>Resume session</button>}</div>}
- {page===0&&<Home go={go}/>}
- {[1,2].includes(page)&&<Setup program={page===2} extend={base} p={p} set={configure} submit={manual=>run(()=>edit(build(p,page===2,base,manual)))}/>}
- {page===3&&<><p>{plan?'Add to '+plan.name+' · '+plan.sessions[index].day+' · unavailable choices conflict with session limits.':'Choose + to create a session with this exercise.'}</p><Catalog used={plan?.sessions[index].items.map(x=>x.id)} p={plan?.sessions[index].p} onAdd={add}/></>}
- {[4,5].includes(page)&&<>{!saved.length&&<p>No plans saved here yet.</p>}{saved.map(({body:a})=><button className="entry" key={a.id} onClick={()=>edit(a)}><Bookmark/>{a.name} · {a.sessions.length} sessions <ArrowRight/></button>)}<button className="hot" onClick={()=>go(page-3)}>New {page===4?'workout':'program'}</button></>}
- {page===6&&<Editor key={plan.id+index} {...{plan,set,index,select,athlete}} pick={i=>{pick(i);open('pick')}} save={a=>persist('plans',{id:a.id,body:a})} extend={()=>{go(2);seed(plan.sessions[0]);configure({...plan.p,name:plan.name+' program'})}} assign={()=>open('assign')} report={body=>persist('reports',{id:crypto.randomUUID(),assignment,body})}/>}
- {page===7&&<>{!data.assignments.length&&<p>No approved assignments yet.</p>}{data.assignments.map(a=><section key={a.id}><h3>{a.body.name}</h3><p>{a.athlete}</p>{athlete&&(data.reports.some(r=>r.assignment===a.id&&r.body.ready==='Pain or injury')?<p>Paused for coach review. Wait for a new assignment.</p>:<button onClick={()=>{active(a.id);edit(a.body)}}>View training</button>)}{data.reports.filter(r=>r.assignment===a.id).map(({id,body:r})=><p key={id}>Session {Number(r.index)+1} · {String(r.ready)} · {String(r.feedback)} {Object.entries(r.done||{}).map(([k,v])=>' · #'+(+k+1)+' '+v)}</p>)}</section>)}</>}
- <footer>{!db&&'Local demo · fictional data only'} {!db&&!athlete&&<a href="./prototype.html">Legacy saves</a>}{plan&&page===0&&!athlete&&<button onClick={()=>go(6)}>Resume {plan.name}</button>}</footer></main>
- {popup&&<Modal close={()=>open(null)}>
- {popup==='nav'&&<div className="menu">{links.map(link)}</div>}
- {popup==='profile'&&<div className="menu"><h2>{athlete?'Athlete':'Coach'}</h2>{link(7)}{!db?<button onClick={()=>{toggle(!mode);set(null);go(mode?0:7)}}>Switch to {mode?'coach':'athlete'} demo</button>:<button onClick={async()=>{await db.auth.signOut();location.reload()}}>Sign out</button>}</div>}
- {popup==='pick'&&<><h2>{swap>=0?'Swap':'Add'} exercise</h2><Catalog used={plan.sessions[index].items.map(x=>x.id)} onAdd={add} swap={plan.sessions[index].items[swap]?.id} p={plan.sessions[index].p}/></>}
- {popup==='assign'&&<><h2>Approve & assign</h2><p>Confirm readiness, technique and coach review. All plan notes are shared. Later edits require reassignment.</p>{!user.roster.length&&'No athletes linked.'}{user.roster.map(id=><button key={id} onClick={()=>persist('assignments',{id:crypto.randomUUID(),athlete:id,body:plan})}>Approve for {id}</button>)}</>}
- </Modal>}{toast}</>
+import React, { useState, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Menu,
+  UserRound,
+  ChevronDown,
+  ArrowLeft,
+  Bookmark,
+  ArrowRight,
+} from "lucide-react";
+import { Home, Setup, Catalog, Field, Modal, nav } from "./components";
+import { Editor } from "./editor";
+import { roles } from "./library";
+import { initial } from "./workout";
+import { build } from "./program";
+import { prescription, eligible } from "./rules";
+import { identity, db } from "./auth";
+import { load, write } from "./storage";
+import "@fontsource/barlow-condensed/latin-800-italic.css";
+import "@fontsource/inter/latin-500.css";
+import "./style.css";
+function App() {
+  const [page, route] = useState(0),
+    [user, login] = useState(),
+    [data, store] = useState(),
+    [popup, open] = useState(),
+    [msg, notify] = useState(""),
+    [plan, set] = useState(),
+    [index, select] = useState(0),
+    [p, configure] = useState(initial),
+    [base, seed] = useState(),
+    [swap, pick] = useState(-1),
+    [mode, toggle] = useState(false),
+    [assignment, active] = useState();
+  const athlete = mode || user?.kind === "athlete";
+  async function run(fn) {
+    try {
+      await fn();
+    } catch (e) {
+      notify(e.message);
+    }
+  }
+  useEffect(() => {
+    if (!db)
+      run(async () => {
+        login(await identity());
+        store(await load());
+      });
+  }, []);
+  useEffect(() => {
+    const t = setTimeout(() => notify(""), 4500);
+    return () => clearTimeout(t);
+  }, [msg]);
+  const toast = msg && (
+    <button className="toast" role="status" onClick={() => notify("")}>
+      {msg}
+    </button>
+  );
+  if (!data)
+    return (
+      <main>
+        {toast}
+        {!db ? (
+          "Loading local library…"
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.target);
+              run(async () => {
+                const u = await identity(f.get("email"), f.get("password"));
+                login(u);
+                store(await load());
+                route(u.kind === "coach" ? 0 : 7);
+              });
+            }}
+          >
+            <h1>GRIT</h1>
+            <label>
+              Email
+              <input name="email" type="email" required />
+            </label>
+            <label>
+              Password
+              <input name="password" type="password" required />
+            </label>
+            <button className="hot">Sign in</button>
+          </form>
+        )}
+      </main>
+    );
+  function go(n) {
+    route(n);
+    open(null);
+    seed(null);
+    window.scrollTo(0, 0);
+    if (n === 7) run(async () => store(await load()));
+  }
+  function edit(a) {
+    set(a);
+    select(0);
+    go(6);
+  }
+  function add(e) {
+    if (!plan) {
+      const q = {
+        ...initial,
+        place: e.places[0],
+        sport: e.sports[0] || initial.sport,
+        role: e.roles[0],
+        gear: [
+          ...new Set([
+            ...initial.gear,
+            ...(e.gear === "Bodyweight" ? [] : [e.gear]),
+          ]),
+        ],
+      };
+      if (!roles[q.sport].split(" ").includes(q.role))
+        q.role = roles[q.sport].split(" ")[0];
+      const a = build(q, false, null, true);
+      a.sessions[0].items.push(prescription(e, q));
+      edit(a);
+      return;
+    }
+    const a = structuredClone(plan),
+      s = a.sessions[index];
+    if (!eligible(e, s.p))
+      return notify("Exercise conflicts with session limits");
+    s.items.splice(
+      popup === "pick" && swap >= 0 ? swap : s.items.length,
+      popup === "pick" && swap >= 0 ? 1 : 0,
+      prescription(e, s.p),
+    );
+    set(a);
+    open(null);
+    route(6);
+  }
+  function persist(table, row) {
+    return run(async () => {
+      store(await write(table, row));
+      open(null);
+      notify(
+        table === "plans"
+          ? "Plan saved"
+          : table === "reports"
+            ? "Check-in recorded"
+            : "Approved snapshot assigned",
+      );
+      if (table === "plans") set(row.body);
+      if (table === "reports") go(7);
+    });
+  }
+  const links = athlete ? [7] : [0, 1, 2, 3, 4, 5];
+  const link = (i) => (
+    <button
+      key={i}
+      aria-current={page === i ? "page" : undefined}
+      onClick={() => go(i)}
+    >
+      {nav[i] || "Assignments"}
+    </button>
+  );
+  const title = nav[page] || (page === 6 ? plan.name : "Assignments");
+  const saved = data.plans.filter((x) => x.body.program === (page === 5));
+  return (
+    <>
+      <header>
+        <div className="bar">
+          <button
+            aria-label="Menu"
+            className="mobile"
+            onClick={() => open("nav")}
+          >
+            <Menu />
+          </button>
+          <button className="logo" onClick={() => go(athlete ? 7 : 0)}>
+            GRIT
+          </button>
+          <nav>{links.map(link)}</nav>
+          <button className="profile" onClick={() => open("profile")}>
+            <UserRound />
+            {athlete ? "Athlete" : "Coach"}
+            <ChevronDown size={15} />
+          </button>
+        </div>
+      </header>
+      <main>
+        {!db && page !== 0 && (
+          <div className="local">
+            Local demo · Use fictional data only. Saves stay in this browser.
+          </div>
+        )}
+        {page !== 0 && (
+          <div className="section">
+            <button aria-label="Back" onClick={() => go(athlete ? 7 : 0)}>
+              <ArrowLeft />
+            </button>
+            <h2>{title}</h2>
+            {plan && !athlete && page !== 6 && (
+              <button onClick={() => go(6)}>Resume session</button>
+            )}
+          </div>
+        )}
+        {page === 0 && <Home go={go} />}
+        {[1, 2].includes(page) && (
+          <Setup
+            program={page === 2}
+            extend={base}
+            p={p}
+            set={configure}
+            submit={(manual) =>
+              run(() => edit(build(p, page === 2, base, manual)))
+            }
+          />
+        )}
+        {page === 3 && (
+          <>
+            <p>
+              {plan
+                ? "Add to " +
+                  plan.name +
+                  " · " +
+                  plan.sessions[index].day +
+                  " · unavailable choices conflict with session limits."
+                : "Choose + to create a session with this exercise."}
+            </p>
+            <Catalog
+              used={plan?.sessions[index].items.map((x) => x.id)}
+              p={plan?.sessions[index].p}
+              onAdd={add}
+            />
+          </>
+        )}
+        {[4, 5].includes(page) && (
+          <>
+            {!saved.length && <p>No plans saved here yet.</p>}
+            {saved.map(({ body: a }) => (
+              <button className="entry" key={a.id} onClick={() => edit(a)}>
+                <Bookmark />
+                {a.name} · {a.sessions.length} sessions <ArrowRight />
+              </button>
+            ))}
+            <button className="hot" onClick={() => go(page - 3)}>
+              New {page === 4 ? "workout" : "program"}
+            </button>
+          </>
+        )}
+        {page === 6 && (
+          <Editor
+            key={plan.id + index}
+            {...{ plan, set, index, select, athlete }}
+            pick={(i) => {
+              pick(i);
+              open("pick");
+            }}
+            save={(a) => persist("plans", { id: a.id, body: a })}
+            extend={() => {
+              go(2);
+              seed(plan.sessions[0]);
+              configure({ ...plan.p, name: plan.name + " program" });
+            }}
+            assign={() => open("assign")}
+            report={(body) =>
+              persist("reports", { id: crypto.randomUUID(), assignment, body })
+            }
+          />
+        )}
+        {page === 7 && (
+          <>
+            {!data.assignments.length && <p>No approved assignments yet.</p>}
+            {data.assignments.map((a) => (
+              <section key={a.id}>
+                <h3>{a.body.name}</h3>
+                <p>{a.athlete}</p>
+                {athlete &&
+                  (data.reports.some(
+                    (r) =>
+                      r.assignment === a.id &&
+                      r.body.ready === "Pain or injury",
+                  ) ? (
+                    <p>Paused for coach review. Wait for a new assignment.</p>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        active(a.id);
+                        edit(a.body);
+                      }}
+                    >
+                      View training
+                    </button>
+                  ))}
+                {data.reports
+                  .filter((r) => r.assignment === a.id)
+                  .map(({ id, body: r }) => (
+                    <p key={id}>
+                      Session {Number(r.index) + 1} · {String(r.ready)}{" "}
+                      {r.short ? " · Short home session" : ""} ·{" "}
+                      {String(r.feedback)}{" "}
+                      {Object.entries(r.done || {}).map(
+                        ([k, v]) =>
+                          " · " +
+                          String(r.names?.[k] || "#" + (+k + 1)) +
+                          " " +
+                          String(v),
+                      )}
+                    </p>
+                  ))}
+              </section>
+            ))}
+          </>
+        )}
+        <footer>
+          {!db && "Local demo · fictional data only"}{" "}
+          {!db && !athlete && <a href="./prototype.html">Legacy saves</a>}
+          {plan && page === 0 && !athlete && (
+            <button onClick={() => go(6)}>Resume {plan.name}</button>
+          )}
+        </footer>
+      </main>
+      {popup && (
+        <Modal close={() => open(null)}>
+          {popup === "nav" && <div className="menu">{links.map(link)}</div>}
+          {popup === "profile" && (
+            <div className="menu">
+              <h2>{athlete ? "Athlete" : "Coach"}</h2>
+              {link(7)}
+              {!db ? (
+                <button
+                  onClick={() => {
+                    toggle(!mode);
+                    set(null);
+                    go(mode ? 0 : 7);
+                  }}
+                >
+                  Switch to {mode ? "coach" : "athlete"} demo
+                </button>
+              ) : (
+                <button
+                  onClick={async () => {
+                    await db.auth.signOut();
+                    location.reload();
+                  }}
+                >
+                  Sign out
+                </button>
+              )}
+            </div>
+          )}
+          {popup === "pick" && (
+            <>
+              <h2>{swap >= 0 ? "Swap" : "Add"} exercise</h2>
+              <Catalog
+                used={plan.sessions[index].items.map((x) => x.id)}
+                onAdd={add}
+                swap={plan.sessions[index].items[swap]?.id}
+                p={plan.sessions[index].p}
+              />
+            </>
+          )}
+          {popup === "assign" && (
+            <>
+              <h2>Approve & assign</h2>
+              <p>
+                Confirm readiness, technique and coach review. All plan notes
+                are shared. Later edits require reassignment.
+              </p>
+              {!user.roster.length && "No athletes linked."}
+              {user.roster.map((id) => (
+                <button
+                  key={id}
+                  onClick={() =>
+                    persist("assignments", {
+                      id: crypto.randomUUID(),
+                      athlete: id,
+                      body: plan,
+                    })
+                  }
+                >
+                  Approve for {id}
+                </button>
+              ))}
+            </>
+          )}
+        </Modal>
+      )}
+      {toast}
+    </>
+  );
 }
-createRoot(document.getElementById('root')).render(<App/>)
+createRoot(document.getElementById("root")).render(<App />);

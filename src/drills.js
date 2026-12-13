@@ -1,5 +1,5 @@
 // pattern, optional gear and setup, name | action | easier | harder
-export const rows=`
+export const rows = `
 #PRIME
 ankle Ankle rocks|Drive knee over middle toes, heel heavy|Short glide|Pause at end range
 ankle:seat Ankle alphabet|Trace letters with one floating foot|Trace a line|Write small lowercase letters
@@ -187,4 +187,4 @@ rotate:back Knee rolls|Let bent knees drift side to side with shoulders heavy|Sm
 hip:seat Butterfly release|Bring soles together letting knees relax outward|Feet further away|Tip forward slightly
 core:seat Side bend|Reach one arm over head keeping both sit bones down|Hand on hip|Breathe into open ribs
 shoulder Forearm release|Extend arm and gently draw fingers back then relax|Elbow bent|Straighten gradually
-`
+`;
