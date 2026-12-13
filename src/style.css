@@ -849,10 +849,10 @@ fieldset button {
   object-fit: cover;
 }
 .stadium .hot {
-  transition: background-color .18s;
+  transition: background-color 0.18s;
   position: absolute;
   bottom: 8%;
-  left: 26%;
+  left: 20%;
   transform: translateX(-50%);
   min-height: clamp(38px, 4vw, 50px);
 }
@@ -873,7 +873,7 @@ fieldset button {
     aspect-ratio: auto;
     height: auto;
     max-height: clamp(234px, calc(100svh - 470px), 390px);
-    object-position: center 44%;
+    object-position: center 58%;
   }
   .stadium .hot {
     position: static;
@@ -882,5 +882,39 @@ fieldset button {
     width: 100%;
     justify-content: space-between;
     border-radius: 0;
+  }
+}
+@media (min-width: 681px) {
+  .stadium h1 {
+    aspect-ratio: 2.65;
+    position: relative;
+    background: #03060a;
+  }
+  .stadium h1:after {
+    content: "";
+    position: absolute;
+    inset: 12% auto 28% 4%;
+    width: 32%;
+    background: url("/grit.webp") center/contain no-repeat;
+    filter: contrast(1.25);
+    mix-blend-mode: screen;
+  }
+  .stadium img {
+    position: absolute;
+    right: 0;
+    width: 62%;
+    height: 100%;
+    object-position: center 58%;
+    mask-image: linear-gradient(to right, transparent, #000 8%);
+  }
+  .stadium .hot {
+    bottom: 13%;
+  }
+}
+@media (min-width: 681px) and (max-width: 920px) {
+  .stadium .hot {
+    padding: 0 12px;
+    gap: 10px;
+    bottom: 10%;
   }
 }

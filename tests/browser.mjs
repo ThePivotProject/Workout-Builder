@@ -18,7 +18,7 @@ try {
   assert.ok(
     await page
       .locator(".stadium img")
-      .evaluate((img) => img.currentSrc.endsWith("stadium.webp")),
+      .evaluate((img) => img.currentSrc.endsWith("earned.webp")),
   );
   for (const width of [1440, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });

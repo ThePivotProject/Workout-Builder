@@ -41,7 +41,7 @@ try {
           (img) =>
             img.complete &&
             img.naturalWidth > 0 &&
-            img.currentSrc.endsWith("field.webp"),
+            img.currentSrc.endsWith("earned.webp"),
         ),
     );
     await click("Build a workout");

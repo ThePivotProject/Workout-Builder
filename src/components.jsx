@@ -39,14 +39,11 @@ export function Home({ go }) {
     <>
       <section className="stadium">
         <h1>
-          <picture>
-            <source media="(max-width:680px)" srcSet="./field.webp" />
-            <img
-              fetchPriority="high"
-              src="./stadium.webp"
-              alt="The GRIT. A Pivot Project. Everything is earned."
-            />
-          </picture>
+          <img
+            fetchPriority="high"
+            src="./earned.webp"
+            alt="The GRIT. A Pivot Project. Everything is earned."
+          />
         </h1>
         <button className="hot" onClick={() => go(1)}>
           Build a workout <ArrowRight />
