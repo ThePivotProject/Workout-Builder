@@ -1,0 +1,25 @@
+# Development status
+
+**Fictional-data evaluation build** · Standalone source revision 5714307 on main, based on 081eb56. The gh-pages branch contains the compiled static build. GitHub returned HTTP 403, Resource not accessible by integration, when enabling Pages. To publish the demo, select Settings → Pages → Deploy from a branch → gh-pages → / (root). No live production database is connected.
+
+## Implemented
+
+- Six primary destinations and responsive coach and athlete workflows. Original local save reader retained separately.
+- 180 unique drills with individual instructions and three variations. Counts are PRIME 25, STABILIZE 20, BUILD 35, EXPLODE 25, MOVE 30, ANTICIPATE 30 and RESET 15. Position, muscle, transfer and safety metadata partly derive from shared movement families.
+- Deterministic scoring after eligibility checks, phase ordering, time estimates and reduced workloads. No automatic weekly load increases. The schedule avoids entered practice and game days and reduces demand near games and after training.
+- Manual sessions, workout editing, revision by duplication, program extension, week objectives, independent session editing, local saves, print/PDF, JSON export, assignment snapshots and responses. Shorter home sessions require coach opt-in and eligible approved items.
+- Optional Supabase password client, member-based access policies and an embedded PostgreSQL test harness. No changes to existing Supabase projects.
+
+## Verification
+
+- Seven Node tests passed including a multi-sport generation matrix, timing and restrictions, reduced demand, exercise catalog and search, independent weeks, restricted home sessions and cross-roster PostgreSQL attempts with simulated auth.uid().
+- The compiled subpath build passed Playwright tests using Linux Chromium. Checked home at widths 390, 820 and 1440 and setup, session overview, library and exercise detail at 375, 768 and 1366. Screenshots checked against the supplied image. No physical device or Safari validation.
+- Tested add, remove, reorder, swap, scale back, note persistence after reload and extension, weekly navigation, eight-session JSON export and PDF output, assignment, completion, decline, modification feedback and pain hold. Tested pending-image fallback. Approved photography and runtime failure of an approved image still need validation.
+- Vite builds successfully with nonfatal warnings about ignored lucide-react client directives.
+
+## Before production
+
+- Five generated pairs await independent review. 175 pairs are missing. Zero instructional pairs are approved. See asset-manifest.json. Editorial photos are for navigation only.
+- Have a qualified youth coach review drill mechanics, metadata, equipment, doses, schedule rules and contraindications. Some movements share setup or safety guidance. Schedule suggestions do not measure outside workloads. The client readiness workflow is not medical clearance.
+- Connect an isolated backend and verify real authentication, access revocation and session expiry. Add server-side plan and report validation, enforce holds beyond the UI, harden draft recovery and concurrent edits, and define consent, retention, deletion and audit procedures for minors. Local demo data is neither private nor synchronized.
+- Assignments share the entire plan including notes. No private note partition, invitation service, public sharing link, JSON import, cloud migration of legacy saves or automatic publishing. Export PDF for offline sharing. Approval creates a new snapshot and does not recall older assignments.
