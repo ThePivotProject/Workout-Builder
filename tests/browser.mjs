@@ -12,6 +12,14 @@ try {
     page.getByRole("button", { name, exact: true }).first().click();
   await page.goto(process.env.BASE_URL || "http://localhost:3000");
   await page.getByText("Training hub").waitFor();
+  assert.ok(
+    await page.locator(".logo img").evaluate((img) => img.naturalWidth > 0),
+  );
+  assert.ok(
+    await page
+      .locator(".stadium img")
+      .evaluate((img) => img.currentSrc.endsWith("stadium.webp")),
+  );
   for (const width of [1440, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => document.fonts.ready);

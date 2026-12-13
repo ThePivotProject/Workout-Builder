@@ -175,7 +175,7 @@ function App() {
             <Menu />
           </button>
           <button className="logo" onClick={() => go(athlete ? 7 : 0)}>
-            GRIT
+            <img src="./grit.webp" alt="The GRIT · Home" />
           </button>
           <nav>{links.map(link)}</nav>
           <button className="profile" onClick={() => open("profile")}>

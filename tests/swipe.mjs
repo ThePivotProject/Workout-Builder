@@ -34,6 +34,16 @@ try {
     await page.goto(process.env.BASE_URL || "http://localhost:3000");
     await page.getByText("Training hub").waitFor();
     await check("home");
+    assert.ok(
+      await page
+        .locator(".stadium img")
+        .evaluate(
+          (img) =>
+            img.complete &&
+            img.naturalWidth > 0 &&
+            img.currentSrc.endsWith("field.webp"),
+        ),
+    );
     await click("Build a workout");
     await check("profile");
     const rect = await page.locator(".setup section").boundingBox();
@@ -70,11 +80,9 @@ try {
     await click("Back");
     await click("Exercise Library");
     await check("catalog");
-    await page
-      .getByLabel("Jump to Results")
-      .selectOption({
-        index: (await page.locator(".paging option").count()) - 1,
-      });
+    await page.getByLabel("Jump to Results").selectOption({
+      index: (await page.locator(".paging option").count()) - 1,
+    });
     assert.ok((await page.locator("article").count()) > 0);
     await page.close();
   }

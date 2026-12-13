@@ -37,11 +37,16 @@ export const nav = [
 export function Home({ go }) {
   return (
     <>
-      <section className="hero">
-        <div className="eyebrow">Athlete training program</div>
+      <section className="stadium">
         <h1>
-          Already a<br />
-          step ahead<span>.</span>
+          <picture>
+            <source media="(max-width:680px)" srcSet="./field.webp" />
+            <img
+              fetchPriority="high"
+              src="./stadium.webp"
+              alt="The GRIT. A Pivot Project. Everything is earned."
+            />
+          </picture>
         </h1>
         <button className="hot" onClick={() => go(1)}>
           Build a workout <ArrowRight />

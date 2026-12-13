@@ -19,6 +19,26 @@
       "file": "card2.webp",
       "source": "OpenAI ImageGen · generated for Workout Builder",
       "rights": "Generated output, editorial interface use only"
+    },
+    {
+      "file": "grit.webp",
+      "source": "Owner-supplied GRIT brand artwork",
+      "rights": "Provided for use in Workout Builder branding"
+    },
+    {
+      "file": "grit-icon.png",
+      "source": "Owner-supplied GRIT brand artwork",
+      "rights": "Provided for use in Workout Builder branding"
+    },
+    {
+      "file": "stadium.webp",
+      "source": "Owner-supplied GRIT brand artwork",
+      "rights": "Provided for use in Workout Builder branding"
+    },
+    {
+      "file": "field.webp",
+      "source": "Owner-supplied GRIT brand artwork",
+      "rights": "Provided for use in Workout Builder branding"
     }
   ],
   "drills": {

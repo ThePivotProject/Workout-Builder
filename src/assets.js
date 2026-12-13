@@ -5,6 +5,12 @@ export const editorial = ["hero", "card0", "card1", "card2"].map((name) => ({
   source: generated,
   rights: "Generated output, editorial interface use only",
 }));
+for (const file of ["grit.webp", "grit-icon.png", "stadium.webp", "field.webp"])
+  editorial.push({
+    file,
+    source: "Owner-supplied GRIT brand artwork",
+    rights: "Provided for use in Workout Builder branding",
+  });
 export const candidates = {
   "glute-bridge": ["bridge0.webp", "bridge1.webp"],
   "bird-dog": ["bird0.webp", "bird1.webp"],

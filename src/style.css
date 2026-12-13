@@ -77,23 +77,6 @@ nav button,
   background: none;
   padding: 0;
 }
-.logo {
-  font: bold italic 38px/0.9 Arial;
-  letter-spacing: -3px;
-  transform: skew(-9deg) scaleX(1.12);
-  position: relative;
-  margin: 0 10px;
-}
-.logo:before {
-  content: "";
-  position: absolute;
-  top: -3px;
-  right: -6px;
-  width: 59px;
-  height: 9px;
-  clip-path: polygon(0 100%, 67% 14%, 100% 0, 89% 100%, 84% 48%);
-  background: var(--accent);
-}
 nav {
   gap: clamp(14px, 2.1vw, 34px);
 }
@@ -121,14 +104,6 @@ nav button[aria-current] {
 .print {
   display: none;
 }
-.hero {
-  margin-top: 26px;
-  padding: clamp(32px, 4.3vw, 70px);
-  background: url(/hero.webp) right 30% / cover;
-  border: 1px solid #282828;
-  border-radius: 12px;
-  overflow: hidden;
-}
 .eyebrow,
 small {
   color: var(--accent);
@@ -136,15 +111,6 @@ small {
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 2px;
-}
-.eyebrow:before {
-  content: "";
-  display: inline-block;
-  width: 30px;
-  height: 3px;
-  background: currentColor;
-  vertical-align: middle;
-  margin-right: 12px;
 }
 h1,
 h2,
@@ -398,9 +364,6 @@ small:last-child {
   .list {
     grid-template-columns: 1fr 1fr;
   }
-  .hero {
-    background-position: 65% center;
-  }
 }
 @media (max-width: 680px) {
   .bar {
@@ -418,25 +381,9 @@ small:last-child {
   .profile svg:last-child {
     display: none;
   }
-  .hero {
-    margin-top: 12px;
-    padding: 175px 18px 22px;
-    background-image:
-      linear-gradient(0deg, #060606 0%, transparent 75%), url(/hero.webp);
-    background-size:
-      cover,
-      auto 88%;
-    background-position:
-      center,
-      77% top;
-    background-repeat: no-repeat;
-  }
   h1 {
     font-size: 15vw;
     margin: 10px 0 20px;
-  }
-  .eyebrow {
-    font-size: 10px;
   }
   .hot {
     font-size: 18px;
@@ -715,20 +662,6 @@ fieldset button {
   .bar {
     height: 54px;
   }
-  .hero {
-    margin-top: 10px;
-    padding: clamp(92px, calc(100svh - 650px), 210px) 16px 16px;
-    background-size:
-      cover,
-      auto 100%;
-    background-position:
-      center,
-      82% center;
-  }
-  .hero h1 {
-    font-size: clamp(44px, 6.9svh, 62px);
-    margin: 8px 0 14px;
-  }
   .hero .hot {
     min-height: 42px;
   }
@@ -840,9 +773,6 @@ fieldset button {
   }
 }
 @media screen and (max-height: 730px) and (max-width: 680px) {
-  .hero {
-    padding-top: 75px;
-  }
   .tiles button {
     padding: 7px 13px;
   }
@@ -851,9 +781,6 @@ fieldset button {
   }
   .section {
     margin: 8px 0;
-  }
-  .eyebrow {
-    font-size: 9px;
   }
 }
 .days {
@@ -891,5 +818,69 @@ fieldset button {
   footer button {
     font-size: 12px;
     min-height: 36px;
+  }
+}
+
+.logo img {
+  width: 134px;
+  display: block;
+  mix-blend-mode: screen;
+}
+.logo {
+  isolation: isolate;
+  background: #0d0d0e;
+}
+.stadium {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  margin: 20px 0 0;
+  border-radius: 12px;
+  background: #06080c;
+}
+.stadium h1 {
+  margin: 0;
+  line-height: 0;
+}
+.stadium img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3;
+  object-fit: cover;
+}
+.stadium .hot {
+  transition: background-color .18s;
+  position: absolute;
+  bottom: 8%;
+  left: 26%;
+  transform: translateX(-50%);
+  min-height: clamp(38px, 4vw, 50px);
+}
+@media (max-width: 1100px) {
+  .logo img {
+    width: 110px;
+  }
+  .stadium .hot {
+    bottom: 5%;
+    font-size: 17px;
+  }
+}
+@media (max-width: 680px) {
+  .stadium {
+    margin-top: 8px;
+  }
+  .stadium img {
+    aspect-ratio: auto;
+    height: auto;
+    max-height: clamp(234px, calc(100svh - 470px), 390px);
+    object-position: center 44%;
+  }
+  .stadium .hot {
+    position: static;
+    transform: none;
+    min-height: 44px;
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 0;
   }
 }
