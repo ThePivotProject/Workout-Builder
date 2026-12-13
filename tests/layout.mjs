@@ -13,7 +13,7 @@ try {
     page.getByRole("button", { name, exact: true }).first().click();
   for (const width of [375, 768, 1366]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("http://localhost:3000");
+    await page.goto(process.env.BASE_URL || "http://localhost:3000");
     async function shot(name) {
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: "/tmp/" + name + width + ".png" });

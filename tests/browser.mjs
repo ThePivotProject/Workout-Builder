@@ -10,7 +10,7 @@ try {
   page.on("pageerror", console.error);
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
-  await page.goto("http://localhost:3000");
+  await page.goto(process.env.BASE_URL || "http://localhost:3000");
   await page.getByText("Training hub").waitFor();
   for (const width of [1440, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -71,6 +71,15 @@ try {
   await click("Approve for Demo athlete");
   await click("Coach");
   await click("Switch to athlete demo");
+  await click("View training");
+  await page.getByLabel("Readiness").selectOption("Ready");
+  await page.getByLabel("Response").first().selectOption("Completed");
+  await page.getByLabel("Response").nth(1).selectOption("Declined");
+  await page
+    .getByLabel("Feedback or modification request")
+    .fill("Need an alternative");
+  await click("Send check-in");
+  await page.getByText(/Need an alternative.*Completed.*Declined/).waitFor();
   await click("View training");
   await page.getByLabel("Readiness").selectOption("Pain or injury");
   assert.equal(await cards.count(), 0);

@@ -120,3 +120,11 @@ test("short home sessions require opt-in and keep approved prescriptions", () =>
     [],
   );
 });
+test("recovery intent overrides power and lower priority strength goals", () => {
+  const p = { ...initial, goal: "Recovery", focus: "EXPLODE" };
+  assert.ok(
+    workout(p).every(
+      (x) => !byId[x.id].loaded && byId[x.id].intensity !== "Brisk",
+    ),
+  );
+});

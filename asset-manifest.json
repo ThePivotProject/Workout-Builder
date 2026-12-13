@@ -100,11 +100,11 @@
       "status": "missing"
     },
     "glute-bridge": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/bridge0.webp",
+      "finish": "review/bridge1.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "clamshell": {
       "start": null,
@@ -205,11 +205,11 @@
       "status": "missing"
     },
     "bird-dog": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/bird0.webp",
+      "finish": "review/bird1.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "forearm-plank": {
       "start": null,
@@ -352,11 +352,11 @@
       "status": "pending"
     },
     "single-leg-rdl": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/hinge0.webp",
+      "finish": "review/hinge1.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "romanian-deadlift": {
       "start": null,

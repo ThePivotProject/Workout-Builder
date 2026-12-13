@@ -1,3 +1,4 @@
+import { transfer } from "./coaching.js";
 import { rows } from "./drills.js";
 export const roles = {
   Softball: "Pitcher Hitter Catcher Infielder Outfielder",
@@ -170,17 +171,8 @@ export const library = rows
             : category === "BUILD" || reactive
               ? "Moderate"
               : "Easy",
-        benefit:
-          category === "RESET"
-            ? "Ease out of training with controlled breathing"
-            : reactive
-              ? "Read early signals and choose a response before moving"
-              : objective +
-                " for " +
-                rolesHere.join(" / ").toLowerCase() +
-                " movement through " +
-                pattern +
-                " practice",
+        benefit: transfer[pattern][0],
+        prevention: transfer[pattern][1],
         safety:
           (loaded
             ? "Coach checks equipment and selects light resistance. "
@@ -209,7 +201,10 @@ export const matches = (e, f) =>
     ([k, v]) =>
       !v ||
       (k === "query"
-        ? e.name.toLowerCase().includes(v.toLowerCase())
+        ? e.name
+            .toLowerCase()
+            .replaceAll("-", "")
+            .includes(v.toLowerCase().trim().replaceAll("-", ""))
         : k === "muscle"
           ? [e.primary, e.secondary].includes(v)
           : k === "difficulty"

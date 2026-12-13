@@ -1,6 +1,9 @@
 import { byId, levels } from "./library.js";
 export const gentle = (p) =>
-  p.ready === "Low energy" || p.proximity !== "Clear" || p.recovery === "Light";
+  p.goal === "Recovery" ||
+  p.ready === "Low energy" ||
+  p.proximity !== "Clear" ||
+  p.recovery === "Light";
 export function eligible(e, p) {
   return (
     p.ready !== "Pain or injury" &&

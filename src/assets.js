@@ -6,6 +6,9 @@ export const editorial = ["hero", "card0", "card1", "card2"].map((name) => ({
   rights: "Generated output, editorial interface use only",
 }));
 export const candidates = {
+  "glute-bridge": ["bridge0.webp", "bridge1.webp"],
+  "bird-dog": ["bird0.webp", "bird1.webp"],
+  "single-leg-rdl": ["hinge0.webp", "hinge1.webp"],
   "bodyweight-squat": ["demo0.webp", "demo1.webp"],
   "push-up": ["demo2.webp", "demo3.webp"],
 };

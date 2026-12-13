@@ -274,7 +274,7 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
   const list = library.filter(
     (e) =>
       matches(e, f) &&
-      !used.includes(e.id) &&
+      (!swap || !used.includes(e.id)) &&
       (!swap || (eligible(e, p) && e.id !== swap)),
   );
   return (
@@ -318,7 +318,7 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
               </small>
             </button>
             <button
-              disabled={p && !eligible(e, p)}
+              disabled={used.includes(e.id) || (p && !eligible(e, p))}
               aria-label={"Add " + e.name}
               onClick={() => onAdd(e)}
             >
@@ -332,7 +332,7 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
           <Detail e={detail} />
           <button
             className="hot"
-            disabled={p && !eligible(detail, p)}
+            disabled={used.includes(detail.id) || (p && !eligible(detail, p))}
             onClick={() => {
               show(null);
               onAdd(detail);
@@ -379,6 +379,7 @@ export function Detail({ e, level = 1, athlete = false }) {
         "Watch for": e.mistake,
         Performance: e.benefit,
         Muscles: e.primary + " · " + e.secondary,
+        "Risk reduction": e.prevention,
         Safety: e.safety,
         Setup:
           e.gear +
