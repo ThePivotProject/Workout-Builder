@@ -624,3 +624,272 @@ fieldset button {
     display: none;
   }
 }
+@media screen {
+  .setup,
+  .screen,
+  .deck,
+  main:has(.list),
+  main:has(.entry) {
+    max-width: 790px;
+    margin-inline: auto;
+  }
+  .setup {
+    display: block;
+  }
+  .paging,
+  .tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 12px 0;
+  }
+  .paging button,
+  .tabs button,
+  .filters {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .paging button svg {
+    color: var(--accent);
+  }
+  .paging select {
+    width: auto;
+    font-size: 14px;
+    margin: 0;
+    background: #101011;
+    border: 0;
+    color: var(--accent);
+  }
+  .tabs button {
+    flex: 1;
+  }
+  .deck {
+    touch-action: pan-y pinch-zoom;
+  }
+  .overview {
+    display: block;
+  }
+  .overview button {
+    min-height: 52px;
+  }
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .quick button {
+    flex: auto;
+  }
+  .tools button {
+    flex: 1 1 40%;
+  }
+  footer {
+    margin-top: 12px;
+  }
+  .filters {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  main:has(.list) .section {
+    margin-bottom: 10px;
+  }
+  .deck > div:last-child {
+    animation: slideIn 0.18s ease-out;
+  }
+  .toast {
+    z-index: 5;
+  }
+  @keyframes slideIn {
+    from {
+      opacity: 0.6;
+      transform: translateY(5px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .deck > div:last-child {
+      animation: none;
+    }
+  }
+}
+@media screen and (max-width: 680px) {
+  .bar {
+    height: 54px;
+  }
+  .hero {
+    margin-top: 10px;
+    padding: clamp(92px, calc(100svh - 650px), 210px) 16px 16px;
+    background-size:
+      cover,
+      auto 100%;
+    background-position:
+      center,
+      82% center;
+  }
+  .hero h1 {
+    font-size: clamp(44px, 6.9svh, 62px);
+    margin: 8px 0 14px;
+  }
+  .hero .hot {
+    min-height: 42px;
+  }
+  .tiles {
+    gap: 7px;
+  }
+  .tiles button {
+    padding: 10px 14px;
+  }
+  .tiles strong {
+    font-size: 23px;
+  }
+  .section {
+    margin: 12px 0;
+  }
+  .section h2 {
+    font-size: 25px;
+  }
+  .saved {
+    margin: 9px 0;
+  }
+  .saved button {
+    padding: 7px 3px;
+  }
+  footer {
+    margin: 6px 0;
+    padding: 3px 0;
+    font-size: 11px;
+  }
+  .local {
+    font-size: 11px;
+    padding-top: 6px;
+  }
+  .tabs button,
+  .quick button,
+  .paging button {
+    font-size: 12px;
+    padding: 6px 7px;
+    gap: 4px;
+  }
+  .tabs,
+  .paging,
+  .quick {
+    margin: 8px 0;
+  }
+  .quick .hot {
+    font:
+      500 12px Inter,
+      sans-serif;
+    min-height: 42px;
+    text-transform: none;
+  }
+  .quick svg {
+    width: 16px;
+  }
+  .list {
+    grid-template-columns: 1fr;
+  }
+  .list article {
+    padding: 3px 6px;
+  }
+  .list .grow {
+    font-size: 15px;
+    flex-basis: auto;
+  }
+  .list small {
+    font-size: 9px;
+  }
+  main:has(.list) p {
+    margin: 4px 0;
+    font-size: 12px;
+  }
+  fieldset button {
+    padding: 4px 9px;
+    margin: 4px 4px 0 0;
+    min-height: 36px;
+  }
+  fieldset {
+    margin: 7px 0;
+  }
+  .grid {
+    gap: 3px 8px;
+  }
+  .exercise .row .grow {
+    flex: 1 1 100%;
+    padding: 2px;
+  }
+  .exercise .row button {
+    padding: 6px;
+  }
+  .exercise p {
+    margin: 4px 0;
+  }
+  .exercise .row {
+    margin: 2px 0;
+  }
+  .exercise input,
+  .exercise select {
+    margin-bottom: 3px;
+  }
+  dialog .paging {
+    clear: both;
+  }
+  dialog {
+    max-height: 94dvh;
+  }
+  dialog .grid {
+    clear: both;
+  }
+}
+@media screen and (max-height: 730px) and (max-width: 680px) {
+  .hero {
+    padding-top: 75px;
+  }
+  .tiles button {
+    padding: 7px 13px;
+  }
+  .tiles strong {
+    font-size: 21px;
+  }
+  .section {
+    margin: 8px 0;
+  }
+  .eyebrow {
+    font-size: 9px;
+  }
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.days button {
+  padding: 4px 0;
+  margin-right: 0;
+}
+@media screen and (max-width: 680px) {
+  .exercise {
+    margin-bottom: 4px;
+  }
+  .exercise .row .grow {
+    flex: 1 1 115px;
+  }
+  .exercise .row button[aria-label] {
+    padding: 5px;
+  }
+  .exercise .row {
+    gap: 5px;
+  }
+  .exercise .row button[aria-pressed] {
+    flex: 1;
+    padding: 5px 2px;
+  }
+  .exercise p {
+    font-size: 13px;
+  }
+  .paging select {
+    max-width: 44%;
+  }
+  footer button {
+    font-size: 12px;
+    min-height: 36px;
+  }
+}

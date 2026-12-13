@@ -1,3 +1,4 @@
+import { Deck } from "./deck";
 import React, { useState } from "react";
 import {
   ArrowUp,
@@ -38,6 +39,8 @@ export function Editor({
   athlete,
   report,
 }) {
+  const [panel, tab] = useState(athlete ? "Session" : "Training");
+  const [position, seek] = useState(0);
   const [compact, fold] = useState(!athlete);
   const [detail, show] = useState(null),
     [ready, check] = useState("Check in"),
@@ -60,6 +63,7 @@ export function Editor({
   const move = (j, d) => {
     let a = items.slice();
     a.splice(j + d, 0, ...a.splice(j, 1));
+    seek(j + d);
     update({ items: a });
   };
   const blocked = ready !== "Ready";
@@ -69,52 +73,71 @@ export function Editor({
   return (
     <>
       <div className="screen">
-        {!athlete && (
-          <div className="row tools">
-            <button className="hot" onClick={() => save(plan)}>
-              <Save />
-              Save
+        <div className="tabs">
+          {[
+            ...(plan.program ? ["Schedule"] : []),
+            "Session",
+            "Training",
+            athlete ? "Report" : "Actions",
+          ].map((t) => (
+            <button key={t} aria-pressed={t === panel} onClick={() => tab(t)}>
+              {t}
             </button>
-            <button onClick={() => fold(!compact)}>
-              {compact ? "Edit exercises" : "Overview"}
-            </button>
-            <button
-              onClick={() =>
-                save({
-                  ...plan,
-                  id: crypto.randomUUID(),
-                  name: plan.name + " copy",
-                })
-              }
-            >
-              <Copy />
-              Duplicate
-            </button>
-            <button onClick={() => window.print()}>
-              <Printer />
-              Print / PDF
-            </button>
-            <button onClick={() => exportPlan(plan)}>
-              <Download />
-              Export
-            </button>
-            {!plan.program && (
-              <button onClick={extend}>Extend to program</button>
+          ))}
+        </div>
+        {panel === "Actions" && (
+          <>
+            {warn && (
+              <p role="alert">
+                Week {invalid.week + 1} · {invalid.day} · {warn}
+              </p>
             )}
-            <button disabled={!!warn} onClick={assign}>
-              <Share2 />
-              Approve & assign
-            </button>
-          </div>
+            {!athlete && (
+              <div className="row tools">
+                <button className="hot" onClick={() => save(plan)}>
+                  <Save />
+                  Save
+                </button>
+
+                <button
+                  onClick={() =>
+                    save({
+                      ...plan,
+                      id: crypto.randomUUID(),
+                      name: plan.name + " copy",
+                    })
+                  }
+                >
+                  <Copy />
+                  Duplicate
+                </button>
+                <button onClick={() => window.print()}>
+                  <Printer />
+                  Print / PDF
+                </button>
+                <button onClick={() => exportPlan(plan)}>
+                  <Download />
+                  Export
+                </button>
+                {!plan.program && (
+                  <button onClick={extend}>Extend to program</button>
+                )}
+                <button disabled={!!warn} onClick={assign}>
+                  <Share2 />
+                  Approve & assign
+                </button>
+              </div>
+            )}
+            {!athlete && (
+              <Field
+                label="Plan name"
+                value={plan.name}
+                set={(name) => set({ ...plan, name })}
+              />
+            )}
+          </>
         )}
-        {!athlete && (
-          <Field
-            label="Plan name"
-            value={plan.name}
-            set={(name) => set({ ...plan, name })}
-          />
-        )}
-        {plan.program && (
+        {plan.program && panel === "Schedule" && (
           <>
             <div className="row">
               {plan.objectives.map((a, i) => (
@@ -161,213 +184,269 @@ export function Editor({
             </div>
           </>
         )}
-        <h3>
-          {p.sport} / {p.role} · {Math.ceil(total(items) / 60)} of{" "}
-          {budget(p) / 60} min
-        </h3>
-        <p>
-          Includes 40s per setup and 5s per rep.{" "}
-          {gentle(p)
-            ? "Light session. Keep effort easy."
-            : "Use comfortable effort. Repeat or scale back unless the coach confirms consistent control."}{" "}
-          Check readiness before starting. Stop for pain.
-        </p>
-        {athlete ? (
+        {panel === "Session" && (
           <>
-            <Field
-              label="Readiness"
-              value={ready}
-              options={["Check in", "Ready", "Low energy", "Pain or injury"]}
-              set={check}
-            />
-            {blocked && (
-              <p>
-                Hold training until ready. Report concerns for coach review.
-              </p>
-            )}
-            <p>{s.note}</p>
-            {!blocked && alternative.length > 0 && (
-              <button
-                aria-pressed={short}
-                disabled={Object.keys(done).length > 0}
-                onClick={() => shorten(!short)}
-              >
-                {short ? "Return to full workout" : "Build short home workout"}
-              </button>
-            )}
-          </>
-        ) : (
-          <>
-            <Field
-              label="Session notes"
-              value={s.note}
-              set={(note) => update({ note })}
-            />
-            {warn && (
-              <p role="alert">
-                Assignment paused · Week {invalid.week + 1} {invalid.day} ·{" "}
-                {warn}
-              </p>
-            )}
-          </>
-        )}
-        {compact ? (
-          <div className="overview">
-            {items
-              .reduce((groups, x, j) => {
-                const name = byId[x.id].category;
-                if (groups.at(-1)?.name !== name)
-                  groups.push({ name, rows: [] });
-                groups.at(-1).rows.push(x);
-                return groups;
-              }, [])
-              .map(({ name, rows }, i) => (
-                <section key={i}>
-                  <div className="phase">
-                    <em>{String(i + 1).padStart(2, "0")}</em>
-                    <h3>{name}</h3>
-                    {Math.ceil(total(rows) / 60)} min
-                  </div>
-                  {rows.map((x, j) => (
-                    <button
-                      key={j}
-                      onClick={() =>
-                        show({ e: byId[x.id], level: x.variation })
-                      }
-                    >
-                      {byId[x.id].name}
-                      <small>
-                        {x.sets} × {x.reps || x.seconds + "s"}
-                      </small>
-                    </button>
-                  ))}
-                </section>
-              ))}
-          </div>
-        ) : (
-          (!athlete || !blocked) &&
-          items.map((x, j) => {
-            const e = byId[x.id];
-            const field = (k, label, options) => (
-              <Field
-                label={label}
-                options={options}
-                value={x[k]}
-                set={(v) => edit(j, { [k]: v })}
-              />
-            );
-            return (
-              <section key={j} className="exercise">
-                <div className="row">
-                  <button
-                    className="grow"
-                    onClick={() => show({ e, level: x.variation })}
-                  >
-                    <small>
-                      {String(j + 1).padStart(2, "0")} / {e.category}
-                    </small>
-                    {e.name}
-                  </button>
-                  {!athlete && (
-                    <>
-                      {[
-                        [ArrowUp, "Move up", () => move(j, -1), !j],
-                        [
-                          ArrowDown,
-                          "Move down",
-                          () => move(j, 1),
-                          j === items.length - 1,
-                        ],
-                        [Repeat2, "Swap", () => pick(j)],
-                        [
-                          Trash2,
-                          "Remove",
-                          () =>
-                            update({ items: items.filter((_, i) => i !== j) }),
-                        ],
-                      ].map(([Icon, label, click, disabled]) => (
-                        <button
-                          key={label}
-                          aria-label={label}
-                          title={label}
-                          disabled={disabled}
-                          onClick={click}
-                        >
-                          <Icon />
-                        </button>
-                      ))}
-                    </>
-                  )}
-                </div>
-                {athlete ? (
-                  <>
-                    <p>
-                      {variations[x.variation]} · {x.sets} ×{" "}
-                      {x.reps || x.seconds + " sec"} · rest {x.rest}s · {x.note}
-                    </p>
-                    <Field
-                      label="Response"
-                      value={done[j] || "Pending"}
-                      options={[
-                        "Pending",
-                        "Completed",
-                        "Declined",
-                        "Request modification",
-                      ]}
-                      set={(v) => mark({ ...done, [j]: v })}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <div className="dose">
-                      {field(
-                        "sets",
-                        "Sets",
-                        range(
-                          gentle(p) || p.age < 12 || p.experience === "Beginner"
-                            ? 1
-                            : e.sets,
-                        ),
-                      )}
-                      {e.reps
-                        ? field("reps", "Reps", range(e.reps))
-                        : field("seconds", "Seconds", range(e.seconds, 5))}
-                      {field("rest", "Rest · sec", [e.rest, 75, 90, 120])}
-                      {field("note", "Coach note")}
-                    </div>
-                    <div className="row">
-                      {variations.map((v, i) => (
-                        <button
-                          key={v}
-                          aria-pressed={x.variation === i}
-                          disabled={
-                            i === 2 &&
-                            (gentle(p) ||
-                              p.age < 12 ||
-                              p.experience === "Beginner")
-                          }
-                          onClick={() => {
-                            if (
-                              i !== 2 ||
-                              confirm(
-                                "Has this athlete demonstrated consistent control and received coach approval for this challenge?",
-                              )
-                            )
-                              edit(j, { variation: i, checked: i === 2 });
-                          }}
-                        >
-                          {v}
-                        </button>
-                      ))}
-                    </div>
-                  </>
+            <h3>
+              {p.sport} / {p.role} · {Math.ceil(total(items) / 60)} of{" "}
+              {budget(p) / 60} min
+            </h3>
+            <p>
+              Includes 40s per setup and 5s per rep.{" "}
+              {gentle(p)
+                ? "Light session. Keep effort easy."
+                : "Use comfortable effort. Repeat or scale back unless the coach confirms consistent control."}{" "}
+              Check readiness before starting. Stop for pain.
+            </p>
+            {athlete ? (
+              <>
+                <Field
+                  label="Readiness"
+                  value={ready}
+                  options={[
+                    "Check in",
+                    "Ready",
+                    "Low energy",
+                    "Pain or injury",
+                  ]}
+                  set={check}
+                />
+                {blocked && (
+                  <p>
+                    Hold training until ready. Report concerns for coach review.
+                  </p>
                 )}
-                <p>{[e.easy, e.action, e.hard][x.variation]}</p>
-              </section>
-            );
-          })
+                <p>{s.note}</p>
+                {!blocked && alternative.length > 0 && (
+                  <button
+                    aria-pressed={short}
+                    disabled={Object.keys(done).length > 0}
+                    onClick={() => shorten(!short)}
+                  >
+                    {short
+                      ? "Return to full workout"
+                      : "Build short home workout"}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <Field
+                  label="Session notes"
+                  value={s.note}
+                  set={(note) => update({ note })}
+                />
+                {warn && (
+                  <p role="alert">
+                    Assignment paused · Week {invalid.week + 1} {invalid.day} ·{" "}
+                    {warn}
+                  </p>
+                )}
+              </>
+            )}
+          </>
         )}
-        {athlete ? (
+        {panel === "Training" && (
+          <>
+            {!athlete && (
+              <div className="row quick">
+                <button className="hot" onClick={() => save(plan)}>
+                  <Save />
+                  Save
+                </button>
+                <button onClick={() => fold(!compact)}>
+                  {compact ? "Edit exercises" : "Overview"}
+                </button>
+                <button onClick={() => pick(-1)}>
+                  <Plus />
+                  Add exercise
+                </button>
+              </div>
+            )}
+            {athlete && blocked && (
+              <p>Check readiness under Session before training.</p>
+            )}
+            {!items.length && <p>Add an exercise to begin.</p>}
+            {compact ? (
+              <Deck label="Phase" className="overview" jump>
+                {items
+                  .reduce((groups, x, j) => {
+                    const name = byId[x.id].category;
+                    if (
+                      groups.at(-1)?.name !== name ||
+                      groups.at(-1)?.rows.length === 4
+                    )
+                      groups.push({ name, rows: [] });
+                    groups.at(-1).rows.push(x);
+                    return groups;
+                  }, [])
+                  .map(({ name, rows }, i) => (
+                    <section key={i}>
+                      <div className="phase">
+                        <em>{String(i + 1).padStart(2, "0")}</em>
+                        <h3>{name}</h3>
+                        {Math.ceil(total(rows) / 60)} min
+                      </div>
+                      {rows.map((x, j) => (
+                        <button
+                          key={j}
+                          onClick={() =>
+                            show({ e: byId[x.id], level: x.variation })
+                          }
+                        >
+                          {byId[x.id].name}
+                          <small>
+                            {x.sets} × {x.reps || x.seconds + "s"}
+                          </small>
+                        </button>
+                      ))}
+                    </section>
+                  ))}
+              </Deck>
+            ) : (
+              <Deck label="Exercise" jump page={position} onPage={seek}>
+                {(!athlete || !blocked) &&
+                  items.map((x, j) => {
+                    const e = byId[x.id];
+                    const field = (k, label, options) => (
+                      <Field
+                        label={label}
+                        options={options}
+                        value={x[k]}
+                        set={(v) => edit(j, { [k]: v })}
+                      />
+                    );
+                    return (
+                      <section key={j} className="exercise">
+                        <div className="row">
+                          <button
+                            className="grow"
+                            onClick={() => show({ e, level: x.variation })}
+                          >
+                            <small>
+                              {String(j + 1).padStart(2, "0")} / {e.category}
+                            </small>
+                            {e.name}
+                          </button>
+                          {!athlete && (
+                            <>
+                              {[
+                                [ArrowUp, "Move up", () => move(j, -1), !j],
+                                [
+                                  ArrowDown,
+                                  "Move down",
+                                  () => move(j, 1),
+                                  j === items.length - 1,
+                                ],
+                                [Repeat2, "Swap", () => pick(j)],
+                                [
+                                  Trash2,
+                                  "Remove",
+                                  () =>
+                                    update({
+                                      items: items.filter((_, i) => i !== j),
+                                    }),
+                                ],
+                              ].map(([Icon, label, click, disabled]) => (
+                                <button
+                                  key={label}
+                                  aria-label={label}
+                                  title={label}
+                                  disabled={disabled}
+                                  onClick={click}
+                                >
+                                  <Icon />
+                                </button>
+                              ))}
+                            </>
+                          )}
+                        </div>
+                        {athlete ? (
+                          <>
+                            <p>
+                              {variations[x.variation]} · {x.sets} ×{" "}
+                              {x.reps || x.seconds + " sec"} · rest {x.rest}s ·{" "}
+                              {x.note}
+                            </p>
+                            <Field
+                              label="Response"
+                              value={done[j] || "Pending"}
+                              options={[
+                                "Pending",
+                                "Completed",
+                                "Declined",
+                                "Request modification",
+                              ]}
+                              set={(v) => mark({ ...done, [j]: v })}
+                            />
+                          </>
+                        ) : (
+                          <>
+                            <div className="dose">
+                              {field(
+                                "sets",
+                                "Sets",
+                                range(
+                                  gentle(p) ||
+                                    p.age < 12 ||
+                                    p.experience === "Beginner"
+                                    ? 1
+                                    : e.sets,
+                                ),
+                              )}
+                              {e.reps
+                                ? field("reps", "Reps", range(e.reps))
+                                : field(
+                                    "seconds",
+                                    "Seconds",
+                                    range(e.seconds, 5),
+                                  )}
+                              {field("rest", "Rest · sec", [
+                                e.rest,
+                                75,
+                                90,
+                                120,
+                              ])}
+                              {field("note", "Coach note")}
+                            </div>
+                            <div className="row">
+                              {variations.map((v, i) => (
+                                <button
+                                  key={v}
+                                  aria-pressed={x.variation === i}
+                                  disabled={
+                                    i === 2 &&
+                                    (gentle(p) ||
+                                      p.age < 12 ||
+                                      p.experience === "Beginner")
+                                  }
+                                  onClick={() => {
+                                    if (
+                                      i !== 2 ||
+                                      confirm(
+                                        "Has this athlete demonstrated consistent control and received coach approval for this challenge?",
+                                      )
+                                    )
+                                      edit(j, {
+                                        variation: i,
+                                        checked: i === 2,
+                                      });
+                                  }}
+                                >
+                                  {v}
+                                </button>
+                              ))}
+                            </div>
+                          </>
+                        )}
+                        <p>{[e.easy, e.action, e.hard][x.variation]}</p>
+                      </section>
+                    );
+                  })}
+              </Deck>
+            )}
+          </>
+        )}
+        {athlete && panel === "Report" && (
           <>
             <Field
               label="Feedback or modification request"
@@ -391,11 +470,6 @@ export function Editor({
               Send check-in
             </button>
           </>
-        ) : (
-          <button className="hot" onClick={() => pick(-1)}>
-            <Plus />
-            Add exercise
-          </button>
         )}
         {detail && (
           <Modal close={() => show(null)}>

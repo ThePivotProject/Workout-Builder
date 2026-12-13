@@ -5,7 +5,7 @@
     "dev": "vite",
     "test": "node --test",
     "check": "node manifest.js && node --test && vite build",
-    "browser": "node tests/browser.mjs && node tests/layout.mjs"
+    "browser": "node tests/browser.mjs && node tests/layout.mjs && node tests/swipe.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

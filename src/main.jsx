@@ -1,3 +1,4 @@
+import { Deck } from "./deck";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -204,6 +205,7 @@ function App() {
         {page === 0 && <Home go={go} />}
         {[1, 2].includes(page) && (
           <Setup
+            key={page}
             program={page === 2}
             extend={base}
             p={p}
@@ -234,12 +236,14 @@ function App() {
         {[4, 5].includes(page) && (
           <>
             {!saved.length && <p>No plans saved here yet.</p>}
-            {saved.map(({ body: a }) => (
-              <button className="entry" key={a.id} onClick={() => edit(a)}>
-                <Bookmark />
-                {a.name} · {a.sessions.length} sessions <ArrowRight />
-              </button>
-            ))}
+            <Deck size={5} jump>
+              {saved.map(({ body: a }) => (
+                <button className="entry" key={a.id} onClick={() => edit(a)}>
+                  <Bookmark />
+                  {a.name} · {a.sessions.length} sessions <ArrowRight />
+                </button>
+              ))}
+            </Deck>
             <button className="hot" onClick={() => go(page - 3)}>
               New {page === 4 ? "workout" : "program"}
             </button>
@@ -268,54 +272,60 @@ function App() {
         {page === 7 && (
           <>
             {!data.assignments.length && <p>No approved assignments yet.</p>}
-            {data.assignments.map((a) => (
-              <section key={a.id}>
-                <h3>{a.body.name}</h3>
-                <p>{a.athlete}</p>
-                {athlete &&
-                  (data.reports.some(
-                    (r) =>
-                      r.assignment === a.id &&
-                      r.body.ready === "Pain or injury",
-                  ) ? (
-                    <p>Paused for coach review. Wait for a new assignment.</p>
-                  ) : (
-                    <button
-                      onClick={() => {
-                        active(a.id);
-                        edit(a.body);
-                      }}
-                    >
-                      View training
-                    </button>
-                  ))}
-                {data.reports
-                  .filter((r) => r.assignment === a.id)
-                  .map(({ id, body: r }) => (
-                    <p key={id}>
-                      Session {Number(r.index) + 1} · {String(r.ready)}{" "}
-                      {r.short ? " · Short home session" : ""} ·{" "}
-                      {String(r.feedback)}{" "}
-                      {Object.entries(r.done || {}).map(
-                        ([k, v]) =>
-                          " · " +
-                          String(r.names?.[k] || "#" + (+k + 1)) +
-                          " " +
-                          String(v),
-                      )}
-                    </p>
-                  ))}
-              </section>
-            ))}
+            <Deck label="Assignment" jump>
+              {data.assignments.map((a) => (
+                <section key={a.id}>
+                  <h3>{a.body.name}</h3>
+                  <p>{a.athlete}</p>
+                  {athlete &&
+                    (data.reports.some(
+                      (r) =>
+                        r.assignment === a.id &&
+                        r.body.ready === "Pain or injury",
+                    ) ? (
+                      <p>Paused for coach review. Wait for a new assignment.</p>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          active(a.id);
+                          edit(a.body);
+                        }}
+                      >
+                        View training
+                      </button>
+                    ))}
+                  <Deck label="Report" jump>
+                    {data.reports
+                      .filter((r) => r.assignment === a.id)
+                      .map(({ id, body: r }) => (
+                        <p key={id}>
+                          Session {Number(r.index) + 1} · {String(r.ready)}{" "}
+                          {r.short ? " · Short home session" : ""} ·{" "}
+                          {String(r.feedback)}{" "}
+                          {Object.entries(r.done || {}).map(
+                            ([k, v]) =>
+                              " · " +
+                              String(r.names?.[k] || "#" + (+k + 1)) +
+                              " " +
+                              String(v),
+                          )}
+                        </p>
+                      ))}
+                  </Deck>
+                </section>
+              ))}
+            </Deck>
           </>
         )}
-        <footer>
-          {!db && "Local demo · fictional data only"}{" "}
-          {!db && !athlete && <a href="./prototype.html">Legacy saves</a>}
-          {plan && page === 0 && !athlete && (
-            <button onClick={() => go(6)}>Resume {plan.name}</button>
-          )}
-        </footer>
+        {page === 0 && (
+          <footer>
+            {!db && "Local demo · fictional data only"}{" "}
+            {!db && !athlete && <a href="./prototype.html">Legacy saves</a>}
+            {plan && page === 0 && !athlete && (
+              <button onClick={() => go(6)}>Resume {plan.name}</button>
+            )}
+          </footer>
+        )}
       </main>
       {popup && (
         <Modal close={() => open(null)}>

@@ -26,6 +26,8 @@ try {
     }
     await click("Build a workout");
     await shot("setup");
+    await click("Continue");
+    await click("Continue");
     await click("Generate workout");
     await shot("edit");
     await click("Back");

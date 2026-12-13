@@ -1,3 +1,4 @@
+import { Deck } from "./deck";
 import { Photos } from "./photos";
 import React, { useState, useRef, useEffect } from "react";
 import {
@@ -106,7 +107,7 @@ export function Field({ label, value, set, options, type = "text", ...props }) {
 }
 function Chips({ label, list, value, set }) {
   return (
-    <fieldset>
+    <fieldset className={list === weekDays ? "days" : ""}>
       <legend>{label}</legend>
       {list.map((v) => (
         <button
@@ -143,6 +144,8 @@ export function Setup({ program, p, set, submit, extend }) {
       {...extra}
     />
   );
+  const [step, advance] = useState(0),
+    last = program ? 3 : 2;
   const chips = (key, label, list) => (
     <Chips
       {...{ label, list, value: p[key], set: (v) => set({ ...p, [key]: v }) }}
@@ -152,68 +155,73 @@ export function Setup({ program, p, set, submit, extend }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        submit(false);
+        if (step < last) advance(step + 1);
+        else if (p.ready !== "Pain or injury") submit(false);
       }}
       className="setup"
     >
-      <section>
-        <h3>01 &nbsp; Athlete profile</h3>
-        <div className="grid">
-          {field(
-            "name",
-            program ? "Program name" : "Athlete or workout name",
-            null,
-            { placeholder: program ? "Preseason" : "New workout" },
+      <Deck label="Step" page={step} onPage={advance}>
+        <section>
+          <h3>01 &nbsp; Athlete profile</h3>
+          <div className="grid">
+            {field(
+              "name",
+              program ? "Program name" : "Athlete or workout name",
+              null,
+              { placeholder: program ? "Preseason" : "New workout" },
+            )}
+            {field(
+              "age",
+              "Age",
+              Array.from({ length: 10 }, (_, i) => 9 + i),
+            )}
+            {field("sport", "Sport", sports)}
+            {field("role", "Position", roles[p.sport].split(" "))}
+            {field("experience", "Experience", levels)}
+            {field("place", "Environment", places)}
+          </div>
+        </section>
+        <section>
+          <h3>02 &nbsp; Training goals</h3>
+          <div className="grid">
+            {field("goal", "Primary goal", goals)}
+            {field("secondary", "Secondary goal", goals)}
+            {field("focus", "Training focus", phases)}
+            {field(
+              "minutes",
+              "Duration · minutes",
+              [10, 15, 20, 25, 30, 35, 45, 60],
+            )}
+          </div>
+          {chips("gear", "Equipment & support · bodyweight included", gearList)}
+        </section>
+        <section>
+          <h3>03 &nbsp; Readiness</h3>
+          <div className="grid">
+            {field("ready", "Readiness", [
+              "Ready",
+              "Low energy",
+              "Pain or injury",
+            ])}
+            {field("proximity", "Practice / competition", [
+              "Clear",
+              "Within 24 hours",
+              "Just finished",
+            ])}
+          </div>
+          {p.place === "Home" && (
+            <button
+              type="button"
+              aria-pressed={!!p.shortHome}
+              onClick={() => set({ ...p, shortHome: !p.shortHome })}
+            >
+              Allow a shorter home option · up to 10 min
+            </button>
           )}
-          {field(
-            "age",
-            "Age",
-            Array.from({ length: 10 }, (_, i) => 9 + i),
-          )}
-          {field("sport", "Sport", sports)}
-          {field("role", "Position", roles[p.sport].split(" "))}
-          {field("experience", "Experience", levels)}
-          {field("place", "Environment", places)}
-        </div>
-        <h3>02 &nbsp; Training goals</h3>
-        <div className="grid">
-          {field("goal", "Primary goal", goals)}
-          {field("secondary", "Secondary goal", goals)}
-          {field("focus", "Training focus", phases)}
-          {field(
-            "minutes",
-            "Duration · minutes",
-            [10, 15, 20, 25, 30, 35, 45, 60],
-          )}
-        </div>
-        {chips("gear", "Equipment & support · bodyweight included", gearList)}
-      </section>
-      <section>
-        <h3>03 &nbsp; Readiness</h3>
-        <div className="grid">
-          {field("ready", "Readiness", [
-            "Ready",
-            "Low energy",
-            "Pain or injury",
-          ])}
-          {field("proximity", "Practice / competition", [
-            "Clear",
-            "Within 24 hours",
-            "Just finished",
-          ])}
-        </div>
-        {p.place === "Home" && (
-          <button
-            type="button"
-            aria-pressed={!!p.shortHome}
-            onClick={() => set({ ...p, shortHome: !p.shortHome })}
-          >
-            Allow a shorter home option · up to 10 min
-          </button>
-        )}
-        {chips("exclude", "Exclude movement patterns", distinct("pattern"))}
+          {chips("exclude", "Exclude movement patterns", distinct("pattern"))}
+        </section>
         {program && (
-          <>
+          <section>
             <h3>04 &nbsp; Weekly schedule</h3>
             <div className="grid">
               {field("weeks", "Weeks", [2, 3, 4, 5, 6])}
@@ -222,26 +230,32 @@ export function Setup({ program, p, set, submit, extend }) {
             </div>
             {chips("practice", "Practice days", weekDays)}
             {chips("games", "Competition days", weekDays)}
-          </>
+          </section>
         )}
-        {extend && <p>Session one retains your exercise edits and notes.</p>}
-        {p.ready === "Pain or injury" ? (
-          <p role="alert">
-            Stop training and review with a coach. Do not resume through pain.
-          </p>
-        ) : (
-          <div className="row">
-            <button className="hot">
-              Generate {program ? "program" : "workout"} <ArrowRight />
+      </Deck>
+      {extend && step === 0 && (
+        <p>Session one retains your exercise edits and notes.</p>
+      )}
+      {step < last ? (
+        <button className="hot">
+          Continue <ArrowRight />
+        </button>
+      ) : p.ready === "Pain or injury" ? (
+        <p role="alert">
+          Stop training and review with a coach. Do not resume through pain.
+        </p>
+      ) : (
+        <div className="row">
+          <button className="hot">
+            Generate {program ? "program" : "workout"} <ArrowRight />
+          </button>
+          {!program && (
+            <button type="button" onClick={() => submit(true)}>
+              Build manually
             </button>
-            {!program && (
-              <button type="button" onClick={() => submit(true)}>
-                Build manually
-              </button>
-            )}
-          </div>
-        )}
-      </section>
+          )}
+        </div>
+      )}
     </form>
   );
 }
@@ -271,6 +285,7 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
       set={(v) => set({ ...f, [k]: v })}
     />
   );
+  const [filters, filter] = useState(false);
   const list = library.filter(
     (e) =>
       matches(e, f) &&
@@ -283,8 +298,14 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
         {field("query", "Search exercises")}
         {field("category", "Category", phases)}
       </div>
-      <details>
-        <summary>More filters</summary>
+      <button
+        className="filters"
+        aria-pressed={filters}
+        onClick={() => filter(!filters)}
+      >
+        {filters ? "Show " + list.length + " results" : "More filters"}
+      </button>
+      {filters ? (
         <div className="grid">
           {field("sports", "Sport", sports)}
           {field("roles", "Position", [
@@ -303,30 +324,46 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
           {field("places", "Environment", places)}
           {field("objective", "Objective", goals)}
         </div>
-      </details>
-      <p>
-        {list.length} exercises {swap ? "· eligible replacements" : ""}
-      </p>
-      <div className="list">
-        {list.map((e) => (
-          <article key={e.id}>
-            <button className="grow" onClick={() => show(e)}>
-              <small>{e.category}</small>
-              {e.name}
-              <small>
-                {e.gear} · {e.age}+
-              </small>
-            </button>
-            <button
-              disabled={used.includes(e.id) || (p && !eligible(e, p))}
-              aria-label={"Add " + e.name}
-              onClick={() => onAdd(e)}
-            >
-              <Plus />
-            </button>
-          </article>
-        ))}
-      </div>
+      ) : (
+        <>
+          {" "}
+          <p>
+            {list.length} exercises {swap ? "· eligible replacements" : ""}
+          </p>
+          <Deck
+            label="Results"
+            jump
+            size={
+              matchMedia("(max-width:680px)").matches
+                ? innerHeight < 740
+                  ? 3
+                  : 4
+                : 6
+            }
+            key={JSON.stringify(f)}
+            className="list"
+          >
+            {list.map((e) => (
+              <article key={e.id}>
+                <button className="grow" onClick={() => show(e)}>
+                  <small>{e.category}</small>
+                  {e.name}
+                  <small>
+                    {e.gear} · {e.age}+
+                  </small>
+                </button>
+                <button
+                  disabled={used.includes(e.id) || (p && !eligible(e, p))}
+                  aria-label={"Add " + e.name}
+                  onClick={() => onAdd(e)}
+                >
+                  <Plus />
+                </button>
+              </article>
+            ))}
+          </Deck>
+        </>
+      )}
       {detail && (
         <Modal close={() => show(null)}>
           <Detail e={detail} />
@@ -357,52 +394,66 @@ export function Detail({ e, level = 1, athlete = false }) {
         {e.category} / {e.pattern}
       </small>
       <h2>{e.name}</h2>
-      <Photos exercise={e} />
-      <div className="row">
-        {variations.map((x, i) => (
-          <button
-            key={x}
-            disabled={athlete && i > level}
-            aria-pressed={i === v}
-            onClick={() => set(i)}
-          >
-            {x}
-          </button>
-        ))}
-      </div>
-      <h3>{[e.easy, e.name, e.hard][v]}</h3>
-      <p>
-        {e.start}. {e.action}. {e.finish}.
-      </p>
-      {Object.entries({
-        "Coaching cue": e.cue,
-        "Watch for": e.mistake,
-        Performance: e.benefit,
-        Muscles: e.primary + " · " + e.secondary,
-        "Risk reduction": e.prevention,
-        Safety: e.safety,
-        Setup:
-          e.gear +
-          (e.pattern === "read" && e.gear === "Ball" ? " + Partner" : "") +
-          " · " +
-          e.places.join(", ") +
-          " · " +
-          e.age +
-          "+ · " +
-          e.difficulty,
-        Dose:
-          e.sets +
-          " × " +
-          (e.reps ? e.reps + " reps" : e.seconds + "s") +
-          " · " +
-          e.rest +
-          "s rest · " +
-          e.intensity,
-      }).map(([k, x]) => (
-        <p key={k}>
-          <b>{k}</b> &nbsp; {x}
-        </p>
-      ))}
+      <Deck label="Guide">
+        <div>
+          <Photos exercise={e} />
+          <div className="row">
+            {variations.map((x, i) => (
+              <button
+                key={x}
+                disabled={athlete && i > level}
+                aria-pressed={i === v}
+                onClick={() => set(i)}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+          <h3>{[e.easy, e.name, e.hard][v]}</h3>
+          <p>
+            {e.start}. {e.action}. {e.finish}.
+          </p>
+        </div>
+        {Object.entries({
+          "Coaching cue": e.cue,
+          "Watch for": e.mistake,
+          Performance: e.benefit,
+          Muscles: e.primary + " · " + e.secondary,
+          "Risk reduction": e.prevention,
+          Safety: e.safety,
+          Setup:
+            e.gear +
+            (e.pattern === "read" && e.gear === "Ball" ? " + Partner" : "") +
+            " · " +
+            e.places.join(", ") +
+            " · " +
+            e.age +
+            "+ · " +
+            e.difficulty,
+          Dose:
+            e.sets +
+            " × " +
+            (e.reps ? e.reps + " reps" : e.seconds + "s") +
+            " · " +
+            e.rest +
+            "s rest · " +
+            e.intensity,
+        })
+          .reduce((pages, pair, i) => {
+            if (i % 4 === 0) pages.push([]);
+            pages.at(-1).push(pair);
+            return pages;
+          }, [])
+          .map((pairs, i) => (
+            <div key={i}>
+              {pairs.map(([k, x]) => (
+                <p key={k}>
+                  <b>{k}</b> &nbsp; {x}
+                </p>
+              ))}
+            </div>
+          ))}{" "}
+      </Deck>
     </>
   );
 }

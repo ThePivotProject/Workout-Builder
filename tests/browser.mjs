@@ -27,17 +27,19 @@ try {
   }
   await click("Build a workout");
   await page.getByLabel("Athlete or workout name").fill("Test");
+  await click("Continue");
+  await click("Continue");
   await click("Generate workout");
   await click("Edit exercises");
   const cards = page.locator(".exercise");
-  console.log("generated", await cards.count());
-  const n = await cards.count();
+  console.log("generated", await page.locator(".paging select option").count());
+  const n = await page.locator(".paging select option").count();
   await click("Remove");
-  assert.equal(await cards.count(), n - 1);
+  assert.equal(await page.locator(".paging select option").count(), n - 1);
   await click("Add exercise");
   await page.getByLabel("Search exercises").fill("Bodyweight squat");
   await click("Add Bodyweight squat");
-  assert.equal(await cards.count(), n);
+  assert.equal(await page.locator(".paging select option").count(), n);
   await click("Move down");
   await click("Swap");
   await page.locator("dialog article button:last-child").first().click();
@@ -48,15 +50,22 @@ try {
   await page.reload();
   await click("Saved Workouts");
   await page.locator(".entry").click();
+  await click("Actions");
   await click("Extend to program");
+  await click("Continue");
   await page.getByLabel("Duration").selectOption("45");
+  await click("Continue");
+  await click("Continue");
   await click("Generate program");
   await click("Edit exercises");
+  await click("Next Exercise");
   assert.equal(
     await page.getByLabel("Coach note").first().inputValue(),
     "Check form",
   );
+  await click("Schedule");
   await click("Week 2");
+  await click("Actions");
   await click("Save");
   const downloaded = page.waitForEvent("download");
   await click("Export");
@@ -73,8 +82,11 @@ try {
   await click("Switch to athlete demo");
   await click("View training");
   await page.getByLabel("Readiness").selectOption("Ready");
+  await click("Training");
   await page.getByLabel("Response").first().selectOption("Completed");
-  await page.getByLabel("Response").nth(1).selectOption("Declined");
+  await click("Next Exercise");
+  await page.getByLabel("Response").first().selectOption("Declined");
+  await click("Report");
   await page
     .getByLabel("Feedback or modification request")
     .fill("Need an alternative");
@@ -82,7 +94,9 @@ try {
   await page.getByText(/Need an alternative.*Completed.*Declined/).waitFor();
   await click("View training");
   await page.getByLabel("Readiness").selectOption("Pain or injury");
+  await click("Training");
   assert.equal(await cards.count(), 0);
+  await click("Report");
   await click("Send check-in");
   await page.getByText(/Session 1 · Pain/).waitFor();
   console.log("passed");
