@@ -95,8 +95,16 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     assert.equal(await family("login", device, "012345"), null);
   assert.equal(await family("login", device, "493716"), null);
   await db.exec("set role authenticated");
+  assert.equal((await rpc("preview", a)).profile.name, "Alex");
+  assert.equal((await rpc("preview", b)).profile.name, "B");
   await admin("revoke", a);
   await db.exec("set role anon");
   assert.equal(await family("load", session), null);
+  await assert.rejects(rpc("profile", session, '{"name":"Changed"}'));
+  await db.exec("set role authenticated");
+  const replacement = await admin("invite", a);
+  await db.exec("set role anon");
+  const paired = await family("claim", replacement, "493716");
+  assert.equal((await family("load", paired.session)).profile.name, "Alex");
   await db.close();
 });

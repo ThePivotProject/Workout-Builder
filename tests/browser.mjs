@@ -87,6 +87,23 @@ try {
   await click("Approve & assign");
   await click("Approve for Demo athlete");
   await click("Coach");
+  await click("Athlete View");
+  await page.getByLabel("Choose athlete").selectOption("Demo athlete");
+  await click("Open preview");
+  await click("Start next session");
+  await page.getByLabel("Readiness").selectOption("Ready");
+  await click("Start guided workout");
+  await click("Decline");
+  await click("Stop · Pain or injury");
+  assert.ok(
+    await page.getByRole("button", { name: "Send check-in" }).isDisabled(),
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("wb-reports")),
+    null,
+  );
+  await click("Exit preview");
+  await click("Coach");
   await click("Switch to athlete demo");
   await click("Start next session");
 

@@ -1,3 +1,4 @@
+import { today } from "./dates";
 import { Picker } from "./preview";
 import { Metrics } from "./metrics";
 import { Athlete } from "./athlete";
@@ -25,6 +26,7 @@ import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/inter/latin-500.css";
 import "./style.css";
 function App({ preview, exit }) {
+  const [startDate, schedule] = useState(today);
   const [view, showView] = useState(null);
   const athleteDemo =
     !db && new URLSearchParams(location.search).has("athlete");
@@ -326,7 +328,10 @@ function App({ preview, exit }) {
               seed(plan.sessions[0]);
               configure({ ...plan.p, name: plan.name + " program" });
             }}
-            assign={() => open("assign")}
+            assign={() => {
+              schedule(today());
+              open("assign");
+            }}
             report={(body) =>
               persist("reports", { id: crypto.randomUUID(), assignment, body })
             }
@@ -465,11 +470,20 @@ function App({ preview, exit }) {
                 Confirm readiness, technique and coach review. All plan notes
                 are shared. Later edits require reassignment.
               </p>
+              <label>
+                {plan.program ? "Start on or after" : "Workout date"}
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => schedule(e.target.value)}
+                />
+              </label>
               {!people.length && "No athletes linked."}
               <Deck label="Roster" size={4} jump>
                 {people.map(({ id, name, review }) => (
                   <button
                     key={id}
+                    disabled={!startDate}
                     onClick={() =>
                       (!db ||
                         confirm(
@@ -478,7 +492,7 @@ function App({ preview, exit }) {
                       persist("assignments", {
                         id: crypto.randomUUID(),
                         athlete: id,
-                        body: plan,
+                        body: { ...plan, startDate },
                       })
                     }
                   >

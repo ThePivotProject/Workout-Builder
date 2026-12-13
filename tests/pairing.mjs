@@ -11,6 +11,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   const empty = { plans: [], assignments: [], reports: [] };
+  let saved;
   let claimed = false;
   await page.route("**/auth/v1/**", (r) =>
     r.fulfill({
@@ -26,9 +27,15 @@ try {
   await page.route("**/rest/v1/rpc/**", (r) => {
     const { op, credential } = r.request().postDataJSON();
     let json = empty;
-    if(r.request().url().endsWith("grit_preview")){
-      assert.equal(r.request().postDataJSON().target,"test");
-      json={...empty,profile:{name:"Example"}};
+    if (r.request().url().endsWith("grit_profile")) {
+      assert.equal(credential, "abc");
+      saved = r.request().postDataJSON().payload;
+      json = true;
+    }
+    if (op === "load" && saved) json = { ...empty, profile: saved };
+    if (r.request().url().endsWith("grit_preview")) {
+      assert.equal(r.request().postDataJSON().target, "test");
+      json = { ...empty, profile: { name: "Example" } };
     }
     if (op === "invite") json = "a".repeat(64);
     if (op === "load" && r.request().url().endsWith("grit_coach"))
@@ -55,9 +62,11 @@ try {
   await click("Athlete View");
   await page.getByLabel("Choose athlete").selectOption("test");
   await click("Open preview");
-  await page.getByRole("heading",{name:"Example"}).waitFor();
+  await page.getByRole("heading", { name: "Example" }).waitFor();
   await page.locator(".tiles button").first().click();
-  assert.ok(await page.getByRole("button",{name:"Preview only"}).isDisabled());
+  assert.ok(
+    await page.getByRole("button", { name: "Preview only" }).isDisabled(),
+  );
   await click("Exit preview");
   await click("Coach");
   await click("Family links");
@@ -71,11 +80,21 @@ try {
   await click("Set PIN");
   await page.getByText("Athlete hub").waitFor();
   assert.ok(claimed);
+  await page.locator(".tiles button").first().click();
+  await page.getByLabel("Display name").fill("Fictional");
+  for (let i = 0; i < 3; i++) await click("Next Profile");
+  await page.getByLabel("Profile photo").setInputFiles("public/grit-180.png");
+  await page.locator(".identity img[src^='data:']").waitFor();
+  await click("Save profile");
+  await page.getByText("Profile saved").waitFor();
+  assert.match(saved.photo, /^data:image\/jpeg;base64,/);
+
   assert.ok(!page.url().includes("invite"));
   await page.reload();
   await page.getByLabel("Six-digit PIN").fill("493716");
   await click("Sign in");
   await page.getByText("Athlete hub").waitFor();
+  await page.getByRole("heading", { name: "Fictional" }).waitFor();
   console.log("Pairing UI passed with simulated API");
 } finally {
   await browser.close();

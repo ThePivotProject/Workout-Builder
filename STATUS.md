@@ -32,9 +32,15 @@ The touch test checks nine screen states at each of 375 × 667, 390 × 844 and 4
 
 ## Athlete experience
 
-The athlete demo adds local profiles, a schedule, full-session progress, family schedule view and 11 interactive movement lessons. tests/athlete.mjs covers a simulated 375 × 667 phone, profile persistence, weekly navigation and all 11 lesson images. No private roster, cross-device profile sync or separate family authorization is exposed. Profile edits in a configured authenticated build are session-only until profile storage is provisioned.
+The athlete demo adds local profiles, a schedule, full-session progress, family schedule view and 11 interactive movement lessons. tests/athlete.mjs covers a simulated 375 × 667 phone, profile persistence, weekly navigation and all 11 lesson images. No private roster, cross-device profile sync or separate family authorization is exposed.
 
 
 ## Private pilot update
 
 Separate ?coach and ?family routes use the standalone Supabase project. The default demo remains disconnected. Private migrations were applied, anonymous roster and measurement access checked, and simulated pairing, revocation, scope and PIN lock tested. Owner activation and real-device family delivery remain unverified. No invitations were sent. Coach and athlete menus now include manually measured performance history. No automated sensor collection, multi-device pairing or independent parent and child credentials are provided.
+
+### Athlete View release
+
+Verified coaches can open a scoped snapshot without pairing a device. The family profile is stored separately from coach plans. Approval now includes a date, and the athlete schedule prioritizes sessions due today. Guided mode supports explicit confirmation, work and rest timers, movement responses and a report summary. The server receives the check-in only after submission. Timer state is transient. Athlete preview cannot submit.
+
+Database tests use PGlite. Browser tests use fictional data and simulated authentication. Live family pairing and guardian consent remain unverified. The five candidate demonstration pairs still require technique review. Guided mode uses the same approved-only photo gate as exercise details.

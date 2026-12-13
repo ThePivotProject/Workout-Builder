@@ -1,3 +1,5 @@
+import { today, sessionDate } from "./dates";
+import { portrait } from "./portrait";
 import { saveProfile } from "./auth";
 import React, { useState } from "react";
 import {
@@ -69,7 +71,7 @@ function Profile({ profile, save, count, live, preview }) {
   return (
     <div className="ath">
       <div className="identity">
-        <img src={path(p.portrait)} alt="" />
+        <img src={p.photo || path(p.portrait)} alt="" />
         <div>
           <small>
             {p.sport} / {p.role}
@@ -90,9 +92,9 @@ function Profile({ profile, save, count, live, preview }) {
             {portraits.map((id) => (
               <button
                 key={id}
-                aria-pressed={p.portrait === id}
+                aria-pressed={!p.photo && p.portrait === id}
                 aria-label={id}
-                onClick={() => update({ ...p, portrait: id })}
+                onClick={() => update({ ...p, photo: undefined, portrait: id })}
               >
                 <img src={path(id)} alt="" />
               </button>
@@ -133,6 +135,36 @@ function Profile({ profile, save, count, live, preview }) {
             ))}
           </Deck>
         </section>
+        {live && (
+          <section>
+            <h3>Profile photo</h3>
+            <p>Use a guardian-approved photo. Your coach can see it.</p>
+            <input
+              aria-label="Profile photo"
+              disabled={preview}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={async (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                try {
+                  const photo = await portrait(f);
+                  update((prev) => ({ ...prev, photo }));
+                } catch {
+                  alert("Choose a JPEG, PNG or WebP under 15 MB.");
+                }
+              }}
+            />
+            {p.photo && (
+              <button
+                disabled={preview}
+                onClick={() => update({ ...p, photo: undefined })}
+              >
+                Remove photo
+              </button>
+            )}
+          </section>
+        )}
       </Deck>
       <button
         className="hot"
@@ -158,10 +190,14 @@ function progress(a, reports) {
       )
       .map((r) => r.index),
   );
+  const due = a.body.sessions.findIndex(
+    (s, i) => !complete.has(i) && sessionDate(a.body, s) === today(),
+  );
   return {
     complete,
     hold: rows.some((r) => r.ready === "Pain or injury"),
-    next: a.body.sessions.findIndex((_, i) => !complete.has(i)),
+    next:
+      due >= 0 ? due : a.body.sessions.findIndex((_, i) => !complete.has(i)),
   };
 }
 function Outline({ a, reports, launch, family, preview }) {
@@ -202,7 +238,16 @@ function Outline({ a, reports, launch, family, preview }) {
               aria-pressed={selected === i}
               onClick={() => pick(i)}
             >
-              {session.day} · {session.goal}
+              {plan.startDate
+                ? new Date(
+                    sessionDate(plan, session) + "T12:00:00",
+                  ).toLocaleDateString(undefined, {
+                    weekday: "short",
+                    month: "short",
+                    day: "numeric",
+                  })
+                : session.day}{" "}
+              · {session.goal}
               <small>
                 {complete.has(i)
                   ? "Done"
@@ -261,7 +306,14 @@ export function Athlete({
   }));
   const plans = data.assignments;
   const summaries = plans.map((a) => progress(a, data.reports));
-  const current = summaries.findIndex((x) => !x.hold && x.next >= 0);
+  const due = summaries.findIndex(
+    ({ hold, next }, i) =>
+      !hold &&
+      next >= 0 &&
+      sessionDate(plans[i].body, plans[i].body.sessions[next]) === today(),
+  );
+  const current =
+    due >= 0 ? due : summaries.findIndex((x) => !x.hold && x.next >= 0);
   const count = summaries.reduce((n, x) => n + x.complete.size, 0);
   if (page === 9)
     return (
@@ -311,7 +363,7 @@ export function Athlete({
       </div>
     );
   const cards = [
-    ["Build", "My profile", UserRound, path(profile.portrait)],
+    ["Build", "My profile", UserRound, profile.photo || path(profile.portrait)],
     ["Train", "My training", Activity, "./card1.webp"],
     ["Learn", "Performance anatomy", BookOpen, path("baseball-pitching")],
   ];
@@ -325,7 +377,8 @@ export function Athlete({
         <p>
           {current < 0
             ? profile.goal
-            : plans[current].body.sessions[summaries[current].next].goal}{" "}
+            : (due >= 0 ? "Today · " : "") +
+              plans[current].body.sessions[summaries[current].next].goal}{" "}
           · {count} complete
         </p>
         <button

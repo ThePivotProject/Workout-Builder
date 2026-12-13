@@ -1,3 +1,4 @@
+import { Guided } from "./guided";
 import { Deck } from "./deck";
 import React, { useState } from "react";
 import {
@@ -40,6 +41,7 @@ export function Editor({
   preview,
   report,
 }) {
+  const [guided, guide] = useState(false);
   const [panel, tab] = useState(athlete ? "Session" : "Training");
   const [position, seek] = useState(0);
   const [compact, fold] = useState(!athlete);
@@ -217,6 +219,22 @@ export function Editor({
                   </p>
                 )}
                 <p>{s.note}</p>
+                {!blocked && items.length > 0 && (
+                  <button className="hot" onClick={() => guide(true)}>
+                    Start guided workout
+                  </button>
+                )}
+                {guided && (
+                  <Guided
+                    {...{ items, done, mark, preview }}
+                    close={() => guide(false)}
+                    finish={(pain) => {
+                      if (pain) check("Pain or injury");
+                      guide(false);
+                      tab("Report");
+                    }}
+                  />
+                )}
                 {!blocked && alternative.length > 0 && (
                   <button
                     aria-pressed={short}

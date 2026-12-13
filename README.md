@@ -36,7 +36,7 @@ Invitations expire after 48 hours. Reissuing replaces the pending link. Successf
 
 The profile menu opens Performance metrics. Coaches enter external readings manually. Results are compared by test and matching method label. Record consistent equipment, timing protocol and load. There is no automatic sensor measurement.
 
-Private deployments use the dedicated roster_private schema with calendar_candidates, supabase/private.sql, then supabase/metrics.sql and an administrator-configured owner row. Never commit roster data or the owner address. The older schema.sql is only a legacy policy test fixture. Supply VITE_SUPABASE_URL and VITE_SUPABASE_KEY (publishable key only) at build time. Set the Auth site URL and allowlisted redirect in the Supabase dashboard and verify transactional email delivery. Run tests/pairing.mjs against a configured build with simulated auth and API calls. Use a dedicated origin and complete live owner confirmation, guardian verification, privacy and retention review before real family rollout.
+Private deployments use the dedicated roster_private schema with calendar_candidates, supabase/private.sql, then supabase/metrics.sql, supabase/preview.sql and an administrator-configured owner row. Never commit roster data or the owner address. The older schema.sql is only a legacy policy test fixture. Supply VITE_SUPABASE_URL and VITE_SUPABASE_KEY (publishable key only) at build time. Set the Auth site URL and allowlisted redirect in the Supabase dashboard and verify transactional email delivery. Run tests/pairing.mjs against a configured build with simulated auth and API calls. Use a dedicated origin and complete live owner confirmation, guardian verification, privacy and retention review before real family rollout.
 
 ## Instructional assets
 
@@ -46,6 +46,12 @@ Private deployments use the dedicated roster_private schema with calendar_candid
 
 [Open the athlete demo](https://thepivotproject.github.io/Workout-Builder/?athlete) or use the Coach menu to switch. The default URL retains the coach tools. Use fictional data only.
 
-BUILD stores a demo profile, selected portrait and benchmark entries on this browser. TRAIN displays a labeled sample if no plans are assigned. Save and assign a program from the coach demo in the same browser to replace the sample. A full session counts as complete when every movement was reported completed. The next session is based on program order, with no assumption that today is a training day. Family view is a read-only schedule in the current session. It provides no separate family credentials.
+BUILD stores a demo profile, selected portrait and benchmark entries on this browser. TRAIN displays a labeled sample if no plans are assigned. Save and assign a program from the coach demo in the same browser to replace the sample. A full session counts as complete when every movement was reported completed. Dated assignments prioritize today’s unfinished session. Programs start on the first planned weekday on or after the selected date. Family view is a read-only schedule in the current session. It provides no separate family credentials.
 
 LEARN adapts anatomy.js, sports-anatomy.js and 11 movement images from ThePivotProject/GRIT revision 960dccf8a5ee6f421e65ac5bfe769903420ee8d1. Points show approximate regions. Use the muscle menu for deep or overlapping structures. The original project remains separate.
+
+### Coach preview and guided sessions
+
+From home or the Coach menu, open Athlete View, choose a roster entry, then Open preview. Exit preview restores the coach draft. This is a read-only snapshot. Reopen to see newer check-ins. No PIN, link or family session is issued. On a shared screen, exit before switching athletes.
+
+On the private family route, Build saves profile fields and an optional guardian-approved photo to the athlete record. The browser crops the image to a square and sends a 320 px JPEG. Remove photo and save to clear it. A replacement pairing retains this profile. In Train, select Ready in Session to open the guided workout. Swipe up or down to move between exercises. Moving away resets the active timer. Confirm each movement, review the summary and send the report. A pain stop ends the guide. Sending the concern places that assignment on hold.
