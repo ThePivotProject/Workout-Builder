@@ -21,6 +21,14 @@ try {
   p.on("pageerror", console.error);
   const click = (name) =>
     p.getByRole("button", { name, exact: true }).first().click();
+  await p.addInitScript(() => {
+    window.horns = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      window.horns.push(this.buffer.duration);
+      return start.apply(this, args);
+    };
+  });
   await p.goto(base);
   await click("GRIT Live");
   await p.locator(".remote select").first().selectOption({ index: 1 });
@@ -28,6 +36,9 @@ try {
   await p.getByPlaceholder("Optional").fill(code);
   await p.getByPlaceholder("Athlete").fill("Ace");
   await click("Start session");
+  await click("Test gym horn");
+  await p.getByText("Test gym horn", { exact: true }).waitFor();
+  assert.deepEqual(await p.evaluate(() => window.horns), [1.6]);
   await click("Start timer");
   await tv.getByText(/Ace/i).waitFor();
   await tv.screenshot({ path: "/tmp/tv.png" });
@@ -39,6 +50,7 @@ try {
   await click("GRIT Run");
   await click("Ready & clear · Arm 3–10s");
   await p.getByText("Finish run", { exact: true }).waitFor({ timeout: 12000 });
+  assert.deepEqual(await p.evaluate(() => window.horns), [1.6, 1.6]);
   await click("Finish run");
   await click("Back to workout");
   await click("End & score");

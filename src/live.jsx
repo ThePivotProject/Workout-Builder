@@ -1,3 +1,4 @@
+import { prepareHorn } from "./horn";
 import React, { useEffect, useState, useRef } from "react";
 import { checked, db } from "./auth";
 import { byId } from "./library";
@@ -216,11 +217,47 @@ function Remote({ session, alias, code, who, notify, close, finish }) {
     o.start();
     o.stop(a.currentTime + 0.35);
   }
+  const horn = useRef(),
+    [testing, test] = useState(false);
   function sound() {
     try {
-      audio.current ??= new AudioContext();
-      audio.current.resume();
-    } catch {}
+      audio.current ??= new (
+        window.AudioContext || window.webkitAudioContext
+      )();
+      const a = audio.current;
+      const started = a.resume();
+      horn.current ??= prepareHorn(a);
+      started.catch(() => notify("Audio blocked. Check sound and try again."));
+      return a;
+    } catch {
+      notify("Audio unavailable. Check sound and try again.");
+      return null;
+    }
+  }
+  function playHorn(preview = false) {
+    const a = audio.current;
+    if (a?.state !== "running" || !horn.current) return false;
+    const source = a.createBufferSource();
+    source.buffer = horn.current;
+    source.connect(a.destination);
+    if (preview) {
+      test(true);
+      source.onended = () => test(false);
+    }
+    source.start();
+    return true;
+  }
+  async function checkHorn() {
+    const a = sound();
+    if (!a) return;
+    test(true);
+    try {
+      await a.resume();
+      if (!playHorn(true)) throw Error();
+    } catch {
+      test(false);
+      notify("Check media volume and audio output.");
+    }
   }
   useEffect(() => {
     if (!clock.limit || !clock.since) return;
@@ -250,7 +287,7 @@ function Remote({ session, alias, code, who, notify, close, finish }) {
     };
   }, [armed, safe]);
   function arm() {
-    sound();
+    if (!sound()) return;
     change("Armed");
     const delay = 3000 + Math.random() * 7000,
       deadline = Date.now() + delay;
@@ -261,9 +298,13 @@ function Remote({ session, alias, code, who, notify, close, finish }) {
         Date.now() > deadline + 500
       )
         return reset();
+      if (!playHorn()) {
+        reset();
+        notify("Run canceled. Check phone audio.");
+        return;
+      }
       change("GRIT RUN");
       time({ ...empty, since: Date.now() });
-      buzz();
     }, delay);
   }
   function move(n) {
@@ -392,7 +433,7 @@ function Remote({ session, alias, code, who, notify, close, finish }) {
             </div>
             <div className="row">
               <button
-                disabled={!!clock.since}
+                disabled={!!clock.since || testing}
                 onClick={() => reset("Safety check")}
               >
                 GRIT Run
@@ -401,6 +442,9 @@ function Remote({ session, alias, code, who, notify, close, finish }) {
                 End & score
               </button>
             </div>
+            <button disabled={testing || !!clock.since} onClick={checkHorn}>
+              {testing ? "Testing…" : "Test gym horn"}
+            </button>
           </>
         )
       )}
