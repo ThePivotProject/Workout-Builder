@@ -1,0 +1,185 @@
+// Each entry maps a muscle group to a movement-specific contribution.
+// Compensation examples describe observable patterns, not strength tests.
+export const sportAnatomy = {
+  softball: {
+    title:'Softball',
+    sources:[
+      {label:'Werner et al. · Kinematics and kinetics of elite windmill softball pitching (2006)',url:'https://doi.org/10.1177/0363546505281796'},
+      {label:'Feeley et al. · Fastpitch softball injuries: epidemiology, biomechanics, and injury prevention (2024)',url:'https://doi.org/10.1007/s12178-024-09886-y'},
+      {label:'USA Softball · Athlete safety and education resources',url:'https://www.usasoftball.com/'}
+    ],
+    movements: {
+      pitching: {
+        title:'Pitching',
+        load:'Build high-intent pitch volume gradually across practices and games. Keep easier throwing days and stop when fatigue makes it difficult to maintain a consistent effort.',
+        compensation:'A short stride, early trunk opening or increasing shoulder or low-back effort may appear when leg drive or trunk control fades. Those patterns can also reflect timing and fatigue.',
+        roles:[
+          ['glutes','Drive-leg hip extension and stride-leg pelvic control'],
+          ['hamstrings','Contribute to hip extension and control the leg through the stride and finish'],
+          ['quads','Help extend the stride knee and accept load as the front foot contacts the ground'],
+          ['hipflexors','Help recover and position the thigh during the stride and follow-through'],
+          ['calves','Transfer ground force through the drive ankle'],
+          ['gastrocnemius','Contribute to ankle push-off and control during ground contact'],
+          ['soleus','Support ankle control and repeated ground contact'],
+          ['lowback','Help control trunk position as force transfers between the legs and throwing arm'],
+          ['core','Manage trunk rotation and transfer force into the release'],
+          ['lats','Contribute to upper-arm adduction and internal rotation through the arm circle and release; load varies by phase'],
+          ['rearDelts','Help control upper-arm position during the arm circle and follow-through'],
+          ['cuff','Centers the upper arm during the delivery and helps control the finish'],
+          ['serratus','Supports shoulder-blade movement during the delivery'],
+          ['arms','The biceps help manage elbow motion and absorb load after release'],
+          ['forearms','Support ball grip and control through release'],
+        ],
+      },
+      hitting: {
+        title:'Softball hitting',
+        load:'Alternate full swings with controlled tee work. Add volume or intent in small steps and practice consistent contact before increasing both.',
+        compensation:'A drifting lead knee or an arm-dominant swing may accompany poor front-side control or swing timing. Some athletes feel the forearms or low back doing more work.',
+        roles:[
+          ['glutes','Load the rear hip and stabilize the lead hip through contact'],
+          ['adductors','Control the stride and contribute to hip rotation'],
+          ['quads','Accept and redirect load through the lead leg'],
+          ['core','Links pelvis and rib cage through the turn'],
+          ['chest','Helps move the upper arm across the body'],
+          ['forearms','Control grip and barrel orientation'],
+          ['lats','Help connect trunk rotation with upper-arm movement through the swing'],
+        ],
+      },
+      fielding: {
+        title:'Softball fielding',
+        load:'Progress from stationary grounders to reaction drills, lateral ranges and throws. Recover between rapid repetitions and use a predictable surface.',
+        compensation:'Standing up early, reaching with the back, or a knee drifting inward can show up when an athlete loses time or control. The low back or knee can feel more taxed.',
+        roles:[
+          ['quads','Lower and brake into the fielding position'],
+          ['glutes','Support lateral movement, hip hinge and braking'],
+          ['adductors','Control the wide base and drive back toward center'],
+          ['core','Steadies the trunk while the hands work'],
+          ['forearms','Stabilize glove and ball transfer'],
+          ['lats','Contribute as the athlete gathers and transitions into a throw; not a primary muscle for simply receiving the ball'],
+        ],
+      },
+      catching: {
+        title:'Softball catching',
+        load:'Build time in stance and blocking volume separately. Use protective equipment and alternate stance work with standing recovery.',
+        compensation:'Collapsing into one hip, lifting the chest during a block or flicking throws with the arm can accompany tired legs or rushed timing. Hips, knees or low back may feel more loaded.',
+        roles:[
+          ['quads','Sustain stance and extend the knees during the rise'],
+          ['glutes','Control the hips in the block and help drive the rise'],
+          ['adductors','Manage wide or lateral blocks'],
+          ['core','Braces the torso for blocks and transfers'],
+          ['cuff','Supports the throwing shoulder during quick transfers'],
+          ['forearms','Support glove position and transfer'],
+          ['lats','Contribute when the catcher transitions from receiving into the throw'],
+        ],
+      },
+    },
+  },
+  baseball: {
+    title:'Baseball',
+    sources:[
+      {label:'Fleisig et al. · Kinetics of baseball pitching and injury mechanisms (1995)',url:'https://doi.org/10.1177/036354659502300218'},
+      {label:'Welch et al. · Hitting a baseball: a biomechanical description (1995)',url:'https://doi.org/10.2519/jospt.1995.22.5.193'},
+      {label:'MLB / USA Baseball · Pitch Smart guidelines',url:'https://www.mlb.com/pitch-smart'}
+    ],
+    movements: {
+      pitching: {
+        title:'Pitching',
+        load:'Follow age-based pitch count and rest guidance, including combined throwing across teams. Increase intent gradually and avoid pitching through arm pain or unusual fatigue.',
+        compensation:'Early trunk rotation or a stride leg that keeps collapsing may accompany timing or load-management problems. The elbow, shoulder or low back may feel like they are working harder.',
+        roles:[
+          ['glutes','Drive and stabilize the pelvis through stride'],
+          ['quads','Help the stride leg absorb and redirect force'],
+          ['core','Transfers torque between pelvis and chest'],
+          ['cuff','Stabilizes the shoulder as the arm accelerates and slows'],
+          ['serratus','Supports shoulder-blade upward rotation'],
+          ['back','Upper-back muscles help control the shoulder blade through the throw'],
+          ['lats','Contribute to upper-arm adduction and internal rotation during acceleration; throwing load is shared across the kinetic chain'],
+          ['forearms','Help control wrist and fingers and support the inner elbow'],
+        ],
+      },
+      hitting: {
+        title:'Baseball hitting',
+        load:'Build swing intent with tee and toss work before adding high-velocity or high-volume rounds. Alternate intense work and recovery.',
+        compensation:'Early shoulder pull, a sweeping barrel or falling away after contact can reflect poor timing or an unstable base. Forearms or lower back may feel more taxed.',
+        roles:[
+          ['glutes','Load the rear hip and stabilize the front side through contact'],
+          ['adductors','Control stride width and hip rotation'],
+          ['quads','Support a firm lead side and control the finish'],
+          ['core','Links hip and shoulder rotation'],
+          ['back','Upper-back muscles help control the shoulder blade as the torso turns'],
+          ['lats','Help link trunk rotation to upper-arm movement and barrel control'],
+          ['forearms','Steer and stabilize the barrel'],
+        ],
+      },
+      fielding: {
+        title:'Baseball fielding',
+        load:'Build reaction, lateral braking and throwing volume progressively. Mix forehand, backhand and straight-on reps with adequate rest.',
+        compensation:'A high glove, late reach or rigid plant can show up when the approach and braking are rushed. Athletes may notice more strain through the knees, hips or low back.',
+        roles:[
+          ['calves','Support the first move and ankle stiffness on contact'],
+          ['glutes','Control hip and knee position while changing direction'],
+          ['adductors','Stabilize lateral reach and return the body toward center'],
+          ['quads','Brake and support the low receive position'],
+          ['core','Steadies the trunk while fielding and transitioning to the throw'],
+          ['lats','Contribute during the gather and throwing transition, rather than the ground-ball receive itself'],
+        ],
+      },
+      catching: {
+        title:'Baseball catching',
+        load:'Build squat exposure, blocking reps and throw volume separately. Use fitting protective equipment and manage catching and pitching workloads together.',
+        compensation:'Rising on the toes or letting the trunk fold during the pop may reflect stance depth, fatigue or timing. The calves or low back can feel like they are taking over.',
+        roles:[
+          ['quads','Control deep knee flexion and extend through the pop'],
+          ['glutes','Stabilize hips and contribute to an explosive rise'],
+          ['adductors','Control knees and hips in wide receiving and blocking positions'],
+          ['core','Links force from the stance to the transfer and throw'],
+          ['cuff','Stabilizes the shoulder during quick throws'],
+          ['forearms','Hold glove angle and control the transfer'],
+          ['lats','Contribute when the catcher transitions from receiving into the throw'],
+        ],
+      },
+    },
+  },
+  speed: {
+    title:'Speed & agility',
+    movements: {
+      acceleration: {
+        title:'Acceleration',
+        load:'Progress short sprint distances and intent separately. Give enough recovery for repeatable first steps and stop the set if speed or control progressively drops.',
+        compensation:'Popping upright or reaching the foot ahead can reflect difficulty directing force backward or simple timing errors. Calves, hip flexors or low back may feel more taxed.',
+        roles:[
+          ['glutes','Drive the hip back to project the body forward'],
+          ['quads','Help extend the knee through early ground contacts'],
+          ['calves','Transmit force through the ankle at push-off'],
+          ['hipflexors','Bring the swing thigh forward for the next step'],
+          ['core','Maintains the trunk angle while the limbs cycle'],
+        ],
+      },
+      sprint: {
+        title:'Max-speed sprinting',
+        load:'Progress exposures to near-max speed gradually with full recovery. Keep the high-speed volume low when introducing a new surface or returning after time away.',
+        compensation:'Overstriding, reaching the lower leg forward or arching the low back may reflect timing, stiffness, or fatigue. Athletes may notice extra hamstring or shin effort.',
+        roles:[
+          ['hamstrings','Slow the lower leg late in swing and assist hip extension at contact'],
+          ['glutes','Contribute to hip extension and pelvic control at contact'],
+          ['calves','Store and return elastic energy during short contacts'],
+          ['hipflexors','Recover the thigh forward during swing'],
+          ['core','Keeps the pelvis organized as arms and legs alternate'],
+        ],
+      },
+      cutting: {
+        title:'Change of direction',
+        load:'Learn the cut at controlled speed, then progress entry speed, angle and reactive demands one at a time. Practice both directions on a consistent surface.',
+        compensation:'A stiff upright plant or a knee collapsing inward can occur when braking starts late or control drops. The knee, hip or ankle can feel more loaded.',
+        roles:[
+          ['quads','Absorb braking force as the knee bends'],
+          ['glutes','Control the pelvis and support the knee over the foot'],
+          ['adductors','Control lateral braking and redirect the body'],
+          ['hamstrings','Help manage hip and knee position while braking'],
+          ['calves','Stabilize the ankle during the plant and transmit force out'],
+          ['core','Controls the trunk as the base of support shifts'],
+        ],
+      },
+    },
+  },
+};

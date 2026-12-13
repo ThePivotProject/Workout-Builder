@@ -59,6 +59,61 @@
       "file": "earned.webp",
       "source": "Owner-supplied GRIT brand artwork",
       "rights": "Provided for use in Workout Builder branding"
+    },
+    {
+      "file": "learn/anatomy-baseball-catching.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-baseball-fielding.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-baseball-hitting.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-baseball-pitching.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-softball-catching.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-softball-fielding.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-softball-hitting.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-softball-pitching.jpg",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-speed-acceleration.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-speed-cutting.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
+    },
+    {
+      "file": "learn/anatomy-speed-sprint.webp",
+      "source": "ThePivotProject/GRIT 960dccf · images",
+      "rights": "Owner-supplied anatomy reference for LEARN only"
     }
   ],
   "drills": {
