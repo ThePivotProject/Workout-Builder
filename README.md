@@ -16,6 +16,10 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 3000`. Open the a
 
 The original prototype remains at `prototype.html` for inspecting existing `grit-builder-v1` saves on the same origin. Its records are separate and are not automatically converted.
 
+## Phone navigation
+
+Swipe up inside a step or card to advance and down to return. Use Next and Prev for the same actions. Tap the page counter with a chevron to jump directly. The Training tab contains exercise editing. Use Session for notes and readiness, Schedule for week and day selection, Actions for printing and assignment, and Report for athlete feedback.
+
 ## Development
 
 - `src/drills.js` contains the authored movement rows. `library.js` and `coaching.js` build records and transfer guidance. IDs derive from fixed names. Maintain IDs when renaming to preserve saved plans.

@@ -23,3 +23,9 @@
 - Have a qualified youth coach review drill mechanics, metadata, equipment, doses, schedule rules and contraindications. Some movements share setup or safety guidance. Schedule suggestions do not measure outside workloads. The client readiness workflow is not medical clearance.
 - Connect an isolated backend and verify real authentication, access revocation and session expiry. Add server-side plan and report validation, enforce holds beyond the UI, harden draft recovery and concurrent edits, and define consent, retention, deletion and audit procedures for minors. Local demo data is neither private nor synchronized.
 - Assignments share the entire plan including notes. No private note partition, invitation service, public sharing link, JSON import, cloud migration of legacy saves or automatic publishing. Export PDF for offline sharing. Approval creates a new snapshot and does not recall older assignments.
+
+## Compact navigation update
+
+The builders use guided steps. Training shows one phase group or one exercise at a time. Session notes, scheduling, sharing and reporting have separate tabs. Library results, details, saved plans and assignment records use short pages. Full plans remain available in print.
+
+The touch test checks nine screen states at each of 375 × 667, 390 × 844 and 430 × 932 in mobile Chromium. It sends a swipe over a form control, checks for vertical overflow and opens a six-week, four-day program. Physical iPhone Safari, dynamic browser bars, enlarged text and arbitrary user-entered content can affect available space. Scrolling remains enabled to keep all controls reachable.

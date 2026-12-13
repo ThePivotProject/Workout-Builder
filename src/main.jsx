@@ -298,18 +298,20 @@ function App() {
                     {data.reports
                       .filter((r) => r.assignment === a.id)
                       .map(({ id, body: r }) => (
-                        <p key={id}>
+                        <div key={id}>
                           Session {Number(r.index) + 1} · {String(r.ready)}{" "}
                           {r.short ? " · Short home session" : ""} ·{" "}
                           {String(r.feedback)}{" "}
-                          {Object.entries(r.done || {}).map(
-                            ([k, v]) =>
-                              " · " +
-                              String(r.names?.[k] || "#" + (+k + 1)) +
-                              " " +
-                              String(v),
-                          )}
-                        </p>
+                          <Deck label="Responses" size={4} jump>
+                            {Object.entries(r.done || {}).map(([k, v]) => (
+                              <p key={k}>
+                                {String(r.names?.[k] || "#" + (+k + 1)) +
+                                  " " +
+                                  String(v)}
+                              </p>
+                            ))}
+                          </Deck>
+                        </div>
                       ))}
                   </Deck>
                 </section>
@@ -375,20 +377,22 @@ function App() {
                 are shared. Later edits require reassignment.
               </p>
               {!user.roster.length && "No athletes linked."}
-              {user.roster.map((id) => (
-                <button
-                  key={id}
-                  onClick={() =>
-                    persist("assignments", {
-                      id: crypto.randomUUID(),
-                      athlete: id,
-                      body: plan,
-                    })
-                  }
-                >
-                  Approve for {id}
-                </button>
-              ))}
+              <Deck label="Roster" size={4} jump>
+                {user.roster.map((id) => (
+                  <button
+                    key={id}
+                    onClick={() =>
+                      persist("assignments", {
+                        id: crypto.randomUUID(),
+                        athlete: id,
+                        body: plan,
+                      })
+                    }
+                  >
+                    Approve for {id}
+                  </button>
+                ))}
+              </Deck>
             </>
           )}
         </Modal>

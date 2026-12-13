@@ -91,7 +91,9 @@ try {
     .getByLabel("Feedback or modification request")
     .fill("Need an alternative");
   await click("Send check-in");
-  await page.getByText(/Need an alternative.*Completed.*Declined/).waitFor();
+  await page.getByText(/Need an alternative/).waitFor();
+  await page.getByText(/Completed/).waitFor();
+  await page.getByText(/Declined/).waitFor();
   await click("View training");
   await page.getByLabel("Readiness").selectOption("Pain or injury");
   await click("Training");
