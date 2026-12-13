@@ -1,6 +1,6 @@
 # Development status
 
-**Fictional-data evaluation build** · [Live demo](https://thepivotproject.github.io/Workout-Builder/) served from gh-pages. The published JavaScript matches the tested build from 5714307. The demo stores data locally. No live database is connected.
+**Fictional-data evaluation build** · [Live demo](https://thepivotproject.github.io/Workout-Builder/) served from gh-pages. The published JavaScript matches the tested build from 5714307. The demo stores data locally. Private pilot routes use a dedicated database.
 
 ## Implemented
 
@@ -12,7 +12,7 @@
 
 ## Verification
 
-- Seven Node tests passed including a multi-sport generation matrix, timing and restrictions, reduced demand, exercise catalog and search, independent weeks, restricted home sessions and cross-roster PostgreSQL attempts with simulated auth.uid().
+- Eight Node tests passed including a multi-sport generation matrix, timing and restrictions, reduced demand, exercise catalog and search, independent weeks, restricted home sessions and cross-roster PostgreSQL attempts with simulated auth.uid().
 - The compiled subpath build passed Playwright tests using Linux Chromium. Checked home at widths 390, 820 and 1440 and setup, session overview, library and exercise detail at 375, 768 and 1366. Screenshots checked against the supplied image. No physical device or Safari validation.
 - Tested add, remove, reorder, swap, scale back, note persistence after reload and extension, weekly navigation, eight-session JSON export and PDF output, assignment, completion, decline, modification feedback and pain hold. Tested pending-image fallback. Approved photography and runtime failure of an approved image still need validation.
 - Vite builds successfully with nonfatal warnings about ignored lucide-react client directives.
@@ -21,8 +21,8 @@
 
 - Five generated pairs await independent review. 175 pairs are missing. Zero instructional pairs are approved. See asset-manifest.json. Editorial photos are for navigation only.
 - Have a qualified youth coach review drill mechanics, metadata, equipment, doses, schedule rules and contraindications. Some movements share setup or safety guidance. Schedule suggestions do not measure outside workloads. The client readiness workflow is not medical clearance.
-- Connect an isolated backend and verify real authentication, access revocation and session expiry. Add server-side plan and report validation, enforce holds beyond the UI, harden draft recovery and concurrent edits, and define consent, retention, deletion and audit procedures for minors. Local demo data is neither private nor synchronized.
-- Assignments share the entire plan including notes. No private note partition, invitation service, public sharing link, JSON import, cloud migration of legacy saves or automatic publishing. Export PDF for offline sharing. Approval creates a new snapshot and does not recall older assignments.
+- Verify real authentication, access revocation and session expiry. Add server-side plan and report validation, enforce holds beyond the UI, harden draft recovery and concurrent edits, and define consent, retention, deletion and audit procedures for minors. Local demo data is neither private nor synchronized.
+- Assignments share the entire plan including notes. No private note partition, public sharing link, JSON import, cloud migration of legacy saves or automatic publishing. Export PDF for offline sharing. Approval creates a new snapshot and does not recall older assignments.
 
 ## Compact navigation update
 
@@ -33,3 +33,8 @@ The touch test checks nine screen states at each of 375 × 667, 390 × 844 and 4
 ## Athlete experience
 
 The athlete demo adds local profiles, a schedule, full-session progress, family schedule view and 11 interactive movement lessons. tests/athlete.mjs covers a simulated 375 × 667 phone, profile persistence, weekly navigation and all 11 lesson images. No private roster, cross-device profile sync or separate family authorization is exposed. Profile edits in a configured authenticated build are session-only until profile storage is provisioned.
+
+
+## Private pilot update
+
+Separate ?coach and ?family routes use the standalone Supabase project. The default demo remains disconnected. Private migrations were applied, anonymous roster and measurement access checked, and simulated pairing, revocation, scope and PIN lock tested. Owner activation and real-device family delivery remain unverified. No invitations were sent. Coach and athlete menus now include manually measured performance history. No automated sensor collection, multi-device pairing or independent parent and child credentials are provided.
