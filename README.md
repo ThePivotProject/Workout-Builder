@@ -84,3 +84,11 @@ Open Build a workout → Speed & plyos, or find the collection under Saved Worko
 ### Availability checks
 
 Run `npm run build` and publish the full dist directory. The generated grit.html provides a second entry point with bundled styles and scripts on the same origin. Keep query strings and invitation fragments intact. Run `BASE_URL=https://thepivotproject.github.io/Workout-Builder/ node tests/availability.mjs` after deployment to check that coach, family, demo and athlete screens actually render. A successful HTTP status alone can hide an empty response.
+
+### Command Center, Coach’s Corner and weekly scores
+
+Apply supabase/corner.sql after live.sql. Open Coach → Command Center. Today shows dated assignments and homework due on the device’s local date. All includes undated assignments. Review surfaces holds, low readiness, declines and change requests. Check-ins shows the latest response per session. The schedule comes from the app, without a live Google Calendar feed.
+
+Pick an athlete and select New note. Use the keyboard microphone for device dictation or type the note. Private is the default. Review the athlete and audience before publishing a Progress note, Goal or dated Homework. These three appear in the paired family account and in the coach’s read-only Athlete View. Private observations never belong in workout notes because the entire workout is shared. No external notification is sent. Homework responses are independent of scores. Demo data is local and inspectable.
+
+Athletes can open Coach’s Corner under their name or from their profile menu. Select Scores → Weekly in the Command Center, or Athlete → GRIT Score → Weekly. Sessions count only after both sides lock their ratings. Each displayed week starts Monday in local time. A week without paired ratings has no score.

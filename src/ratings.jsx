@@ -1,8 +1,11 @@
+import { weeks } from "./overview";
+import { Deck } from "./deck";
 import React, { useEffect, useState } from "react";
 import { scores } from "./auth";
 const pillars = ["Growth", "Resilience", "Intent", "Teamwork"];
 const total = (a) => a.reduce((s, v) => s + v * 5, 0);
 export function Ratings({ target }) {
+  const [trend, toggle] = useState(false);
   const [rows, set] = useState([]),
     [selected, pick] = useState(""),
     [values, rate] = useState([0, 0, 0, 0]),
@@ -30,10 +33,41 @@ export function Ratings({ target }) {
   useEffect(() => {
     sync();
   }, []);
+  if (trend) {
+    const groups = weeks(rows);
+    return (
+      <section className="ratings trends">
+        <div className="row">
+          <h2>Weekly GRIT</h2>
+          <button onClick={() => toggle(false)}>Sessions</button>
+        </div>
+        <small>Monday start · paired scores only · out of 100</small>
+        {!groups.length && <p>Trends appear after both scores are locked.</p>}
+        <Deck label="Week" size={2}>
+          {groups.map((w) => (
+            <article key={w.start}>
+              <small>
+                {w.start} · {w.count} paired
+              </small>
+              {["coach", "athlete"].map((k) => (
+                <div key={k}>
+                  {k === "coach" ? "Coach" : "Athlete"} · {w[k]}
+                  <progress aria-label={k} max={100} value={w[k]} />
+                </div>
+              ))}
+            </article>
+          ))}
+        </Deck>
+      </section>
+    );
+  }
   return (
     <section className="ratings">
       <div className="row">
         <h2>{target ? "Coach" : "My"} score</h2>
+        <button disabled={busy} onClick={() => toggle(true)}>
+          Weekly
+        </button>
         <button disabled={busy} onClick={() => sync()}>
           Refresh
         </button>

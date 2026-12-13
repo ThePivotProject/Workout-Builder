@@ -1,3 +1,4 @@
+import { Corner } from "./corner";
 import { SpeedShelf } from "./shelf";
 import { Live } from "./live";
 import { TV } from "./screen";
@@ -126,7 +127,7 @@ function App({ preview, exit }) {
     seed(null);
     window.scrollTo(0, 0);
     if (preview) return;
-    if (n === 7 || (db && [8, 10, 12, 13, 14].includes(n)))
+    if (n === 7 || (db && [8, 10, 12, 13, 14, 15].includes(n)))
       run(async () => store(await load()));
   }
   function edit(a) {
@@ -192,6 +193,7 @@ function App({ preview, exit }) {
     11: "Learn",
     12: "Family view",
     13: "Performance metrics",
+    15: athlete ? "Coach’s Corner" : "Command Center",
     14: athlete ? "GRIT Score" : "GRIT Live",
   };
   const links = athlete
@@ -272,6 +274,9 @@ function App({ preview, exit }) {
               select(i);
             }}
           />
+        )}
+        {page === 15 && (
+          <Corner {...{ athlete, preview, people, data, store, notify }} />
         )}
         {page === 14 &&
           !preview &&
@@ -435,10 +440,16 @@ function App({ preview, exit }) {
               }}
             />
           )}
-          {popup === "nav" && <div className="menu">{links.map(link)}</div>}
+          {popup === "nav" && (
+            <div className="menu">
+              {links.map(link)}
+              {link(15)}
+            </div>
+          )}
           {popup === "profile" && (
             <div className="menu">
               <h2>{athlete ? "Athlete" : "Coach"}</h2>
+              {link(15)}
               {!athlete && (
                 <button onClick={() => open("preview")}>Athlete View</button>
               )}

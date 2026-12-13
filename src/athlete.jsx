@@ -1,3 +1,4 @@
+import { Highlight } from "./corner";
 import { today, sessionDate } from "./dates";
 import { portrait } from "./portrait";
 import { saveProfile } from "./auth";
@@ -50,7 +51,7 @@ function readProfile() {
     return defaults;
   }
 }
-function Profile({ profile, save, count, live, preview }) {
+function Profile({ data, go, profile, save, count, live, preview }) {
   const [p, update] = useState(profile);
   const [mark, record] = useState("");
   const field = (k, label, options) => (
@@ -80,6 +81,7 @@ function Profile({ profile, save, count, live, preview }) {
           {count} sessions completed
         </div>
       </div>
+      <Highlight data={data} go={go} />
       <Deck label="Profile">
         <section>
           <div className="grid">
@@ -318,6 +320,8 @@ export function Athlete({
   if (page === 9)
     return (
       <Profile
+        data={data}
+        go={go}
         profile={profile}
         count={count}
         live={live}
@@ -374,6 +378,7 @@ export function Athlete({
           {profile.sport} / {profile.role}
         </small>
         <h1>{profile.name}</h1>
+        <Highlight data={data} go={go} />
         <p>
           {current < 0
             ? profile.goal

@@ -97,3 +97,9 @@ export async function scores(target, entry = null, ratings = null) {
     ...(r.coach && r.athlete ? r : {}),
   }));
 }
+export async function respond(entry, answer) {
+  if (!family || !session) throw Error("Sign in as family first.");
+  return checked(
+    await db.rpc("grit_homework", { credential: session, entry, answer }),
+  );
+}

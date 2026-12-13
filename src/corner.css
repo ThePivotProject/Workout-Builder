@@ -1,0 +1,149 @@
+.corner {
+  max-width: 620px;
+  margin: auto;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.corner > * {
+  min-width: 0;
+}
+.corner .row {
+  gap: 6px;
+}
+.corner .row button {
+  flex: 1;
+  padding: 6px;
+  font-size: 13px;
+}
+.corner select,
+.corner textarea {
+  width: 100%;
+  min-width: 0;
+}
+.corner textarea {
+  display: block;
+  background: #141414;
+  color: white;
+  border: 1px solid #444;
+  font: inherit;
+  font-size: 16px;
+  padding: 10px;
+}
+.corner article {
+  background: #161616;
+  border-left: 3px solid var(--accent);
+  padding: 16px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.corner article p {
+  white-space: pre-wrap;
+  max-height: 24dvh;
+  overflow: auto;
+  color: white;
+}
+.corner h3 {
+  margin: 6px 0;
+}
+.corner .ratings {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+}
+.highlight {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  padding: 6px 10px;
+  justify-content: stretch;
+  border-left: 3px solid var(--accent);
+  gap: 2px;
+}
+.highlight span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trends {
+  display: grid;
+  gap: 8px;
+}
+.trends article {
+  padding: 8px 12px;
+  background: #171717;
+  border-left: 2px solid var(--accent);
+}
+.trends progress {
+  accent-color: var(--accent);
+  height: 8px;
+  width: 100%;
+}
+@media (max-width: 540px) {
+  .corner .row button {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .corner {
+    gap: 8px;
+  }
+  .corner .ratings {
+    padding: 8px;
+  }
+  .corner .scale button {
+    padding: 4px;
+  }
+}
+.corner .row {
+  margin: 0;
+}
+.corner .deck article .row {
+  margin-top: 10px;
+}
+.corner label {
+  margin: 0;
+}
+.corner .ratings {
+  gap: 6px;
+}
+@media (max-height: 740px) {
+  .corner textarea {
+    height: 72px;
+  }
+  .ath-home:has(.highlight) .ath-banner {
+    padding-block: 6px;
+  }
+  .ath-home:has(.highlight) h1 {
+    margin: 4px 0;
+    font-size: 34px;
+  }
+  .ath-home:has(.highlight) .ath-banner p {
+    margin: 4px 0;
+  }
+}
+.corner article,
+.trends article {
+  display: block;
+}
+.corner > .row:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.corner > .row:first-child button {
+  padding-inline: 12px;
+}
+.corner .deck article p {
+  margin: 8px 0;
+}
+.corner .deck article .row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+}
+.corner article,
+.trends article {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.trends article div {
+  margin-top: 6px;
+}

@@ -54,3 +54,7 @@ Tested in Chromium with a fictional coach and athlete and a separate display tab
 GRIT Run now uses a synthesized two-tone gym horn with a separate sound check. The browser test checks that preview and run each start one 1.6-second buffer. No physical speaker volume or device latency has been measured.
 
 Six coach-led speed templates are available. Each uses the existing movement library and assignment rules. Tests cover age and experience limits, environment, time, jumps, holds and opening a saved copy in GRIT Live. Estimates have not been timed with athletes. Coaches should review readiness and individual restrictions before use.
+
+### Coaching workflow pilot
+
+Added a database-separated coach notes table, reviewed family publication, homework responses, a dated assignment overview and weekly paired averages. Local demo checks cover note creation, family display, a modification request and return to coach review. Database tests cover family isolation, preview privacy and invalid credentials. Device keyboard dictation depends on the phone settings. No automated voice parsing, note editing after publication, calendar synchronization or outgoing messaging is included. Review privacy and retention practices before entering personal information.

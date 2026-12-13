@@ -70,6 +70,9 @@ try {
   await rate(5);
   await p.getByText("80", { exact: true }).waitFor();
   await p.getByText("100", { exact: true }).waitFor();
+  await click("Weekly");
+  await p.getByText("Coach · 80").waitFor();
+  await p.getByText("Athlete · 100").waitFor();
   console.log("TV pairing, run, teardown, private ratings passed");
 } finally {
   await b.close();
