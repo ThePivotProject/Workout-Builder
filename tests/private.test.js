@@ -19,6 +19,7 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/metrics.sql", "utf8") +
       readFileSync("supabase/preview.sql", "utf8") +
       readFileSync("supabase/live.sql", "utf8") +
+      readFileSync("supabase/corner.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -71,12 +72,41 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     "broadcast",
     JSON.stringify({ code: "ba7816bf8f", frame: { move: "Jump" } }),
   );
+  const note = (athlete, kind, id = crypto.randomUUID()) =>
+    rpc(
+      "note",
+      JSON.stringify({
+        id,
+        athlete,
+        kind,
+        message: "test " + kind,
+        due: kind === "Homework" ? "2027-01-01" : null,
+      }),
+    );
+  const hw = crypto.randomUUID(),
+    foreign = crypto.randomUUID(),
+    hidden = crypto.randomUUID();
+  await note(a, "Private", hidden);
+  await note(a, "Progress");
+  await note(a, "Homework", hw);
+  await note(b, "Homework", foreign);
+  assert.equal((await admin("load")).notes.length, 4);
+  assert.equal((await rpc("preview", a)).notes.length, 2);
   const invite = await admin("invite", a);
   await db.exec("set role anon;set request.uid='" + other + "'");
   await assert.rejects(admin("load"));
   await assert.rejects(rpc("preview", a));
   await assert.rejects(measure(a));
   const { session, device } = await family("claim", invite, "493716");
+  await assert.rejects(note(a, "Progress"));
+  for (const id of [foreign, hidden])
+    await assert.rejects(rpc("homework", session, id, "Completed"));
+  await assert.rejects(rpc("homework", "expired", hw, "Completed"));
+  await rpc("homework", session, hw, "Completed");
+  const notes = (await family("load", session)).notes;
+  assert.equal(notes.length, 2);
+  assert.ok(notes.every((n) => n.athlete === a && n.kind !== "Private"));
+  assert.equal(notes.find((n) => n.id === hw).response, "Completed");
   await assert.rejects(rpc("live", "open", "{}"));
   assert.deepEqual(await rpc("screen", "abc"), { move: "Jump" });
   assert.deepEqual(await rpc("screen", "bad"), {});
