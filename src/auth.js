@@ -4,7 +4,7 @@ const params = new URLSearchParams(location.search);
 export const family = params.has("family");
 export const privateMode = family || params.has("coach");
 export const db =
-  privateMode && url && key
+  (privateMode || params.has("tv")) && url && key
     ? createClient(url, key, {
         auth: { persistSession: false, detectSessionInUrl: false },
       })
@@ -71,4 +71,29 @@ export async function saveProfile(payload) {
   return checked(
     await db.rpc("grit_profile", { credential: session, payload }),
   );
+}
+export async function scores(target, entry = null, ratings = null) {
+  if (db)
+    return checked(
+      await db.rpc("grit_scores", {
+        credential: family ? session : null,
+        target: family ? null : target,
+        entry,
+        ratings,
+      }),
+    );
+  const rows = JSON.parse(localStorage.getItem("demo-reflections") || "[]");
+  const side = target ? "coach" : "athlete";
+  if (ratings) {
+    const row = rows.find((r) => r.id === entry);
+    if (!row || row[side]) throw Error("Already submitted");
+    row[side] = ratings;
+    localStorage.setItem("demo-reflections", JSON.stringify(rows));
+  }
+  return rows.map((r) => ({
+    id: r.id,
+    created: r.created,
+    submitted: !!r[side],
+    ...(r.coach && r.athlete ? r : {}),
+  }));
 }

@@ -1,0 +1,130 @@
+.remote,
+.ratings {
+  max-width: 500px;
+  margin: auto;
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+.remote label,
+.remote input,
+.remote select,
+.ratings select {
+  width: 100%;
+  min-width: 0;
+}
+.remote .row,
+.ratings .row {
+  justify-content: space-between;
+}
+.remote .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.remote h2,
+.ratings h2,
+.remote p,
+.ratings p {
+  margin: 0;
+}
+.remote button,
+.ratings button {
+  padding: 8px;
+  min-height: 44px;
+}
+.remote .grid button {
+  width: 100%;
+}
+.scale {
+  display: grid;
+  grid-template-columns: 2.6fr repeat(5, 1fr);
+  gap: 4px;
+  align-items: center;
+}
+.ratings table {
+  text-align: center;
+  font-size: 16px;
+  line-height: 2.4;
+}
+.ratings th,
+.remote a,
+.broadcast b,
+.broadcast small {
+  color: var(--accent);
+}
+.digits {
+  display: block;
+  font: var(--sport);
+  font-size: clamp(56px, 14vw, 90px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+}
+.digits em {
+  font-size: 0.55em;
+}
+.broadcast {
+  background:
+    linear-gradient(95deg, #070707 15%, #070707db 55%, #07070770),
+    url(/stadium.webp) right center/cover;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 4vh 6vw;
+  gap: 2vh;
+  font: var(--sport);
+  font-size: 5vmin;
+  text-transform: uppercase;
+}
+.broadcast img {
+  width: 16vmin;
+  vertical-align: middle;
+  margin-right: 2vw;
+}
+.broadcast h1,
+.broadcast h2,
+.broadcast p {
+  margin: 0;
+  max-width: 100%;
+  line-height: 1;
+  font: inherit;
+  font-size: clamp(30px, 7vw, 12vmin);
+}
+.broadcast h2,
+.broadcast p,
+.broadcast small {
+  font-size: 4.6vmin;
+}
+.broadcast .digits {
+  font-size: 24vmin;
+}
+.section .liveBtn {
+  background: var(--accent);
+  color: black;
+  font-weight: bold;
+}
+@media (max-width: 580px) {
+  .section .hubTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .section:has(.liveBtn) {
+    gap: 4px;
+  }
+  .section:has(.liveBtn) button {
+    padding: 4px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 740px) {
+  .remote,
+  .ratings {
+    padding: 10px;
+    gap: 7px;
+  }
+}

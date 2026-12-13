@@ -17,7 +17,8 @@ insert into auth.users values('${coach}','coach@example.org',now()),('${other}',
 insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}','B','check');` +
       readFileSync("supabase/private.sql", "utf8") +
       readFileSync("supabase/metrics.sql", "utf8") +
-      readFileSync("supabase/preview.sql", "utf8") + readFileSync("supabase/live.sql","utf8")+
+      readFileSync("supabase/preview.sql", "utf8") +
+      readFileSync("supabase/live.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -60,26 +61,30 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   assert.equal(preview.metrics.length, 1);
   assert.deepEqual(preview.plans, []);
   assert.equal(preview.profile.name, "A");
-  const entry=crypto.randomUUID();
-  await rpc("live","open",JSON.stringify({id:entry,athlete:a}));
-  const scores=(token,ratings)=>rpc("scores",token,a,entry,ratings);
-  assert.equal((await scores(null,"[5,4,3,2]"))[0].coach,null);
-  await assert.rejects(scores(null,"[1,1,1,1]"));
-  await rpc("live","broadcast",JSON.stringify({code:"ba7816bf8f",frame:{move:"Jump"}}));
+  const entry = crypto.randomUUID();
+  await rpc("live", "open", JSON.stringify({ id: entry, athlete: a }));
+  const scores = (token, ratings) => rpc("scores", token, a, entry, ratings);
+  assert.equal((await scores(null, "[5,4,3,2]"))[0].coach, null);
+  await assert.rejects(scores(null, "[1,1,1,1]"));
+  await rpc(
+    "live",
+    "broadcast",
+    JSON.stringify({ code: "ba7816bf8f", frame: { move: "Jump" } }),
+  );
   const invite = await admin("invite", a);
-  await db.exec("set role anon;set request.uid='"+other+"'");
+  await db.exec("set role anon;set request.uid='" + other + "'");
   await assert.rejects(admin("load"));
   await assert.rejects(rpc("preview", a));
   await assert.rejects(measure(a));
   const { session, device } = await family("claim", invite, "493716");
-  await assert.rejects(rpc("live","open","{}"));
-  assert.deepEqual(await rpc("screen","abc"),{move:"Jump"});
-  assert.deepEqual(await rpc("screen","bad"),{});
-  await assert.rejects(scores(null,null));
-  assert.equal((await scores(session,null))[0].coach,null);
-  await assert.rejects(scores(session,"[1,2,3,6]"));
-  assert.deepEqual((await scores(session,"[4,3,2,1]"))[0].coach,[5,4,3,2]);
-  await assert.rejects(scores(session,"[1,1,1,1]"));
+  await assert.rejects(rpc("live", "open", "{}"));
+  assert.deepEqual(await rpc("screen", "abc"), { move: "Jump" });
+  assert.deepEqual(await rpc("screen", "bad"), {});
+  await assert.rejects(scores(null, null));
+  assert.equal((await scores(session, null))[0].coach, null);
+  await assert.rejects(scores(session, "[1,2,3,6]"));
+  assert.deepEqual((await scores(session, "[4,3,2,1]"))[0].coach, [5, 4, 3, 2]);
+  await assert.rejects(scores(session, "[1,1,1,1]"));
   assert.equal(await family("claim", invite, "493716"), null);
   await assert.rejects(rpc("profile", "invalid", '{"name":"Alex"}'));
   await rpc("profile", session, '{"name":"Alex"}');
@@ -108,16 +113,16 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   for (let i = 0; i < 5; i++)
     assert.equal(await family("login", device, "012345"), null);
   assert.equal(await family("login", device, "493716"), null);
-  await db.exec("set role authenticated;set request.uid='"+coach+"'");
+  await db.exec("set role authenticated;set request.uid='" + coach + "'");
   assert.equal((await rpc("preview", a)).profile.name, "Alex");
   assert.equal((await rpc("preview", b)).profile.name, "B");
   await admin("revoke", a);
-  await db.exec("set role anon;set request.uid='"+other+"'");
+  await db.exec("set role anon;set request.uid='" + other + "'");
   assert.equal(await family("load", session), null);
   await assert.rejects(rpc("profile", session, '{"name":"Changed"}'));
-  await db.exec("set role authenticated;set request.uid='"+coach+"'");
+  await db.exec("set role authenticated;set request.uid='" + coach + "'");
   const replacement = await admin("invite", a);
-  await db.exec("set role anon;set request.uid='"+other+"'");
+  await db.exec("set role anon;set request.uid='" + other + "'");
   const paired = await family("claim", replacement, "493716");
   assert.equal((await family("load", paired.session)).profile.name, "Alex");
   await db.close();

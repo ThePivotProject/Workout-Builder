@@ -1,3 +1,6 @@
+import { Live } from "./live";
+import { TV } from "./screen";
+import { Ratings } from "./ratings";
 import { today } from "./dates";
 import { Picker } from "./preview";
 import { Metrics } from "./metrics";
@@ -51,15 +54,26 @@ function App({ preview, exit }) {
   }, [mode]);
   useEffect(() => {
     if (!db || !data) return;
-    const timeout = setTimeout(
-      () => location.reload(),
-      family ? 55 * 60000 : 45 * 60000,
-    );
+    let timeout;
+    const scheduleLock = () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(
+        () => location.reload(),
+        family ? 55 * 60000 : 45 * 60000,
+      );
+    };
+    scheduleLock();
+    function activeCoach(e) {
+      if (!family && e.isTrusted && e.target.closest?.(".remote,.ratings"))
+        scheduleLock();
+    }
+    document.addEventListener("click", activeCoach);
     const restore = (e) => {
       if (e.persisted) location.reload();
     };
     window.addEventListener("pageshow", restore);
     return () => {
+      document.removeEventListener("click", activeCoach);
       clearTimeout(timeout);
       window.removeEventListener("pageshow", restore);
     };
@@ -111,7 +125,7 @@ function App({ preview, exit }) {
     seed(null);
     window.scrollTo(0, 0);
     if (preview) return;
-    if (n === 7 || (db && [8, 10, 12, 13].includes(n)))
+    if (n === 7 || (db && [8, 10, 12, 13, 14].includes(n)))
       run(async () => store(await load()));
   }
   function edit(a) {
@@ -177,6 +191,7 @@ function App({ preview, exit }) {
     11: "Learn",
     12: "Family view",
     13: "Performance metrics",
+    14: athlete ? "GRIT Score" : "GRIT Live",
   };
   const links = athlete
     ? [8, 9, 10, 11, 12, 7, ...(preview ? [13] : [])]
@@ -257,6 +272,9 @@ function App({ preview, exit }) {
             }}
           />
         )}
+        {page === 14 &&
+          !preview &&
+          (athlete ? <Ratings /> : <Live {...{ people, data, notify }} />)}
         {page === 13 && (
           <Metrics
             athlete={athlete}
@@ -418,6 +436,7 @@ function App({ preview, exit }) {
               )}
               {link(7)}
               {link(13)}
+              {!preview && link(14)}
               {!db && (
                 <>
                   <a href="./?coach">Coach sign in</a>
@@ -508,4 +527,11 @@ function App({ preview, exit }) {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  new URLSearchParams(location.search).has("tv") ||
+    new URLSearchParams(location.search).has("demoTV") ? (
+    <TV />
+  ) : (
+    <App />
+  ),
+);

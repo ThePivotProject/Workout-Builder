@@ -44,3 +44,9 @@ Separate ?coach and ?family routes use the standalone Supabase project. The defa
 Verified coaches can open a scoped snapshot without pairing a device. The family profile is stored separately from coach plans. Approval now includes a date, and the athlete schedule prioritizes sessions due today. Guided mode supports explicit confirmation, work and rest timers, movement responses and a report summary. The server receives the check-in only after submission. Timer state is transient. Athlete preview cannot submit.
 
 Database tests use PGlite. Browser tests use fictional data and simulated authentication. Live family pairing and guardian consent remain unverified. The five candidate demonstration pairs still require technique review. Guided mode uses the same approved-only photo gate as exercise details.
+
+### GRIT Live pilot
+
+Includes a phone remote, TV pairing, exercise and set controls, work/rest timers, stopwatch, an explicitly armed 3–10 second randomized buzzer, manual run finish and independent ratings. The TV receives only display fields. Stale frames expire from reads after 12 seconds. The last frame can remain in the private table until another broadcast. Never enter real names in the nickname field. Scoring is linked to athlete and session timestamp. Ratings are locked and comparison requires both submissions. A saved plan selected directly is not automatically assigned.
+
+Tested in Chromium with a fictional coach and athlete and a separate display tab. PostgreSQL tests cover frame access, hidden ratings, validation and locked submissions. Physical TV, iOS sound, actual network delay, real guardian pairing and full production flow remain unverified. No speech cue, permanent run history, course calibration, or automated training completion.

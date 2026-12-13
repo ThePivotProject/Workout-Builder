@@ -55,3 +55,13 @@ LEARN adapts anatomy.js, sports-anatomy.js and 11 movement images from ThePivotP
 From home or the Coach menu, open Athlete View, choose a roster entry, then Open preview. Exit preview restores the coach draft. This is a read-only snapshot. Reopen to see newer check-ins. No PIN, link or family session is issued. On a shared screen, exit before switching athletes.
 
 On the private family route, Build saves profile fields and an optional guardian-approved photo to the athlete record. The browser crops the image to a square and sends a 320 px JPEG. Remove photo and save to clear it. A replacement pairing retains this profile. In Train, select Ready in Session to open the guided workout. Swipe up or down to move between exercises. Moving away resets the active timer. Confirm each movement, review the summary and send the report. A pain stop ends the guide. Sending the concern places that assignment on hold.
+
+### GRIT Live
+
+Apply supabase/live.sql after preview.sql. Open [TV](https://thepivotproject.github.io/Workout-Builder/?tv) on the TV browser or a connected computer. Tap for full screen. On the signed-in coach phone choose GRIT Live, an athlete and a saved or assigned workout. Review the movements for this athlete before starting. Enter a public nickname if appropriate and the TV code. Leave the code blank for phone-only use. Never mirror private controls or scores to a shared display.
+
+Keep the coach phone awake with volume up. Test audio before using the course. The phone buzzer is the cue. TV updates poll about once a second and depend on network latency and device clocks. Pause or reset the workout timer before selecting GRIT Run. Check readiness, supervision and clearance for the full route. Arm only during a safe break. Disarm immediately if conditions change. Finish run shows manually timed results until you return to the workout. Times are transient and unsuitable for official testing.
+
+End & score opens a separate reflection. It does not mark an assigned workout complete. The paired family opens Athlete → GRIT Score. Both sides choose 1–5 for each pillar and lock once. Refresh after both submit. Compare privately. Scores are the four ratings summed and multiplied by five. No automatic deductions or bonuses. Reopen previous sessions through Scores after selecting the athlete. The private pilot requires a guardian-approved family pairing. Session controls are transient and navigation away stops broadcasting.
+
+For fictional practice, use the root demo and Open TV in another tab of the same browser, then switch to the athlete demo for the second rating. Demo storage is inspectable and offers no security. Run node tests/live.mjs against a local build with BASE_URL set.

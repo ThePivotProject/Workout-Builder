@@ -52,6 +52,9 @@ export function Home({ go, preview }) {
       </section>
       <div className="section">
         <h2 className="hubTitle">Training hub</h2>
+        <button className="home-link liveBtn" onClick={() => go(14)}>
+          GRIT Live
+        </button>
         <button className="home-link viewBtn" onClick={preview}>
           Athlete View
         </button>
