@@ -1,44 +1,90 @@
-import test from 'node:test'
-import assert from 'node:assert/strict'
-import {PGlite} from '@electric-sql/pglite'
-import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto'
-import {readFileSync} from 'node:fs'
-test('private access, redemption, scoped plans, PIN lock, feedback and revocation',async()=>{
-const db=new PGlite({extensions:{pgcrypto}})
-const [coach,other,a,b,plan]=Array.from({length:5},()=>crypto.randomUUID())
-await db.exec(`create role anon;create role authenticated;create schema extensions;create schema auth;create schema roster_private;
+import test from "node:test";
+import assert from "node:assert/strict";
+import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+import { readFileSync } from "node:fs";
+test("private access, redemption, scoped plans, PIN lock, feedback and revocation", async () => {
+  const db = new PGlite({ extensions: { pgcrypto } });
+  const [coach, other, a, b, plan] = Array.from({ length: 5 }, () =>
+    crypto.randomUUID(),
+  );
+  await db.exec(
+    `create role anon;create role authenticated;create schema extensions;create schema auth;create schema roster_private;
 create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$select current_setting('request.uid')::uuid$$;
 create table roster_private.calendar_candidates(id uuid primary key,display_name text,review_reason text);
 insert into auth.users values('${coach}','coach@example.org',now()),('${other}','other@example.org',now());
-insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}','B','check');`+readFileSync('supabase/private.sql','utf8')+`
-insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`)
-const rpc=async (fn,...args)=>(await db.query('select grit_'+fn+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') as result',args)).rows[0].result
-const family=(...args)=>rpc('family',...args)
-const admin=(...args)=>rpc('coach',...args)
-await assert.rejects(admin('load'))
-await db.exec("set request.uid='"+coach+"'")
-assert.equal((await admin('load')).people.length,2)
-await admin('plans',null,JSON.stringify({id:plan}))
-for(const who of [a,b])await admin('assignments',who,JSON.stringify({sessions:[{}]}))
-const invite=await admin('invite',a)
-await db.exec('set role anon')
-await assert.rejects(admin('load'))
-const {session,device}=await family('claim',invite,'493716')
-assert.equal(await family('claim',invite,'493716'),null)
-const data=await family('load',session)
-assert.equal(data.assignments.length,1)
-assert.equal(data.plans.length,0)
-assert.equal(data.assignments[0].athlete,a)
-const report=assignment=>family('reports',session,null,JSON.stringify({assignment,body:{index:0,ready:'Pain or injury',done:{}}}))
-assert.equal(await report(plan),null)
-assert.equal(await report(data.assignments[0].id),true)
-assert.equal(await report(data.assignments[0].id),null)
-for(let i=0;i<5;i++)assert.equal(await family('login',device,'012345'),null)
-assert.equal(await family('login',device,'493716'),null)
-await db.exec('set role authenticated')
-await admin('revoke',a)
-await db.exec('set role anon')
-assert.equal(await family('load',session),null)
-await db.close()
-})
+insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}','B','check');` +
+      readFileSync("supabase/private.sql", "utf8") +
+      readFileSync("supabase/metrics.sql", "utf8") +
+      `
+insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
+  );
+  const rpc = async (fn, ...args) =>
+    (
+      await db.query(
+        "select grit_" +
+          fn +
+          "(" +
+          args.map((_, i) => "$" + (i + 1)).join(",") +
+          ") as result",
+        args,
+      )
+    ).rows[0].result;
+  const family = (...args) => rpc("family", ...args);
+  const admin = (...args) => rpc("coach", ...args);
+  await assert.rejects(admin("load"));
+  await db.exec("set request.uid='" + coach + "'");
+  assert.equal((await admin("load")).people.length, 2);
+  await admin("plans", null, JSON.stringify({ id: plan }));
+  for (const who of [a, b])
+    await admin("assignments", who, JSON.stringify({ sessions: [{}] }));
+  const measure = (who) =>
+    rpc(
+      "measure",
+      who,
+      JSON.stringify({
+        test: "vertical",
+        value: 12,
+        measured: "2026-11-05",
+        method: "jump mat",
+      }),
+    );
+  await measure(a);
+  await measure(b);
+  const invite = await admin("invite", a);
+  await db.exec("set role anon");
+  await assert.rejects(admin("load"));
+  await assert.rejects(measure(a));
+  const { session, device } = await family("claim", invite, "493716");
+  assert.equal(await family("claim", invite, "493716"), null);
+  const data = await family("load", session);
+  assert.equal(data.assignments.length, 1);
+  assert.equal(data.plans.length, 0);
+  assert.deepEqual(
+    data.metrics.map((m) => m.athlete),
+    [a],
+  );
+  assert.equal(data.assignments[0].athlete, a);
+  const report = (assignment) =>
+    family(
+      "reports",
+      session,
+      null,
+      JSON.stringify({
+        assignment,
+        body: { index: 0, ready: "Pain or injury", done: {} },
+      }),
+    );
+  assert.equal(await report(plan), null);
+  assert.equal(await report(data.assignments[0].id), true);
+  assert.equal(await report(data.assignments[0].id), null);
+  for (let i = 0; i < 5; i++)
+    assert.equal(await family("login", device, "012345"), null);
+  assert.equal(await family("login", device, "493716"), null);
+  await db.exec("set role authenticated");
+  await admin("revoke", a);
+  await db.exec("set role anon");
+  assert.equal(await family("load", session), null);
+  await db.close();
+});

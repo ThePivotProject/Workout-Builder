@@ -1,15 +1,11 @@
-import { db, checked } from "./auth";
+import { checked, db, family, coach, household } from "./auth";
 export async function load() {
-  const tables = ["plans", "assignments", "reports"];
+  if (db) return family ? household("load") : coach("load");
   return Object.fromEntries(
-    await Promise.all(
-      tables.map(async (table) => [
-        table,
-        db
-          ? checked(await db.from(table).select())
-          : JSON.parse(localStorage.getItem("wb-" + table) || "[]"),
-      ]),
-    ),
+    ["plans", "assignments", "reports", "metrics"].map((table) => [
+      table,
+      JSON.parse(localStorage.getItem("wb-" + table) || "[]"),
+    ]),
   );
 }
 export async function write(table, row) {
@@ -19,18 +15,9 @@ export async function write(table, row) {
       "wb-" + table,
       JSON.stringify([row, ...rows.filter((r) => r.id !== row.id)]),
     );
-  } else if (
-    table === "plans" &&
-    checked(await db.from(table).select("id").eq("id", row.id)).length
-  ) {
-    checked(
-      await db
-        .from(table)
-        .update({ body: row.body })
-        .eq("id", row.id)
-        .select()
-        .single(),
-    );
-  } else checked(await db.from(table).insert(row));
+  } else if (family) await household("reports", row);
+  else if (table === "metrics")
+    checked(await db.rpc("grit_measure", { target: row.athlete, result: row }));
+  else await coach(table, row.athlete, row.body);
   return load();
 }

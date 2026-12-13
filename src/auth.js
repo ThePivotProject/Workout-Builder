@@ -1,23 +1,68 @@
 import { createClient } from "@supabase/supabase-js";
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_KEY: key } = import.meta.env;
+const params = new URLSearchParams(location.search);
+export const family = params.has("family");
+export const privateMode = family || params.has("coach");
 export const db =
-  url || key
-    ? createClient(url, key, { auth: { persistSession: false } })
+  privateMode && url && key
+    ? createClient(url, key, {
+        auth: { persistSession: false, detectSessionInUrl: false },
+      })
     : null;
 export function checked({ data, error }) {
   if (error) throw error;
   return data;
 }
 export async function identity(email, password) {
-  if (!db) return { kind: "coach", roster: ["Demo athlete"] };
-  const { user } = checked(
-    await db.auth.signInWithPassword({ email, password }),
+  if (!db) return { kind: "coach" };
+  checked(await db.auth.signInWithPassword({ email, password }));
+  return { kind: "coach" };
+}
+export async function coach(op, target = null, payload = null) {
+  return checked(await db.rpc("grit_coach", { op, target, payload }));
+}
+let session;
+const deviceKey = "grit-family-device-v1";
+export const invite = family
+  ? new URLSearchParams(location.hash.slice(1)).get("invite")
+  : null;
+if (invite) history.replaceState(null, "", location.pathname + "?family");
+export async function unlock(pin) {
+  const credential = invite || localStorage.getItem(deviceKey);
+  if (!credential)
+    throw Error("Open the private link from your coach on this device first.");
+  const result = checked(
+    await db.rpc("grit_family", {
+      op: invite ? "claim" : "login",
+      credential,
+      code: pin,
+    }),
   );
-  const members = checked(await db.from("members").select());
-  const me = members.find((x) => x.id === user.id);
-  if (!me) throw Error("Membership required");
-  return {
-    ...me,
-    roster: members.filter((x) => x.coach === user.id).map((x) => x.id),
-  };
+  if (!result)
+    throw Error(
+      invite
+        ? "Link expired or already used. Ask your coach for a new link."
+        : "Check your PIN. After five misses, wait 15 minutes.",
+    );
+  if (result.device) localStorage.setItem(deviceKey, result.device);
+  session = result.session;
+  return { kind: "athlete" };
+}
+export async function household(op, payload = null) {
+  const result = checked(
+    await db.rpc("grit_family", { op, credential: session, payload }),
+  );
+  if (!result)
+    throw Error(
+      "Access expired or request declined. Sign in again or contact your coach.",
+    );
+  return result;
+}
+export async function signOut() {
+  try {
+    if (family) await household("logout");
+    else await db.auth.signOut();
+  } finally {
+    location.reload();
+  }
 }

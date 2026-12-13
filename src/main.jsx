@@ -1,3 +1,4 @@
+import { Metrics } from "./metrics";
 import { Athlete } from "./athlete";
 import { Deck } from "./deck";
 import React, { useState, useEffect } from "react";
@@ -16,7 +17,8 @@ import { roles } from "./library";
 import { initial } from "./workout";
 import { build } from "./program";
 import { prescription, eligible } from "./rules";
-import { identity, db } from "./auth";
+import { Login, Roster } from "./access";
+import { identity, db, privateMode, family, signOut } from "./auth";
 import { load, write } from "./storage";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/inter/latin-500.css";
@@ -43,6 +45,21 @@ function App() {
         ? "./athlete.webmanifest"
         : "./app.webmanifest";
   }, [mode]);
+  useEffect(() => {
+    if (!db || !data) return;
+    const timeout = setTimeout(
+      () => location.reload(),
+      family ? 55 * 60000 : 45 * 60000,
+    );
+    const restore = (e) => {
+      if (e.persisted) location.reload();
+    };
+    window.addEventListener("pageshow", restore);
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, [!!data]);
   async function run(fn) {
     try {
       await fn();
@@ -51,7 +68,7 @@ function App() {
     }
   }
   useEffect(() => {
-    if (!db)
+    if (!privateMode)
       run(async () => {
         login(await identity());
         store(await load());
@@ -67,44 +84,29 @@ function App() {
     </button>
   );
   if (!data)
-    return (
-      <main>
-        {toast}
-        {!db ? (
-          "Loading local library…"
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.target);
-              run(async () => {
-                const u = await identity(f.get("email"), f.get("password"));
-                login(u);
-                store(await load());
-                route(u.kind === "coach" ? 0 : 8);
-              });
-            }}
-          >
-            <h1>GRIT</h1>
-            <label>
-              Email
-              <input name="email" type="email" required />
-            </label>
-            <label>
-              Password
-              <input name="password" type="password" required />
-            </label>
-            <button className="hot">Sign in</button>
-          </form>
-        )}
-      </main>
+    return privateMode ? (
+      <Login
+        start={async (u) => {
+          const snapshot = await load();
+          login(u);
+          store(snapshot);
+          route(u.kind === "coach" ? 0 : 8);
+        }}
+      />
+    ) : (
+      <main>{toast}Loading local library…</main>
     );
+  const people = db
+    ? data.people || []
+    : [{ name: "Demo athlete", id: "Demo athlete" }];
+  const display = (id) => people.find((p) => p.id === id)?.name || "Family";
   function go(n) {
     route(n);
     open(null);
     seed(null);
     window.scrollTo(0, 0);
-    if (n === 7) run(async () => store(await load()));
+    if (n === 7 || (db && [8, 10, 12, 13].includes(n)))
+      run(async () => store(await load()));
   }
   function edit(a) {
     set(a);
@@ -167,6 +169,7 @@ function App() {
     10: "Train",
     11: "Learn",
     12: "Family view",
+    13: "Performance metrics",
   };
   const links = athlete ? [8, 9, 10, 11, 12, 7] : [0, 1, 2, 3, 4, 5];
   const link = (i) => (
@@ -219,7 +222,7 @@ function App() {
             )}
           </div>
         )}
-        {athlete && page >= 8 && (
+        {athlete && page >= 8 && page <= 12 && (
           <Athlete
             live={!!db}
             page={page}
@@ -231,6 +234,15 @@ function App() {
               edit(a.body);
               select(i);
             }}
+          />
+        )}
+        {page === 13 && (
+          <Metrics
+            athlete={athlete}
+            people={people}
+            rows={data.metrics}
+            store={store}
+            notify={notify}
           />
         )}
         {page === 0 && <Home go={go} />}
@@ -307,7 +319,7 @@ function App() {
               {data.assignments.map((a) => (
                 <section key={a.id}>
                   <h3>{a.body.name}</h3>
-                  <p>{a.athlete}</p>
+                  <p>{display(a.athlete)}</p>
                   {athlete &&
                     (data.reports.some(
                       (r) =>
@@ -367,6 +379,16 @@ function App() {
             <div className="menu">
               <h2>{athlete ? "Athlete" : "Coach"}</h2>
               {link(7)}
+              {link(13)}
+              {!db && (
+                <>
+                  <a href="./?coach">Coach sign in</a>
+                  <a href="./?family">Family PIN</a>
+                </>
+              )}
+              {db && !family && (
+                <button onClick={() => open("roster")}>Family links</button>
+              )}
               {!db ? (
                 <button
                   onClick={() => {
@@ -381,8 +403,7 @@ function App() {
               ) : (
                 <button
                   onClick={async () => {
-                    await db.auth.signOut();
-                    location.reload();
+                    await signOut();
                   }}
                 >
                   Sign out
@@ -401,6 +422,9 @@ function App() {
               />
             </>
           )}
+          {popup === "roster" && db && !family && (
+            <Roster people={people} refresh={async () => store(await load())} />
+          )}
           {popup === "assign" && (
             <>
               <h2>Approve & assign</h2>
@@ -408,12 +432,16 @@ function App() {
                 Confirm readiness, technique and coach review. All plan notes
                 are shared. Later edits require reassignment.
               </p>
-              {!user.roster.length && "No athletes linked."}
+              {!people.length && "No athletes linked."}
               <Deck label="Roster" size={4} jump>
-                {user.roster.map((id) => (
+                {people.map(({ id, name, review }) => (
                   <button
                     key={id}
                     onClick={() =>
+                      (!db ||
+                        confirm(
+                          "Confirm assignment and all notes for " + name + "?",
+                        )) &&
                       persist("assignments", {
                         id: crypto.randomUUID(),
                         athlete: id,
@@ -421,7 +449,7 @@ function App() {
                       })
                     }
                   >
-                    Approve for {id}
+                    Approve for {name} {review && " · " + review}
                   </button>
                 ))}
               </Deck>

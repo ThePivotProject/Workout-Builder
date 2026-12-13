@@ -1,0 +1,71 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || "/usr/bin/chromium",
+  args: ["--no-sandbox"],
+});
+try {
+  const page = await browser.newPage({ viewport: { width: 375, height: 667 } });
+  page.setDefaultTimeout(5000);
+  const base = process.env.BASE_URL || "http://localhost:3000";
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  const empty = { plans: [], assignments: [], reports: [] };
+  let claimed = false;
+  await page.route("**/auth/v1/**", (r) =>
+    r.fulfill({
+      json: {
+        access_token: "test",
+        token_type: "bearer",
+        expires_in: 3600,
+        refresh_token: "mock",
+        user: { id: "demo" },
+      },
+    }),
+  );
+  await page.route("**/rest/v1/rpc/**", (r) => {
+    const { op, credential } = r.request().postDataJSON();
+    let json = empty;
+    if (op === "invite") json = "a".repeat(64);
+    if (op === "load" && r.request().url().endsWith("grit_coach"))
+      json = {
+        ...empty,
+        people: [{ name: "Example", id: "test", review: "check" }],
+      };
+    if (op === "claim") {
+      assert.equal(credential, "a".repeat(64));
+      claimed = true;
+      json = { session: "abc", device: "fake-device" };
+    }
+    if (op === "login") {
+      assert.equal(credential, "fake-device");
+      json = { session: "def" };
+    }
+    return r.fulfill({ json });
+  });
+  page.on("dialog", (d) => d.accept());
+  await page.goto(new URL("/?coach", base).href);
+  await page.getByLabel("Coach email").fill("coach@example.org");
+  await page.getByLabel("Password").fill("fictional-demo-pass");
+  await click("Sign in");
+  await click("Coach");
+  await click("Family links");
+  await click("Create link");
+  const link = await page.getByLabel("Private invitation").inputValue();
+  assert.ok(!link.includes("Example"));
+  await page.goto(link);
+  await page.getByLabel("Six-digit PIN").fill("493716");
+  await page.getByLabel("Confirm PIN").fill("493716");
+  await page.getByRole("checkbox").check();
+  await click("Set PIN");
+  await page.getByText("Athlete hub").waitFor();
+  assert.ok(claimed);
+  assert.ok(!page.url().includes("invite"));
+  await page.reload();
+  await page.getByLabel("Six-digit PIN").fill("493716");
+  await click("Sign in");
+  await page.getByText("Athlete hub").waitFor();
+  console.log("Pairing UI passed with simulated API");
+} finally {
+  await browser.close();
+}
