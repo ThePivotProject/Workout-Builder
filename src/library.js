@@ -31,14 +31,14 @@ export const library=rows.trim().split('#').slice(1).flatMap(section=>{
  const [title,action,easy,hard]=line.split('|'), [key,...parts]=title.split(' '),name=parts.join(' '),[type,pose]=key.split(':'),[pattern,g]=type.split('+')
  const reactive=pattern==='read',specific=reactive&&reads[i-14],gear=g?.replace('_',' ')||(reactive?'Partner':'Bodyweight')
  const [primary,secondary,cue,mistake,target,role]=patterns[pattern].split('|')
- const rolesHere=(specific||role).split(' '), sportsHere=sports.filter(s=>rolesHere.some(r=>roles[s].split(' ').includes(r)))
+ const rolesHere=(specific||(reactive?'Athlete':role)).split(' '), sportsHere=sports.filter(s=>rolesHere.some(r=>roles[s].split(' ').includes(r)))
  const power=category==='EXPLODE',speed=category==='MOVE',loaded=['Med ball','Dumbbells','Kettlebell','Bands'].includes(gear),harder=power||loaded||['run','cut','brake'].includes(pattern)||reactive&&i>=7
  const space=gear==='Med ball'?15:pattern==='run'?25:['cut','brake'].includes(pattern)?10:reactive||speed||power||/walk|carry|crawl/i.test(name)?5:2
  const start=starts[pose]||(reactive?'Soft knees, eyes on partner in a separate lane':'Stand tall with feet hip width and knees soft')
  const finish=power?'Settle in balance before resetting':reactive?'Freeze and explain the cue, then reset':speed?'Slow gradually to a balanced stop':'Return slowly to setup and switch sides where applicable'
  const objective={PRIME:'Mobility',STABILIZE:'Control',BUILD:'Strength',RESET:'Recovery'}[category]||target
  const id=name.toLowerCase().replaceAll(' ','-')
- return {id,name,category,pattern,gear,primary,secondary,cue,mistake,roles:rolesHere,sports:sportsHere,space,places:places.filter(p=>!(p==='Home'&&space>2)&&!(p==='Gym'&&space>15)&&(!['Track','Field'].includes(p)||pose!=='wall'&&!['Bands','Step'].includes(gear))),start,action,finish,easy,hard,target,objective,loaded,age:harder?12:9,difficulty:levels[+harder],intensity:power||speed?'Brisk':category==='BUILD'||reactive?'Moderate':'Easy',
+ return {specific,id,name,category,pattern,gear,primary,secondary,cue,mistake,roles:rolesHere,sports:sportsHere,space,places:places.filter(p=>!(p==='Home'&&space>2)&&!(p==='Gym'&&space>15)&&(!['Track','Field'].includes(p)||pose!=='wall'&&!['Bands','Step'].includes(gear))),start,action,finish,easy,hard,target,objective,loaded,age:harder?12:9,difficulty:levels[+harder],intensity:power||speed?'Brisk':category==='BUILD'||reactive?'Moderate':'Easy',
  benefit:category==='RESET'?'Ease out of training with controlled breathing':reactive?'Read early signals and choose a response before moving':objective+' for '+rolesHere.join(' / ').toLowerCase()+' movement through '+pattern+' practice',
  safety:(loaded?'Coach checks equipment and selects light resistance. ':'')+(reactive?'Keep separate lanes. ':'')+'Allow '+space+' m clear. '+cue+' to limit compensation. Stop for pain or loss of form.',
  sets:['RESET','PRIME'].includes(category)?1:2,reps:power?3:category==='BUILD'&&!/sit|carry|crawl/i.test(name)?6:0,seconds:speed?8:reactive?20:35,rest:power||speed?60:category==='BUILD'?45:20}

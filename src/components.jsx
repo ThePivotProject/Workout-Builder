@@ -1,5 +1,6 @@
+import {Photos} from './photos'
 import React,{useState,useRef,useEffect} from 'react'
-import {Dumbbell,CalendarDays,Layers,ArrowUpRight,ArrowRight,Bookmark,FolderOpen,X,Plus,CameraOff,Search} from 'lucide-react'
+import {Dumbbell,CalendarDays,Layers,ArrowUpRight,ArrowRight,Bookmark,FolderOpen,X,Plus,} from 'lucide-react'
 import {library,roles,sports,levels,places,phases,gearList,goals,matches,variations} from './library'
 import {weekDays} from './program'
 import {eligible} from './rules'
@@ -36,10 +37,10 @@ export function Modal({close,children}){
  useEffect(()=>{ref.current.showModal()},[])
  return <dialog ref={ref} onCancel={close}><button className="close" aria-label="Close" onClick={close}><X/></button>{children}</dialog>
 }
-export function Catalog({onAdd,p,swap}){
+export function Catalog({onAdd,p,swap,used=[]}){
  const [f,set]=useState({query:''}),[detail,show]=useState(null)
  const field=(k,label,options)=><Field key={k} label={label} value={f[k]||''} options={options&&['',...options]} set={v=>set({...f,[k]:v})}/>
- const list=library.filter(e=>matches(e,f)&&(!swap||eligible(e,p)&&e.id!==swap))
+ const list=library.filter(e=>matches(e,f)&&!used.includes(e.id)&&(!swap||eligible(e,p)&&e.id!==swap))
  return <><div className="grid">{field('query','Search exercises')}{field('category','Category',phases)}</div>
  <details><summary>More filters</summary><div className="grid">{field('sports','Sport',sports)}{field('roles','Position',[...new Set(Object.values(roles).join(' ').split(' '))])}{field('muscle','Muscle',[...new Set([...distinct('primary'),...distinct('secondary')])].sort())}{field('pattern','Pattern',distinct('pattern'))}{field('gear','Equipment',distinct('gear'))}{field('difficulty','Experience',levels)}{field('places','Environment',places)}{field('objective','Objective',goals)}</div></details>
  <p>{list.length} exercises {swap?'· eligible replacements':''}</p><div className="list">{list.map(e=><article key={e.id}><button className="grow" onClick={()=>show(e)}><small>{e.category}</small>{e.name}<small>{e.gear} · {e.age}+</small></button><button disabled={p&&!eligible(e,p)} aria-label={'Add '+e.name} onClick={()=>onAdd(e)}><Plus/></button></article>)}</div>
@@ -48,7 +49,7 @@ export function Catalog({onAdd,p,swap}){
 export function Detail({e,level=1,athlete=false}){
  const [v,set]=useState(level)
  return <><small>{e.category} / {e.pattern}</small><h2>{e.name}</h2>
- <p><CameraOff size={15}/> Coach demonstration required · photos pending review</p>
+ <Photos exercise={e}/>
  <div className="row">{variations.map((x,i)=><button key={x} disabled={athlete&&i>level} aria-pressed={i===v} onClick={()=>set(i)}>{x}</button>)}</div>
  <h3>{[e.easy,e.name,e.hard][v]}</h3><p>{e.start}. {e.action}. {e.finish}.</p>
  {Object.entries({'Coaching cue':e.cue,'Watch for':e.mistake,'Performance':e.benefit,'Muscles':e.primary+' · '+e.secondary,'Safety':e.safety,'Setup':e.gear+(e.pattern==='read'&&e.gear==='Ball'?' + Partner':'')+' · '+e.places.join(', ')+' · '+e.age+'+ · '+e.difficulty,'Dose':e.sets+' × '+(e.reps?e.reps+' reps':e.seconds+'s')+' · '+e.rest+'s rest · '+e.intensity}).map(([k,x])=><p key={k}><b>{k}</b> &nbsp; {x}</p>)}</>

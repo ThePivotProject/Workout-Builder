@@ -1,16 +1,19 @@
 import {byId,levels} from './library.js'
 export const gentle=p=>p.ready==='Low energy'||p.proximity!=='Clear'||p.recovery==='Light'
 export function eligible(e,p){
- return p.ready!=='Pain or injury'&&p.age>=e.age&&p.age<=18&&levels.indexOf(p.experience)>=levels.indexOf(e.difficulty)&&e.places.includes(p.place)&&(e.gear==='Bodyweight'||p.gear.includes(e.gear))&&(e.pattern!=='read'||p.gear.includes('Partner')&&(!/Hitter|Pitcher|Catcher|Infield|Outfield|Relay alignment|Steal|Quarterback|Receiver|Defensive|Gap fit|Option mesh|Sprinter|Relay check/.test(e.name)||e.sports.includes(p.sport)))&&!p.exclude.includes(e.pattern)&&!(gentle(p)&&(e.loaded||['MOVE','EXPLODE','BUILD'].includes(e.category)||e.difficulty!==levels[0]))
+ return p.ready!=='Pain or injury'&&p.age>=e.age&&p.age<=18&&levels.indexOf(p.experience)>=levels.indexOf(e.difficulty)&&e.places.includes(p.place)&&(e.gear==='Bodyweight'||p.gear.includes(e.gear))&&(e.pattern!=='read'||p.gear.includes('Partner')&&(!e.specific||e.sports.includes(p.sport)))&&!p.exclude.includes(e.pattern)&&!(gentle(p)&&(e.loaded||['MOVE','EXPLODE','BUILD'].includes(e.category)||e.difficulty!==levels[0]))
 }
 export function prescription(e,p){
  return {id:e.id,sets:gentle(p)||p.age<12||p.experience===levels[0]?1:e.sets,reps:e.reps,seconds:e.seconds,rest:e.rest,variation:gentle(p)?0:1,note:''}
 }
 export const cost=x=>x.sets*(x.reps?x.reps*5:x.seconds)+x.rest*(x.sets-1)+40
 export const total=items=>items.reduce((a,x)=>a+cost(x),0)
+export const budget=p=>60*Math.min(p.minutes,gentle(p)?12:p.age<12||p.experience==='Beginner'?20:60)
 export function issue(items,p){
  if(!items.length)return 'Add at least one exercise.'
- if(total(items)>p.minutes*60)return 'Over time budget. Shorten this session.'
+ if(total(items)>budget(p))return 'Over time budget. Shorten this session.'
+ if(items.some((x,i)=>items.findIndex(y=>y.id===x.id)!==i))return 'Remove duplicate movements before assigning.'
+ if(items.filter(x=>byId[x.id].category==='EXPLODE').length>2)return 'Limit explosive work to two drills.'
  for(const x of items){
  const e=byId[x.id]
  if(!eligible(e,p))return e.name+' conflicts with session restrictions.'

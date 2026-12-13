@@ -1,0 +1,1286 @@
+{
+  "editorial": [
+    {
+      "file": "hero.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, editorial interface use only"
+    },
+    {
+      "file": "card0.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, editorial interface use only"
+    },
+    {
+      "file": "card1.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, editorial interface use only"
+    },
+    {
+      "file": "card2.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, editorial interface use only"
+    }
+  ],
+  "drills": {
+    "ankle-rocks": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "ankle-alphabet": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "gate-opener": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "shin-box-switches": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hamstring-sweep": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "adductor-rock": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "thread-the-needle": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "open-book": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "arm-circles": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "wall-slide": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "scapular-glide": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "glute-bridge": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "clamshell": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "monster-walk": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "heel-flick": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "knee-hug-walk": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "reverse-reach-lunge": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "lateral-shift": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "cat-cow": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "inchworm": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "wrist-rolls": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "standing-pivots": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "squat-to-reach": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "band-pull-apart": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "step-jack": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "dead-bug": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "bird-dog": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "forearm-plank": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "side-plank": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "bear-hover": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "shoulder-taps": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "clock-reach": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "airplane-hold": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "tandem-walk": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "knee-drive-freeze": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "suitcase-march": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "pallof-press": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "bridge-march": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "prone-y-hold": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "external-rotation": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "foot-tripod": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "split-stance-weight-shift": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hollow-tuck": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "fire-hydrant": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "seated-balance": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "bodyweight-squat": {
+      "start": "review/demo0.webp",
+      "finish": "review/demo1.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
+    },
+    "push-up": {
+      "start": "review/demo2.webp",
+      "finish": "review/demo3.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
+    },
+    "single-leg-rdl": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "romanian-deadlift": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "goblet-squat": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "split-squat": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "walking-lunge": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "side-lunge": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "step-up": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "lateral-step-down": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "single-leg-bridge": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hamstring-walkout": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hip-abduction": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "adductor-lift": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "calf-raise": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "tibialis-raise": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "bent-knee-soleus-raise": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "wall-sit": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "bent-over-row": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "seated-band-row": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "prone-swimmer": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "reverse-fly": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "floor-press": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "wall-push-off": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "half-kneeling-press": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "scaption": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hammer-curl": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "band-pressdown": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "bear-crawl": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "farmer-carry": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "band-chop": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "sumo-deadlift": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "donkey-kick": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "reverse-curl": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "staggered-sit-back": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "snap-down": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "split-catch": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "drop-landing": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "pogo-hops": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "squat-jump": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "broad-jump": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "quarter-turn-jump": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "star-jump": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "scissor-jump": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "skater-bound": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "diagonal-bound": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "single-hop-stick": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "lateral-line-rebound": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "power-skip": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "approach-jump": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "split-leap": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "chest-pass": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "overhead-slam": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "scoop-toss": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "side-toss": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "kneeling-shot-put": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "rainbow-throw": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "pivot-punch": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hip-snap": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "wall-pop": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "wall-drive": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "kneeling-arm-drive": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "a-march": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "a-skip": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "straight-leg-dribble": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "ankling": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "b-skip": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "two-point-start": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "falling-start": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "seated-start": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "side-start": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "build-up": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "curve-run": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "float-zones": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "backpedal": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "lateral-shuffle": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "carioca": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "crossover-launch": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "drop-step": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hip-flip": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "run-to-stick": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "single-leg-brake": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "shuffle-stop": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "v-cut": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "square-cut": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "shuttle-turn": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "figure-eight": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "t-route": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "lateral-skip": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "backpedal-transition": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "mirror-shuffle": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "traffic-lights": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "silent-start": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "opposite-point": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "number-compass": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "rhythm-break": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "peripheral-count": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "delayed-echo": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "three-step-forecast": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "dual-task-march": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "bounce-read": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "two-hand-drop": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "color-catch": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "roll-intercept": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hitter-take-decision": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "pitcher-pick-read": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "catcher-block-choice": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "infield-force-call": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "outfield-first-read": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "relay-alignment": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "steal-or-hold": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "quarterback-progression": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "receiver-leverage": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "defensive-back-key": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "gap-fit": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "option-mesh": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "sprinter-recall": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "relay-check-mark": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "lane-escape": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "switch-leader": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "rib-breathing": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "crocodile-breathing": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "recovery-walk": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hip-flexor-release": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "figure-four": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "hamstring-floss": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "calf-stretch": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "quad-release": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "child-pose-reach": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "cross-body-stretch": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "chest-opener": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "knee-rolls": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "butterfly-release": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "side-bend": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "forearm-release": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    }
+  }
+}

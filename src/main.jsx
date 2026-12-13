@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {Menu,UserRound,ChevronDown,ArrowLeft,Bookmark,ArrowRight} from 'lucide-react'
 import {Home,Setup,Catalog,Field,Modal,nav} from './components'
 import {Editor} from './editor'
+import {roles} from './library'
 import {initial} from './workout'
 import {build} from './program'
 import {prescription,eligible} from './rules'
@@ -24,7 +25,7 @@ function App(){
  function add(e){
  if(!plan){
  const q={...initial,place:e.places[0],sport:e.sports[0]||initial.sport,role:e.roles[0],gear:[...new Set([...initial.gear,e.gear])]}
- const a=build(q,false,null,true);a.sessions[0].items.push(prescription(e,q));edit(a);return
+ if(!roles[q.sport].split(" ").includes(q.role))q.role=roles[q.sport].split(" ")[0];const a=build(q,false,null,true);a.sessions[0].items.push(prescription(e,q));edit(a);return
  }
  const a=structuredClone(plan),s=a.sessions[index]
  if(!eligible(e,s.p))return notify('Exercise conflicts with session limits')
@@ -40,15 +41,15 @@ function App(){
  <main>{page!==0&&<div className="section"><button aria-label="Back" onClick={()=>go(athlete?7:0)}><ArrowLeft/></button><h2>{title}</h2>{plan&&!athlete&&page!==6&&<button onClick={()=>go(6)}>Resume session</button>}</div>}
  {page===0&&<Home go={go}/>}
  {[1,2].includes(page)&&<Setup program={page===2} extend={base} p={p} set={configure} submit={manual=>run(()=>edit(build(p,page===2,base,manual)))}/>}
- {page===3&&<><p>{plan?'Add to '+plan.name+' · '+plan.sessions[index].day+' · unavailable choices conflict with session limits.':'Choose + to create a session with this exercise.'}</p><Catalog p={plan?.sessions[index].p} onAdd={add}/></>}
+ {page===3&&<><p>{plan?'Add to '+plan.name+' · '+plan.sessions[index].day+' · unavailable choices conflict with session limits.':'Choose + to create a session with this exercise.'}</p><Catalog used={plan?.sessions[index].items.map(x=>x.id)} p={plan?.sessions[index].p} onAdd={add}/></>}
  {[4,5].includes(page)&&<>{!saved.length&&<p>No plans saved here yet.</p>}{saved.map(({body:a})=><button className="entry" key={a.id} onClick={()=>edit(a)}><Bookmark/>{a.name} · {a.sessions.length} sessions <ArrowRight/></button>)}<button className="hot" onClick={()=>go(page-3)}>New {page===4?'workout':'program'}</button></>}
  {page===6&&<Editor key={plan.id+index} {...{plan,set,index,select,athlete}} pick={i=>{pick(i);open('pick')}} save={a=>persist('plans',{id:a.id,body:a})} extend={()=>{go(2);seed(plan.sessions[0]);configure({...plan.p,name:plan.name+' program'})}} assign={()=>open('assign')} report={body=>persist('reports',{id:crypto.randomUUID(),assignment,body})}/>}
- {page===7&&<>{!data.assignments.length&&<p>No approved assignments yet.</p>}{data.assignments.map(a=><section key={a.id}><h3>{a.body.name}</h3><p>{a.athlete}</p>{athlete&&<button onClick={()=>{active(a.id);edit(a.body)}}>View training</button>}{data.reports.filter(r=>r.assignment===a.id).map(({id,body:r})=><p key={id}>Session {r.index+1} · {r.ready} · {r.feedback} {Object.entries(r.done).map(([k,v])=>' · #'+(+k+1)+' '+v)}</p>)}</section>)}</>}
+ {page===7&&<>{!data.assignments.length&&<p>No approved assignments yet.</p>}{data.assignments.map(a=><section key={a.id}><h3>{a.body.name}</h3><p>{a.athlete}</p>{athlete&&(data.reports.some(r=>r.assignment===a.id&&r.body.ready==='Pain or injury')?<p>Paused for coach review. Wait for a new assignment.</p>:<button onClick={()=>{active(a.id);edit(a.body)}}>View training</button>)}{data.reports.filter(r=>r.assignment===a.id).map(({id,body:r})=><p key={id}>Session {Number(r.index)+1} · {String(r.ready)} · {String(r.feedback)} {Object.entries(r.done||{}).map(([k,v])=>' · #'+(+k+1)+' '+v)}</p>)}</section>)}</>}
  <footer>{!db&&'Local demo · fictional data only'} {!db&&!athlete&&<a href="./prototype.html">Legacy saves</a>}{plan&&page===0&&!athlete&&<button onClick={()=>go(6)}>Resume {plan.name}</button>}</footer></main>
  {popup&&<Modal close={()=>open(null)}>
  {popup==='nav'&&<div className="menu">{links.map(link)}</div>}
  {popup==='profile'&&<div className="menu"><h2>{athlete?'Athlete':'Coach'}</h2>{link(7)}{!db?<button onClick={()=>{toggle(!mode);set(null);go(mode?0:7)}}>Switch to {mode?'coach':'athlete'} demo</button>:<button onClick={async()=>{await db.auth.signOut();location.reload()}}>Sign out</button>}</div>}
- {popup==='pick'&&<><h2>{swap>=0?'Swap':'Add'} exercise</h2><Catalog onAdd={add} swap={plan.sessions[index].items[swap]?.id} p={plan.sessions[index].p}/></>}
+ {popup==='pick'&&<><h2>{swap>=0?'Swap':'Add'} exercise</h2><Catalog used={plan.sessions[index].items.map(x=>x.id)} onAdd={add} swap={plan.sessions[index].items[swap]?.id} p={plan.sessions[index].p}/></>}
  {popup==='assign'&&<><h2>Approve & assign</h2><p>Confirm readiness, technique and coach review. All plan notes are shared. Later edits require reassignment.</p>{!user.roster.length&&'No athletes linked.'}{user.roster.map(id=><button key={id} onClick={()=>persist('assignments',{id:crypto.randomUUID(),athlete:id,body:plan})}>Approve for {id}</button>)}</>}
  </Modal>}{toast}</>
 }

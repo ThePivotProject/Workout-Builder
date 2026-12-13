@@ -80,3 +80,13 @@ strong{font-size:25px;margin:0}.tiles svg:first-child{width:25px}.saved{gap:6px}
 @media print{
 header,footer,.screen,.section button,.toast,dialog{display:none!important}.print{display:block}*{color:black!important;background:white!important;border:none!important}section{padding:0;break-before:page}section:first-child{break-before:auto}p{break-inside:avoid}
 }
+fieldset button{display:inline-flex}
+.setup h3:before{content:'';display:inline-block;background:var(--accent);width:4px;height:.78em;transform:skew(-10deg);margin-right:10px}
+.overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px;margin:18px 0}
+.overview section{margin:0;padding:14px;background:linear-gradient(105deg,#202022,#111112)}
+.phase{display:flex;gap:12px;align-items:center;color:#ccc}
+.phase h3{margin:0 auto 0 0;color:white}
+.phase em{font:var(--sport);padding:5px 10px;background:var(--accent);color:black;transform:skew(-7deg);border-radius:4px}
+.overview button{display:flex;width:100%;justify-content:space-between;margin-top:6px;border:0;border-top:1px solid #333;padding:8px 2px 0;border-radius:0;background:transparent;text-align:left}
+.overview small{white-space:nowrap}
+@media(max-width:680px){.grid select{font-size:14px;padding:8px 4px}.tools button{padding:8px}.tools{gap:5px}.exercise .row button{font-size:11px}.exercise .row .grow{font-size:17px}}

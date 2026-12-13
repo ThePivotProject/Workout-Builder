@@ -1,5 +1,4 @@
 import {workout} from './workout.js'
-import {issue} from './rules.js'
 export const weekDays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 export function build(p,program=false,base=null,manual=false){
  const name=p.name.trim()||p.sport+' '+(program?'program':'workout')
@@ -14,7 +13,7 @@ export function build(p,program=false,base=null,manual=false){
  const light=program&&([-1,1].some(k=>p.games.includes(adjacent(k)))||p.practice.includes(adjacent(-1))||days.includes((d+6)%7))
  const q={...p,goal:i%2?p.secondary:p.goal,secondary:i%2?p.goal:p.secondary,recovery:light?'Light':p.recovery}
  const seed=base&&!sessions.length
- const items=seed?structuredClone(base.items):manual?[]:workout(q,(w+i)%3)
+ const items=seed?structuredClone(base.items):manual?[]:workout(q,w+i)
  sessions.push({week:w,day:program?weekDays[d]:'Today',goal:q.goal,p:q,items,note:seed?base.note:''})
  }}
  return {id:crypto.randomUUID(),name,program,p,objectives,sessions}
