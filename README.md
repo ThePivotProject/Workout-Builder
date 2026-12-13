@@ -80,3 +80,7 @@ Open Build a workout → Speed & plyos, or find the collection under Saved Worko
 | Brake and burst | Gym 10 m | 51 |
 | Turn and chase | Field 25 m | 55 |
 | Fast feet to flight | Gym 10 m | 46 |
+
+### Availability checks
+
+Run `npm run build` and publish the full dist directory. The generated grit.html provides a second entry point with bundled styles and scripts on the same origin. Keep query strings and invitation fragments intact. Run `BASE_URL=https://thepivotproject.github.io/Workout-Builder/ node tests/availability.mjs` after deployment to check that coach, family, demo and athlete screens actually render. A successful HTTP status alone can hide an empty response.

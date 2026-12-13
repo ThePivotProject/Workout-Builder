@@ -1,10 +1,10 @@
 {
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node recovery.mjs",
     "dev": "vite",
     "test": "node --test",
-    "check": "node manifest.js && node --test && vite build",
+    "check": "node manifest.js && node --test && vite build && node recovery.mjs",
     "browser": "node tests/browser.mjs && node tests/layout.mjs && node tests/swipe.mjs && node tests/athlete.mjs",
     "metrics": "node tests/metrics.mjs",
     "pairing": "node tests/pairing.mjs"
