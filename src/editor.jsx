@@ -1,0 +1,43 @@
+import React,{useState} from 'react'
+import {ArrowUp,ArrowDown,Repeat2,Trash2,Plus,Printer,Download,Save,Copy,Share2} from 'lucide-react'
+import {byId,variations} from './library'
+import {issue,total,gentle} from './rules'
+import {Field,Modal,Detail} from './components'
+export function exportPlan(plan){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download=plan.name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+const range=(n,start=1)=>Array.from({length:n-start+1},(_,i)=>i+start)
+export function Editor({plan,set,index,select,pick,save,extend,assign,athlete,report}){
+ const [detail,show]=useState(null),[ready,check]=useState('Check in'),[feedback,say]=useState(''),[done,mark]=useState({})
+ const s=plan.sessions[index],p=s.p,items=s.items
+ const update=patch=>set({...plan,sessions:plan.sessions.map((a,i)=>i===index?{...a,...patch}:a)})
+ const edit=(j,patch)=>update({items:items.map((x,i)=>i===j?{...x,...patch}:x)})
+ const move=(j,d)=>{let a=items.slice();a.splice(j+d,0,...a.splice(j,1));update({items:a})}
+ const blocked=ready!=='Ready'
+ const warn=plan.sessions.map(a=>issue(a.items,a.p)).find(Boolean)
+ return <><div className="screen">
+ {!athlete&&<div className="row tools"><button className="hot" onClick={()=>save(plan)}><Save/>Save</button><button onClick={()=>save({...plan,id:crypto.randomUUID(),name:plan.name+' copy'})}><Copy/>Duplicate</button><button onClick={()=>window.print()}><Printer/>Print / PDF</button><button onClick={()=>exportPlan(plan)}><Download/>Export</button>{!plan.program&&<button onClick={extend}>Extend to program</button>}<button disabled={!!warn} onClick={assign}><Share2/>Approve & assign</button></div>}
+ {!athlete&&<Field label="Plan name" value={plan.name} set={name=>set({...plan,name})}/>}
+ {plan.program&&<><div className="row">{plan.objectives.map((a,i)=><button key={i} aria-pressed={i===s.week} onClick={()=>select(plan.sessions.findIndex(z=>z.week===i))}>Week {i+1}</button>)}</div>
+ {athlete?<p>{plan.objectives[s.week]}</p>:<Field label="Weekly objective" value={plan.objectives[s.week]} set={v=>set({...plan,objectives:plan.objectives.map((a,i)=>i===s.week?v:a)})}/>}
+ <div className="row">{plan.sessions.map((a,i)=>s.week===a.week&&<button key={i} aria-pressed={index===i} onClick={()=>select(i)}>{a.day} · {a.goal}</button>)}</div></>}
+ <h3>{p.sport} / {p.role} · {Math.ceil(total(items)/60)} of {p.minutes} min</h3>
+ <p>{gentle(p)?'Light session. Keep effort easy.':'Use comfortable effort. Repeat or scale back unless the coach confirms consistent control.'} Check readiness before starting. Stop for pain.</p>
+ {athlete?<><Field label="Readiness" value={ready} options={['Check in','Ready','Low energy','Pain or injury']} set={check}/>{blocked&&<p>Hold training until ready. Report concerns for coach review.</p>}<p>{s.note}</p></>:<>
+ <Field label="Session notes" value={s.note} set={note=>update({note})}/>
+ {warn&&<p role="alert">Assignment paused · {warn}</p>}</>}
+ {(!athlete||!blocked)&&items.map((x,j)=>{
+ const e=byId[x.id]
+ const field=(k,label,options)=><Field label={label} options={options} value={x[k]} set={v=>edit(j,{[k]:v})}/>
+ return <section key={j} className="exercise"><div className="row"><button className="grow" onClick={()=>show({e,level:x.variation})}><small>{String(j+1).padStart(2,'0')} / {e.category}</small>{e.name}</button>
+ {!athlete&&<>{[[ArrowUp,'Move up',()=>move(j,-1),!j],[ArrowDown,'Move down',()=>move(j,1),j===items.length-1],[Repeat2,'Swap',()=>pick(j)],[Trash2,'Remove',()=>update({items:items.filter((_,i)=>i!==j)})]].map(([Icon,label,click,disabled])=><button key={label} aria-label={label} title={label} disabled={disabled} onClick={click}><Icon/></button>)}</>}</div>
+ {athlete?<><p>{variations[x.variation]} · {x.sets} × {x.reps||x.seconds+' sec'} · rest {x.rest}s · {x.note}</p><Field label="Response" value={done[j]||'Pending'} options={['Pending','Completed','Declined','Request modification']} set={v=>mark({...done,[j]:v})}/></>:<>
+ <div className="dose">{field('sets','Sets',range(gentle(p)||p.age<12||p.experience==='Beginner'?1:e.sets))}{e.reps?field('reps','Reps',range(e.reps)):field('seconds','Seconds',range(e.seconds,5))}{field('rest','Rest · sec',[e.rest,75,90,120])}{field('note','Coach note')}</div>
+ <div className="row">{variations.map((v,i)=><button key={v} aria-pressed={x.variation===i} disabled={i===2&&(gentle(p)||p.age<12||p.experience==='Beginner')} onClick={()=>{if(i!==2||confirm('Has this athlete demonstrated consistent control and received coach approval for this challenge?'))edit(j,{variation:i,checked:i===2})}}>{v}</button>)}</div></>}
+ <p>{[e.easy,e.action,e.hard][x.variation]}</p></section>
+ })}
+ {athlete?<><Field label="Feedback or modification request" value={feedback} set={say}/><button className="hot" disabled={ready==='Check in'} onClick={()=>report({index,ready,feedback,done})}>Send check-in</button></>:<button className="hot" onClick={()=>pick(-1)}><Plus/>Add exercise</button>}
+ {detail&&<Modal close={()=>show(null)}><Detail {...detail} athlete={athlete}/></Modal>}</div>
+ {!athlete&&<div className="print">{plan.sessions.map((a,i)=><section key={i}><h2>Week {a.week+1} · {a.day} · {a.goal}</h2>{plan.objectives[a.week]} · {a.note}<p>Check readiness. Stop for pain. Review with coach.</p>{a.items.map((x,j)=>{const e=byId[x.id];return <p key={j}><b>{e.name} · {variations[x.variation]} · {x.sets} × {x.reps||x.seconds+'s'} / {x.rest}s rest</b><br/>{e.action}. {[e.easy,'',e.hard][x.variation]} {x.note}</p>})}</section>)}</div>}</>
+}

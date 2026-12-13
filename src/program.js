@@ -15,7 +15,6 @@ export function build(p,program=false,base=null,manual=false){
  const q={...p,goal:i%2?p.secondary:p.goal,secondary:i%2?p.goal:p.secondary,recovery:light?'Light':p.recovery}
  const seed=base&&!sessions.length
  const items=seed?structuredClone(base.items):manual?[]:workout(q,(w+i)%3)
- if(seed&&issue(items,q))throw Error('First session conflicts with schedule or limits. '+issue(items,q))
  sessions.push({week:w,day:program?weekDays[d]:'Today',goal:q.goal,p:q,items,note:seed?base.note:''})
  }}
  return {id:crypto.randomUUID(),name,program,p,objectives,sessions}

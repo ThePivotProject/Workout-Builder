@@ -6,7 +6,7 @@ export function eligible(e,p){
 export function prescription(e,p){
  return {id:e.id,sets:gentle(p)||p.age<12||p.experience===levels[0]?1:e.sets,reps:e.reps,seconds:e.seconds,rest:e.rest,variation:gentle(p)?0:1,note:''}
 }
-export const cost=x=>x.sets*(x.reps?x.reps*5:x.seconds)+x.rest*(x.sets-1)+20
+export const cost=x=>x.sets*(x.reps?x.reps*5:x.seconds)+x.rest*(x.sets-1)+40
 export const total=items=>items.reduce((a,x)=>a+cost(x),0)
 export function issue(items,p){
  if(!items.length)return 'Add at least one exercise.'
