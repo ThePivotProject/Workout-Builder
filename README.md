@@ -67,3 +67,16 @@ End & score opens a separate reflection. It does not mark an assigned workout co
 For fictional practice, use the root demo and Open TV in another tab of the same browser, then switch to the athlete demo for the second rating. Demo storage is inspectable and offers no security. Run node tests/live.mjs against a local build with BASE_URL set.
 
 Use **Test gym horn** on the paused GRIT Live remote before athletes enter the lane. Begin at low media volume and check the connected speaker. The 1.6-second synthetic horn is exclusive to the run cue and its test. Ordinary countdowns retain the brief beep. The timer will cancel a pending run if the browser audio context is unavailable at the cue. The browser cannot detect muted speakers or Bluetooth latency. A listening sample is available in public/grit-horn.wav.
+
+### Speed & plyos
+
+Open Build a workout → Speed & plyos, or find the collection under Saved Workouts or Coach. Choose the age and experience level and confirm readiness before opening a fresh editable draft. Review the session and notes, then use Actions → Save to make it available in GRIT Live. Saving and assigning are separate. These are standalone alternatives for coach-led intermediate and advanced athletes ages 12–18. Keep jumps at least 48 hours apart. Review limitations and allow extra room to decelerate. The estimates include setup and between-set rest. Stop early when quality falls off.
+
+| Workout | Location and clear lane | Estimated minutes |
+|---|---|---:|
+| First three steps | Field 25 m | 48 |
+| Lateral launch | Gym 10 m | 46 |
+| Elastic speed | Field 25 m | 55 |
+| Brake and burst | Gym 10 m | 51 |
+| Turn and chase | Field 25 m | 55 |
+| Fast feet to flight | Gym 10 m | 46 |

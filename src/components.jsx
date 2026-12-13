@@ -137,7 +137,7 @@ function Chips({ label, list, value, set }) {
   );
 }
 const distinct = (k) => [...new Set(library.map((e) => e[k]))].sort();
-export function Setup({ program, p, set, submit, extend }) {
+export function Setup({ speed, program, p, set, submit, extend }) {
   const field = (key, label, options, extra = {}) => (
     <Field
       {...{
@@ -247,9 +247,16 @@ export function Setup({ program, p, set, submit, extend }) {
         <p>Session one retains your exercise edits and notes.</p>
       )}
       {step < last ? (
-        <button className="hot">
-          Continue <ArrowRight />
-        </button>
+        <div className="row">
+          <button className="hot">
+            Continue <ArrowRight />
+          </button>
+          {!program && step === 0 && (
+            <button type="button" onClick={speed}>
+              Speed & plyos
+            </button>
+          )}
+        </div>
       ) : p.ready === "Pain or injury" ? (
         <p role="alert">
           Stop training and review with a coach. Do not resume through pain.

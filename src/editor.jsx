@@ -424,6 +424,8 @@ export function Editor({
                                 75,
                                 90,
                                 120,
+                                150,
+                                180,
                               ])}
                               {field("note", "Coach note")}
                             </div>

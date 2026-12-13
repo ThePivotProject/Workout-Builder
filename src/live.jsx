@@ -346,6 +346,7 @@ function Remote({ session, alias, code, who, notify, close, finish }) {
       <b>
         {frame.sets}　{frame.dose}
       </b>
+      {!special && x.note && <p className="liveCue">{x.note}</p>}
       <Clock frame={frame} />
       {safe ? (
         <>

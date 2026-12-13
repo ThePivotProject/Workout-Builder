@@ -52,3 +52,5 @@ Includes a phone remote, TV pairing, exercise and set controls, work/rest timers
 Tested in Chromium with a fictional coach and athlete and a separate display tab. PostgreSQL tests cover frame access, hidden ratings, validation and locked submissions. Physical TV, iOS sound, actual network delay, real guardian pairing and full production flow remain unverified. No speech cue, permanent run history, course calibration, or automated training completion.
 
 GRIT Run now uses a synthesized two-tone gym horn with a separate sound check. The browser test checks that preview and run each start one 1.6-second buffer. No physical speaker volume or device latency has been measured.
+
+Six coach-led speed templates are available. Each uses the existing movement library and assignment rules. Tests cover age and experience limits, environment, time, jumps, holds and opening a saved copy in GRIT Live. Estimates have not been timed with athletes. Coaches should review readiness and individual restrictions before use.

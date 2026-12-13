@@ -1,3 +1,4 @@
+import { SpeedShelf } from "./shelf";
 import { Live } from "./live";
 import { TV } from "./screen";
 import { Ratings } from "./ratings";
@@ -287,6 +288,7 @@ function App({ preview, exit }) {
         {page === 0 && <Home go={go} preview={() => open("preview")} />}
         {[1, 2].includes(page) && (
           <Setup
+            speed={() => open("speed")}
             key={page}
             program={page === 2}
             extend={base}
@@ -317,6 +319,11 @@ function App({ preview, exit }) {
         )}
         {[4, 5].includes(page) && (
           <>
+            {page === 4 && (
+              <button className="hot" onClick={() => open("speed")}>
+                Speed & plyos
+              </button>
+            )}
             {!saved.length && <p>No plans saved here yet.</p>}
             <Deck size={5} jump>
               {saved.map(({ body: a }) => (
@@ -417,6 +424,7 @@ function App({ preview, exit }) {
       </main>
       {popup && (
         <Modal close={() => open(null)}>
+          {popup === "speed" && !athlete && <SpeedShelf edit={edit} />}
           {popup === "preview" && !athlete && (
             <Picker
               people={people}
@@ -433,6 +441,9 @@ function App({ preview, exit }) {
               <h2>{athlete ? "Athlete" : "Coach"}</h2>
               {!athlete && (
                 <button onClick={() => open("preview")}>Athlete View</button>
+              )}
+              {!athlete && (
+                <button onClick={() => open("speed")}>Speed & plyos</button>
               )}
               {link(7)}
               {link(13)}
