@@ -29,3 +29,7 @@
 The builders use guided steps. Training shows one phase group or one exercise at a time. Session notes, scheduling, sharing and reporting have separate tabs. Library results, details, saved plans and assignment records use short pages. Full plans remain available in print.
 
 The touch test checks nine screen states at each of 375 × 667, 390 × 844 and 430 × 932 in mobile Chromium. It sends a swipe over a form control, checks for vertical overflow and opens a six-week, four-day program. Physical iPhone Safari, dynamic browser bars, enlarged text and arbitrary user-entered content can affect available space. Scrolling remains enabled to keep all controls reachable.
+
+## Athlete experience
+
+The athlete demo adds local profiles, a schedule, full-session progress, family schedule view and 11 interactive movement lessons. tests/athlete.mjs covers a simulated 375 × 667 phone, profile persistence, weekly navigation and all 11 lesson images. No private roster, cross-device profile sync or separate family authorization is exposed. Profile edits in a configured authenticated build are session-only until profile storage is provisioned.

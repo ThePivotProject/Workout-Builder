@@ -462,10 +462,13 @@ export function Detail({ e, level = 1, athlete = false }) {
   );
 }
 
-function HomeScreen() {
+export function HomeScreen() {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
-  const url = new URL("./", location.href).href;
+  const url = new URL(
+    location.search.includes("athlete") ? "./?athlete" : "./",
+    location.href,
+  ).href;
   const installed =
     navigator.standalone || matchMedia("(display-mode: standalone)").matches;
   async function share() {

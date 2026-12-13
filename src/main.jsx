@@ -1,3 +1,4 @@
+import { Athlete } from "./athlete";
 import { Deck } from "./deck";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -21,7 +22,9 @@ import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/inter/latin-500.css";
 import "./style.css";
 function App() {
-  const [page, route] = useState(0),
+  const athleteDemo =
+    !db && new URLSearchParams(location.search).has("athlete");
+  const [page, route] = useState(athleteDemo ? 8 : 0),
     [user, login] = useState(),
     [data, store] = useState(),
     [popup, open] = useState(),
@@ -31,9 +34,15 @@ function App() {
     [p, configure] = useState(initial),
     [base, seed] = useState(),
     [swap, pick] = useState(-1),
-    [mode, toggle] = useState(false),
+    [mode, toggle] = useState(athleteDemo),
     [assignment, active] = useState();
   const athlete = mode || user?.kind === "athlete";
+  useEffect(() => {
+    if (!db)
+      document.querySelector("link[rel=manifest]").href = mode
+        ? "./athlete.webmanifest"
+        : "./app.webmanifest";
+  }, [mode]);
   async function run(fn) {
     try {
       await fn();
@@ -72,7 +81,7 @@ function App() {
                 const u = await identity(f.get("email"), f.get("password"));
                 login(u);
                 store(await load());
-                route(u.kind === "coach" ? 0 : 7);
+                route(u.kind === "coach" ? 0 : 8);
               });
             }}
           >
@@ -151,17 +160,25 @@ function App() {
       if (table === "reports") go(7);
     });
   }
-  const links = athlete ? [7] : [0, 1, 2, 3, 4, 5];
+  const labels = {
+    7: athlete ? "Check-ins" : "Assignments",
+    8: "Home",
+    9: "Build",
+    10: "Train",
+    11: "Learn",
+    12: "Family view",
+  };
+  const links = athlete ? [8, 9, 10, 11, 12, 7] : [0, 1, 2, 3, 4, 5];
   const link = (i) => (
     <button
       key={i}
       aria-current={page === i ? "page" : undefined}
       onClick={() => go(i)}
     >
-      {nav[i] || "Assignments"}
+      {nav[i] || labels[i]}
     </button>
   );
-  const title = nav[page] || (page === 6 ? plan.name : "Assignments");
+  const title = nav[page] || (page === 6 ? plan.name : labels[page]);
   const saved = data.plans.filter((x) => x.body.program === (page === 5));
   return (
     <>
@@ -174,7 +191,7 @@ function App() {
           >
             <Menu />
           </button>
-          <button className="logo" onClick={() => go(athlete ? 7 : 0)}>
+          <button className="logo" onClick={() => go(athlete ? 8 : 0)}>
             <img src="./grit.webp" alt="The GRIT · Home" />
           </button>
           <nav>{links.map(link)}</nav>
@@ -191,9 +208,9 @@ function App() {
             Local demo · Use fictional data only. Saves stay in this browser.
           </div>
         )}
-        {page !== 0 && (
+        {page !== 0 && page !== 8 && (
           <div className="section">
-            <button aria-label="Back" onClick={() => go(athlete ? 7 : 0)}>
+            <button aria-label="Back" onClick={() => go(athlete ? 8 : 0)}>
               <ArrowLeft />
             </button>
             <h2>{title}</h2>
@@ -201,6 +218,20 @@ function App() {
               <button onClick={() => go(6)}>Resume session</button>
             )}
           </div>
+        )}
+        {athlete && page >= 8 && (
+          <Athlete
+            live={!!db}
+            page={page}
+            go={go}
+            data={data}
+            notify={notify}
+            launch={(a, i) => {
+              active(a.id);
+              edit(a.body);
+              select(i);
+            }}
+          />
         )}
         {page === 0 && <Home go={go} />}
         {[1, 2].includes(page) && (
@@ -341,7 +372,8 @@ function App() {
                   onClick={() => {
                     toggle(!mode);
                     set(null);
-                    go(mode ? 0 : 7);
+                    history.replaceState(null, "", mode ? "./" : "./?athlete");
+                    go(mode ? 0 : 8);
                   }}
                 >
                   Switch to {mode ? "coach" : "athlete"} demo

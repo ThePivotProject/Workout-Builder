@@ -56,16 +56,21 @@ export function media(id) {
         status: "missing",
       };
 }
-for(const file of [
-"learn/anatomy-baseball-catching.webp",
-"learn/anatomy-baseball-fielding.webp",
-"learn/anatomy-baseball-hitting.webp",
-"learn/anatomy-baseball-pitching.webp",
-"learn/anatomy-softball-catching.webp",
-"learn/anatomy-softball-fielding.webp",
-"learn/anatomy-softball-hitting.webp",
-"learn/anatomy-softball-pitching.jpg",
-"learn/anatomy-speed-acceleration.webp",
-"learn/anatomy-speed-cutting.webp",
-"learn/anatomy-speed-sprint.webp",
-])editorial.push({file,source:"ThePivotProject/GRIT 960dccf · images",rights:"Owner-supplied anatomy reference for LEARN only"})
+for (const file of [
+  "learn/anatomy-baseball-catching.webp",
+  "learn/anatomy-baseball-fielding.webp",
+  "learn/anatomy-baseball-hitting.webp",
+  "learn/anatomy-baseball-pitching.webp",
+  "learn/anatomy-softball-catching.webp",
+  "learn/anatomy-softball-fielding.webp",
+  "learn/anatomy-softball-hitting.webp",
+  "learn/anatomy-softball-pitching.jpg",
+  "learn/anatomy-speed-acceleration.webp",
+  "learn/anatomy-speed-cutting.webp",
+  "learn/anatomy-speed-sprint.webp",
+])
+  editorial.push({
+    file,
+    source: "ThePivotProject/GRIT 960dccf · images",
+    rights: "Owner-supplied anatomy reference for LEARN only",
+  });

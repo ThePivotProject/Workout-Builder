@@ -1,0 +1,345 @@
+import React, { useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  UserRound,
+  Activity,
+  BookOpen,
+} from "lucide-react";
+import { Deck } from "./deck";
+import { Field, HomeScreen } from "./components";
+import { roles, sports, levels, goals, byId } from "./library";
+import { total } from "./rules";
+import { build } from "./program";
+import { initial } from "./workout";
+import Learn from "./learn";
+import "./athlete.css";
+const portraits = [
+  "softball-hitting",
+  "baseball-fielding",
+  "speed-sprint",
+  "softball-catching",
+  "baseball-pitching",
+];
+const path = (id) => "./learn/anatomy-" + id + ".webp";
+const sample = {
+  ...initial,
+  name: "First step • Preseason",
+  goal: "Acceleration",
+  focus: "MOVE",
+};
+const demoKey = "grit-fictional-profile";
+const defaults = {
+  name: "Alex",
+  sport: "Softball",
+  role: "Hitter",
+  experience: "Intermediate",
+  goal: "Acceleration",
+  strength: "Quick hands",
+  focus: "Stay balanced after the first step",
+  portrait: portraits[0],
+  marks: [],
+};
+function readProfile() {
+  try {
+    return { ...defaults, ...JSON.parse(localStorage.getItem(demoKey)) };
+  } catch {
+    return defaults;
+  }
+}
+function Profile({ profile, save, count, live }) {
+  const [p, update] = useState(profile);
+  const [mark, record] = useState("");
+  const field = (k, label, options) => (
+    <Field
+      label={label}
+      value={p[k]}
+      options={options}
+      maxLength={80}
+      set={(v) =>
+        update({
+          ...p,
+          [k]: v,
+          ...(k === "sport" ? { role: roles[v].split(" ")[0] } : {}),
+        })
+      }
+    />
+  );
+  return (
+    <div className="ath">
+      <div className="identity">
+        <img src={path(p.portrait)} alt="" />
+        <div>
+          <small>
+            {p.sport} / {p.role}
+          </small>
+          <h2>{p.name}</h2>
+          {count} sessions completed
+        </div>
+      </div>
+      <Deck label="Profile">
+        <section>
+          <div className="grid">
+            {field("name", "Display name")}
+            {field("sport", "Sport", sports)}
+            {field("role", "Position", roles[p.sport].split(" "))}
+            {field("experience", "Experience", levels)}
+          </div>
+          <div className="portraits">
+            {portraits.map((id) => (
+              <button
+                key={id}
+                aria-pressed={p.portrait === id}
+                aria-label={id}
+                onClick={() => update({ ...p, portrait: id })}
+              >
+                <img src={path(id)} alt="" />
+              </button>
+            ))}
+          </div>
+        </section>
+        <section>
+          {field("goal", "Performance goal", goals)}
+          {field("strength", "My strength")}
+          {field("focus", "What I’m working on")}
+        </section>
+        <section>
+          <Field
+            label="Personal benchmark or accomplishment"
+            value={mark}
+            set={record}
+            maxLength={80}
+            placeholder="10 m sprint · 2.1 s"
+          />
+          <button
+            disabled={!mark.trim()}
+            onClick={() => {
+              update({
+                ...p,
+                marks: [
+                  new Date().toLocaleDateString() + " · " + mark,
+                  ...p.marks,
+                ],
+              });
+              record("");
+            }}
+          >
+            Add entry
+          </button>
+          <Deck label="History" size={2}>
+            {p.marks.map((v, i) => (
+              <p key={i}>{v}</p>
+            ))}
+          </Deck>
+        </section>
+      </Deck>
+      <button className="hot" disabled={!p.name.trim()} onClick={() => save(p)}>
+        {live ? "Apply for session" : "Save profile"}
+      </button>
+    </div>
+  );
+}
+function progress(a, reports) {
+  const rows = reports.filter((r) => r.assignment === a.id).map((r) => r.body);
+  const complete = new Set(
+    rows
+      .filter(
+        (r) =>
+          r.ready === "Ready" &&
+          !r.short &&
+          a.body.sessions[r.index]?.items.every(
+            (_, i) => r.done?.[i] === "Completed",
+          ),
+      )
+      .map((r) => r.index),
+  );
+  return {
+    complete,
+    hold: rows.some((r) => r.ready === "Pain or injury"),
+    next: a.body.sessions.findIndex((_, i) => !complete.has(i)),
+  };
+}
+function Outline({ a, reports, launch, family, preview }) {
+  const { complete, hold, next } = progress(a, reports);
+  const plan = a.body;
+  const [week, change] = useState(plan.sessions[next]?.week || 0);
+  const [selected, pick] = useState(Math.max(0, next));
+  const s = plan.sessions[selected];
+  return (
+    <section className="outline">
+      <small>
+        {preview ? "Sample • unassigned" : plan.p.sport + " / " + plan.p.role}
+      </small>
+      <h3>{plan.name}</h3>
+      <progress value={complete.size} max={plan.sessions.length} />{" "}
+      {complete.size} / {plan.sessions.length} complete
+      <div className="row">
+        {plan.objectives.map((_, i) => (
+          <button
+            key={i}
+            aria-pressed={week === i}
+            onClick={() => {
+              change(i);
+              pick(plan.sessions.findIndex((z) => z.week === i));
+            }}
+          >
+            W{i + 1}
+          </button>
+        ))}
+      </div>
+      <p>{plan.objectives[week]}</p>
+      {plan.sessions.map(
+        (session, i) =>
+          session.week === week && (
+            <button
+              key={i}
+              className="line"
+              aria-pressed={selected === i}
+              onClick={() => pick(i)}
+            >
+              {session.day} · {session.goal}
+              <small>
+                {complete.has(i)
+                  ? "Done"
+                  : Math.ceil(total(session.items) / 60) + " min"}
+              </small>
+            </button>
+          ),
+      )}
+      <p>{[...new Set(s.items.map((x) => byId[x.id].category))].join(" · ")}</p>
+      {hold ? (
+        <p role="alert">Paused for coach review. Wait for a new assignment.</p>
+      ) : family || preview ? (
+        <p>
+          {preview
+            ? "Your coach’s assignments will appear here."
+            : "Read-only schedule"}
+        </p>
+      ) : (
+        <button className="hot" onClick={() => launch(a, selected)}>
+          View training <ArrowRight />
+        </button>
+      )}
+    </section>
+  );
+}
+export function Athlete({ page, go, data, launch, notify, live }) {
+  const [profile, set] = useState(() =>
+    live
+      ? { ...defaults, name: "Athlete", strength: "", focus: "" }
+      : readProfile(),
+  );
+  const [example] = useState(() => ({
+    id: "sample",
+    body: build(sample, true),
+  }));
+  const plans = data.assignments;
+  const summaries = plans.map((a) => progress(a, data.reports));
+  const current = summaries.findIndex((x) => !x.hold && x.next >= 0);
+  const count = summaries.reduce((n, x) => n + x.complete.size, 0);
+  if (page === 9)
+    return (
+      <Profile
+        profile={profile}
+        count={count}
+        live={live}
+        save={(p) => {
+          try {
+            if (!live) localStorage.setItem(demoKey, JSON.stringify(p));
+            set(p);
+            notify("Profile saved");
+          } catch {
+            notify("Storage unavailable");
+          }
+        }}
+      />
+    );
+  if (page === 11) return <Learn profile={profile} />;
+  if (page === 10 || page === 12)
+    return (
+      <div className="ath">
+        {plans.length ? (
+          <Deck jump label="Plan">
+            {plans.map((a) => (
+              <Outline
+                key={a.id}
+                a={a}
+                family={page === 12}
+                reports={data.reports}
+                launch={launch}
+              />
+            ))}
+          </Deck>
+        ) : live ? (
+          <p>No assigned plans yet.</p>
+        ) : (
+          <Outline a={example} reports={[]} preview />
+        )}
+      </div>
+    );
+  const cards = [
+    ["Build", "My profile", UserRound, path(profile.portrait)],
+    ["Train", "My training", Activity, "./card1.webp"],
+    ["Learn", "Performance anatomy", BookOpen, path("baseball-pitching")],
+  ];
+  return (
+    <div className="ath-home">
+      <section className="ath-banner">
+        <small>
+          {profile.sport} / {profile.role}
+        </small>
+        <h1>{profile.name}</h1>
+        <p>
+          {current < 0
+            ? profile.goal
+            : plans[current].body.sessions[summaries[current].next].goal}{" "}
+          · {count} complete
+        </p>
+        <button
+          className="hot"
+          onClick={() =>
+            current < 0
+              ? go(10)
+              : launch(plans[current], summaries[current].next)
+          }
+        >
+          {current < 0 ? "View training" : "Start next session"} <ArrowRight />
+        </button>
+      </section>
+      <div className="section">
+        <h2>Athlete hub</h2>
+        <i />
+        <HomeScreen />
+      </div>
+      <div className="tiles">
+        {cards.map(([title, sub, Icon, url], i) => (
+          <button
+            key={title}
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg,#101014 29%, transparent),url(" +
+                url +
+                ")",
+            }}
+            onClick={() => go(9 + i)}
+          >
+            <Icon />
+            <div>
+              <strong>{title}</strong>
+              {sub}
+            </div>
+            <ArrowUpRight />
+          </button>
+        ))}
+      </div>
+      <div className="row saved">
+        <button onClick={() => go(12)}>
+          Family view <ArrowRight />
+        </button>
+        <button onClick={() => go(7)}>
+          Check-ins <ArrowRight />
+        </button>
+      </div>
+    </div>
+  );
+}

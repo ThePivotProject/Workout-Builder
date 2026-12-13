@@ -88,7 +88,8 @@ try {
   await click("Approve for Demo athlete");
   await click("Coach");
   await click("Switch to athlete demo");
-  await click("View training");
+  await click("Start next session");
+
   await page.getByLabel("Readiness").selectOption("Ready");
   await click("Training");
   await page.getByLabel("Response").first().selectOption("Completed");

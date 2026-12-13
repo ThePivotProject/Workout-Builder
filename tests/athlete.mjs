@@ -1,0 +1,77 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const b = await chromium.launch({
+  executablePath: process.env.CHROME || "/usr/bin/chromium",
+  args: ["--no-sandbox"],
+});
+try {
+  const page = await b.newPage({
+    viewport: { width: 375, height: 667 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e));
+  page.setDefaultTimeout(6000);
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  await page.goto(
+    new URL("?athlete", process.env.BASE_URL || "http://localhost:3000").href,
+  );
+  const check = async (name) => {
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: "/tmp/ath-" + name + ".png",
+      fullPage: true,
+    });
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollHeight - innerHeight,
+      ),
+      0,
+      name,
+    );
+  };
+  await page.getByText("Athlete hub").waitFor();
+  await check("home");
+  assert.ok(
+    (await page.locator("link[rel=manifest]").getAttribute("href")).endsWith(
+      "athlete.webmanifest",
+    ),
+  );
+  await page.locator(".tiles button").first().click();
+  await check("build");
+  await page.getByLabel("Display name").fill("Jordan");
+  await click("Next Profile");
+  await click("Next Profile");
+  await page.getByPlaceholder(/sprint/).fill("Sprint trial");
+  await click("Add entry");
+  await click("Save profile");
+  await page.reload();
+  await page.getByText("Jordan").waitFor();
+  await click("View training");
+  await click("W3");
+  await check("train");
+  await click("Back");
+  await page.locator(".tiles button").last().click();
+  await check("learn");
+  for (const sport of ["softball", "baseball", "speed"]) {
+    await page.locator(".learn select").nth(0).selectOption(sport);
+    const movements = await page
+      .getByLabel("Movement")
+      .locator("option")
+      .allTextContents();
+    for (const movement of movements) {
+      await page.getByLabel("Movement").selectOption(movement);
+      await page.locator(".figure img").evaluate((img) => img.decode());
+      await page.locator(".learn select").nth(2).selectOption({ index: 1 });
+      await click("Next Lesson");
+    }
+  }
+  await click("Back");
+  await click("Family view");
+  assert.equal(await page.getByText("View training").count(), 0);
+  assert.deepEqual(errors, []);
+} finally {
+  await b.close();
+}

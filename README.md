@@ -37,3 +37,11 @@ With both variables absent the client runs locally. Configured builds require pa
 ## Instructional assets
 
 [Manifest](asset-manifest.json) records editorial sources and each movement's two image slots. Generated candidates live in review/ outside the build. A qualified reviewer should verify identity of the drill, start and end alignment, limb anatomy, equipment, camera angle and youth suitability. Reject inaccurate pairs. Verify publication rights, optimize accepted pairs as WebP under public/ and add the ID to approved in src/assets.js with start and finish paths relative to public/, source, rights, reviewer and date. Run `node manifest.js` and inspect the mobile detail screen. Missing or broken imagery requires a coach demonstration.
+
+## BUILD · TRAIN · LEARN
+
+[Open the athlete demo](https://thepivotproject.github.io/Workout-Builder/?athlete) or use the Coach menu to switch. The default URL retains the coach tools. Use fictional data only.
+
+BUILD stores a demo profile, selected portrait and benchmark entries on this browser. TRAIN displays a labeled sample if no plans are assigned. Save and assign a program from the coach demo in the same browser to replace the sample. A full session counts as complete when every movement was reported completed. The next session is based on program order, with no assumption that today is a training day. Family view is a read-only schedule in the current session. It provides no separate family credentials.
+
+LEARN adapts anatomy.js, sports-anatomy.js and 11 movement images from ThePivotProject/GRIT revision 960dccf8a5ee6f421e65ac5bfe769903420ee8d1. Points show approximate regions. Use the muscle menu for deep or overlapping structures. The original project remains separate.

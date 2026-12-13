@@ -1,0 +1,171 @@
+.ath {
+  max-width: 720px;
+  margin: auto;
+}
+.ath-banner {
+  background:
+    linear-gradient(90deg, #050505 5%, transparent 82%),
+    url(/hero.webp) center 34% / cover;
+  margin: 16px 0 0;
+  padding: 4%;
+}
+.ath-banner h1 {
+  font-size: clamp(40px, 6vw, 82px);
+  margin: 12px 0;
+  max-width: 65%;
+  overflow-wrap: anywhere;
+}
+.ath-banner p {
+  color: white;
+}
+.ath-home .tiles button {
+  background-position:
+    center,
+    right 27%;
+}
+.ath-home strong {
+  margin-bottom: 5px;
+}
+.identity,
+.portraits,
+.atlas,
+.line {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.identity {
+  padding: 8px 0;
+}
+.identity img {
+  width: 72px;
+  height: 82px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 6px;
+}
+.portraits {
+  gap: 5px;
+}
+.portraits button {
+  width: 20%;
+  padding: 2px;
+}
+.portraits img {
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+  object-position: top;
+}
+.ath h3 {
+  margin: 6px 0;
+}
+.ath p {
+  margin: 8px 0;
+}
+.ath progress {
+  accent-color: var(--accent);
+  width: 45%;
+}
+.line {
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.outline .row {
+  gap: 4px;
+  margin: 8px 0;
+}
+.outline .row button {
+  flex: 1;
+  padding: 4px;
+}
+.outline > p {
+  font-size: 13px;
+}
+.atlas {
+  background: #0a0e21;
+}
+.atlas > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+.figure {
+  width: 43%;
+  max-width: 230px;
+  position: relative;
+}
+.figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+}
+.figure button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  min-height: 14px;
+  height: 14px;
+  padding: 0;
+  border: 2px solid white;
+  border-radius: 100%;
+  background: #15151599;
+}
+.figure button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: white;
+  box-shadow: 0 0 0 5px #ff741b55;
+  z-index: 1;
+}
+.learn select {
+  text-transform: capitalize;
+}
+@media (max-width: 680px) {
+  .ath-banner {
+    padding: 18px 12px;
+    margin-top: 6px;
+    background-position: 65% center;
+  }
+  .ath-banner p {
+    font-size: 12px;
+    max-width: 65%;
+  }
+  .ath-banner .hot {
+    font-size: 16px;
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .ath-home .tiles button {
+    font-size: 12px;
+  }
+  .ath-home strong {
+    margin: 0 0 3px;
+  }
+  .ath-home .section {
+    margin: 4px 0;
+  }
+  .ath-home .section h2 {
+    font-size: 22px;
+  }
+  .ath-home .saved {
+    margin: 6px 0;
+  }
+  .ath .atlas {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .ath .atlas select {
+    font-size: 14px;
+    padding: 4px;
+  }
+  .ath .atlas h3 {
+    font-size: 21px;
+  }
+  .ath .atlas small {
+    letter-spacing: 1px;
+  }
+  .ath .deck p {
+    overflow-wrap: anywhere;
+  }
+}
