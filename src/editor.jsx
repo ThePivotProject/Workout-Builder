@@ -37,6 +37,7 @@ export function Editor({
   extend,
   assign,
   athlete,
+  preview,
   report,
 }) {
   const [panel, tab] = useState(athlete ? "Session" : "Training");
@@ -455,7 +456,7 @@ export function Editor({
             />
             <button
               className="hot"
-              disabled={ready === "Check in"}
+              disabled={preview || ready === "Check in"}
               onClick={() =>
                 report({
                   index,

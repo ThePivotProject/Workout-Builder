@@ -1,3 +1,4 @@
+import { Picker } from "./preview";
 import { Metrics } from "./metrics";
 import { Athlete } from "./athlete";
 import { Deck } from "./deck";
@@ -23,12 +24,13 @@ import { load, write } from "./storage";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/inter/latin-500.css";
 import "./style.css";
-function App() {
+function App({ preview, exit }) {
+  const [view, showView] = useState(null);
   const athleteDemo =
     !db && new URLSearchParams(location.search).has("athlete");
-  const [page, route] = useState(athleteDemo ? 8 : 0),
+  const [page, route] = useState(preview || athleteDemo ? 8 : 0),
     [user, login] = useState(),
-    [data, store] = useState(),
+    [data, store] = useState(preview?.data),
     [popup, open] = useState(),
     [msg, notify] = useState(""),
     [plan, set] = useState(),
@@ -38,7 +40,7 @@ function App() {
     [swap, pick] = useState(-1),
     [mode, toggle] = useState(athleteDemo),
     [assignment, active] = useState();
-  const athlete = mode || user?.kind === "athlete";
+  const athlete = !!preview || mode || user?.kind === "athlete";
   useEffect(() => {
     if (!db)
       document.querySelector("link[rel=manifest]").href = mode
@@ -68,7 +70,7 @@ function App() {
     }
   }
   useEffect(() => {
-    if (!privateMode)
+    if (!preview && !privateMode)
       run(async () => {
         login(await identity());
         store(await load());
@@ -83,6 +85,7 @@ function App() {
       {msg}
     </button>
   );
+  if (view) return <App preview={view} exit={() => showView(null)} />;
   if (!data)
     return privateMode ? (
       <Login
@@ -105,6 +108,7 @@ function App() {
     open(null);
     seed(null);
     window.scrollTo(0, 0);
+    if (preview) return;
     if (n === 7 || (db && [8, 10, 12, 13].includes(n)))
       run(async () => store(await load()));
   }
@@ -148,6 +152,7 @@ function App() {
     route(6);
   }
   function persist(table, row) {
+    if (preview) return;
     return run(async () => {
       store(await write(table, row));
       open(null);
@@ -171,7 +176,9 @@ function App() {
     12: "Family view",
     13: "Performance metrics",
   };
-  const links = athlete ? [8, 9, 10, 11, 12, 7] : [0, 1, 2, 3, 4, 5];
+  const links = athlete
+    ? [8, 9, 10, 11, 12, 7, ...(preview ? [13] : [])]
+    : [0, 1, 2, 3, 4, 5];
   const link = (i) => (
     <button
       key={i}
@@ -194,19 +201,29 @@ function App() {
           >
             <Menu />
           </button>
-          <button className="logo" onClick={() => go(athlete ? 8 : 0)}>
-            <img src="./grit.webp" alt="The GRIT · Home" />
-          </button>
+          {preview ? (
+            <b className="viewName">Preview · {preview.name}</b>
+          ) : (
+            <button className="logo" onClick={() => go(athlete ? 8 : 0)}>
+              <img src="./grit.webp" alt="The GRIT · Home" />
+            </button>
+          )}
           <nav>{links.map(link)}</nav>
-          <button className="profile" onClick={() => open("profile")}>
-            <UserRound />
-            {athlete ? "Athlete" : "Coach"}
-            <ChevronDown size={15} />
-          </button>
+          {preview ? (
+            <button className="hot" onClick={exit}>
+              Exit preview
+            </button>
+          ) : (
+            <button className="profile" onClick={() => open("profile")}>
+              <UserRound />
+              {athlete ? "Athlete" : "Coach"}
+              <ChevronDown size={15} />
+            </button>
+          )}
         </div>
       </header>
       <main>
-        {!db && page !== 0 && (
+        {!db && !preview && page !== 0 && (
           <div className="local">
             Local demo · Use fictional data only. Saves stay in this browser.
           </div>
@@ -225,6 +242,8 @@ function App() {
         {athlete && page >= 8 && page <= 12 && (
           <Athlete
             live={!!db}
+            preview={!!preview}
+            saved={(profile) => store({ ...data, profile })}
             page={page}
             go={go}
             data={data}
@@ -245,7 +264,7 @@ function App() {
             notify={notify}
           />
         )}
-        {page === 0 && <Home go={go} />}
+        {page === 0 && <Home go={go} preview={() => open("preview")} />}
         {[1, 2].includes(page) && (
           <Setup
             key={page}
@@ -294,6 +313,7 @@ function App() {
         )}
         {page === 6 && (
           <Editor
+            preview={!!preview}
             key={plan.id + index}
             {...{ plan, set, index, select, athlete }}
             pick={(i) => {
@@ -374,10 +394,23 @@ function App() {
       </main>
       {popup && (
         <Modal close={() => open(null)}>
+          {popup === "preview" && !athlete && (
+            <Picker
+              people={people}
+              start={(v) => {
+                open(null);
+                showView(v);
+                window.scrollTo(0, 0);
+              }}
+            />
+          )}
           {popup === "nav" && <div className="menu">{links.map(link)}</div>}
           {popup === "profile" && (
             <div className="menu">
               <h2>{athlete ? "Athlete" : "Coach"}</h2>
+              {!athlete && (
+                <button onClick={() => open("preview")}>Athlete View</button>
+              )}
               {link(7)}
               {link(13)}
               {!db && (

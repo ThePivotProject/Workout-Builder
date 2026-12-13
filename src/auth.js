@@ -66,3 +66,9 @@ export async function signOut() {
     location.reload();
   }
 }
+export async function saveProfile(payload) {
+  if (!family || !session) throw Error("Sign in as family first");
+  return checked(
+    await db.rpc("grit_profile", { credential: session, payload }),
+  );
+}

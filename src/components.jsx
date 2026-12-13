@@ -35,7 +35,7 @@ export const nav = [
   "Saved Workouts",
   "Saved Programs",
 ];
-export function Home({ go }) {
+export function Home({ go, preview }) {
   return (
     <>
       <section className="stadium">
@@ -51,7 +51,10 @@ export function Home({ go }) {
         </button>
       </section>
       <div className="section">
-        <h2>Training hub</h2>
+        <h2 className="hubTitle">Training hub</h2>
+        <button className="home-link viewBtn" onClick={preview}>
+          Athlete View
+        </button>
         <i />
         <HomeScreen />
       </div>

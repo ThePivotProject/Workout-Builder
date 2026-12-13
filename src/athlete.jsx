@@ -1,3 +1,4 @@
+import { saveProfile } from "./auth";
 import React, { useState } from "react";
 import {
   ArrowRight,
@@ -47,7 +48,7 @@ function readProfile() {
     return defaults;
   }
 }
-function Profile({ profile, save, count, live }) {
+function Profile({ profile, save, count, live, preview }) {
   const [p, update] = useState(profile);
   const [mark, record] = useState("");
   const field = (k, label, options) => (
@@ -133,8 +134,12 @@ function Profile({ profile, save, count, live }) {
           </Deck>
         </section>
       </Deck>
-      <button className="hot" disabled={!p.name.trim()} onClick={() => save(p)}>
-        {live ? "Apply for session" : "Save profile"}
+      <button
+        className="hot"
+        disabled={preview || !p.name.trim()}
+        onClick={() => save(p)}
+      >
+        {preview ? "Preview only" : "Save profile"}
       </button>
     </div>
   );
@@ -223,10 +228,31 @@ function Outline({ a, reports, launch, family, preview }) {
     </section>
   );
 }
-export function Athlete({ page, go, data, launch, notify, live }) {
+export function Athlete({
+  page,
+  go,
+  data,
+  launch,
+  notify,
+  live,
+  preview,
+  saved,
+}) {
   const [profile, set] = useState(() =>
     live
-      ? { ...defaults, name: "Athlete", strength: "", focus: "" }
+      ? {
+          ...defaults,
+          name: "Athlete",
+          strength: "",
+          focus: "",
+          ...data.profile,
+          portrait: portraits.includes(data.profile?.portrait)
+            ? data.profile.portrait
+            : defaults.portrait,
+          sport: sports.includes(data.profile?.sport)
+            ? data.profile.sport
+            : defaults.sport,
+        }
       : readProfile(),
   );
   const [example] = useState(() => ({
@@ -243,13 +269,20 @@ export function Athlete({ page, go, data, launch, notify, live }) {
         profile={profile}
         count={count}
         live={live}
-        save={(p) => {
+        preview={preview}
+        save={async (p) => {
+          if (preview) return;
           try {
-            if (!live) localStorage.setItem(demoKey, JSON.stringify(p));
+            if (live) {
+              await saveProfile(p);
+              saved(p);
+            } else localStorage.setItem(demoKey, JSON.stringify(p));
             set(p);
             notify("Profile saved");
           } catch {
-            notify("Storage unavailable");
+            notify(
+              "Profile could not be saved. Check your session and try again.",
+            );
           }
         }}
       />

@@ -26,6 +26,10 @@ try {
   await page.route("**/rest/v1/rpc/**", (r) => {
     const { op, credential } = r.request().postDataJSON();
     let json = empty;
+    if(r.request().url().endsWith("grit_preview")){
+      assert.equal(r.request().postDataJSON().target,"test");
+      json={...empty,profile:{name:"Example"}};
+    }
     if (op === "invite") json = "a".repeat(64);
     if (op === "load" && r.request().url().endsWith("grit_coach"))
       json = {
@@ -48,6 +52,13 @@ try {
   await page.getByLabel("Coach email").fill("coach@example.org");
   await page.getByLabel("Password").fill("fictional-demo-pass");
   await click("Sign in");
+  await click("Athlete View");
+  await page.getByLabel("Choose athlete").selectOption("test");
+  await click("Open preview");
+  await page.getByRole("heading",{name:"Example"}).waitFor();
+  await page.locator(".tiles button").first().click();
+  assert.ok(await page.getByRole("button",{name:"Preview only"}).isDisabled());
+  await click("Exit preview");
   await click("Coach");
   await click("Family links");
   await click("Create link");

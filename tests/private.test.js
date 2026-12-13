@@ -17,6 +17,7 @@ insert into auth.users values('${coach}','coach@example.org',now()),('${other}',
 insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}','B','check');` +
       readFileSync("supabase/private.sql", "utf8") +
       readFileSync("supabase/metrics.sql", "utf8") +
+      readFileSync("supabase/preview.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -34,6 +35,7 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   const family = (...args) => rpc("family", ...args);
   const admin = (...args) => rpc("coach", ...args);
   await assert.rejects(admin("load"));
+  await assert.rejects(rpc("preview", a));
   await db.exec("set request.uid='" + coach + "'");
   assert.equal((await admin("load")).people.length, 2);
   await admin("plans", null, JSON.stringify({ id: plan }));
@@ -52,12 +54,22 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     );
   await measure(a);
   await measure(b);
+  await assert.rejects(rpc("preview", null));
+  const preview = await rpc("preview", a);
+  assert.equal(preview.assignments.length, 1);
+  assert.equal(preview.metrics.length, 1);
+  assert.deepEqual(preview.plans, []);
+  assert.equal(preview.profile.name, "A");
   const invite = await admin("invite", a);
   await db.exec("set role anon");
   await assert.rejects(admin("load"));
+  await assert.rejects(rpc("preview", a));
   await assert.rejects(measure(a));
   const { session, device } = await family("claim", invite, "493716");
   assert.equal(await family("claim", invite, "493716"), null);
+  await assert.rejects(rpc("profile", "invalid", '{"name":"Alex"}'));
+  await rpc("profile", session, '{"name":"Alex"}');
+  assert.equal((await family("load", session)).profile.name, "Alex");
   const data = await family("load", session);
   assert.equal(data.assignments.length, 1);
   assert.equal(data.plans.length, 0);
