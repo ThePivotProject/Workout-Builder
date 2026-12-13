@@ -1,6 +1,6 @@
 # Development status
 
-**Fictional-data evaluation build** · Standalone source revision 5714307 on main, based on 081eb56. The gh-pages branch contains the compiled static build. GitHub returned HTTP 403, Resource not accessible by integration, when enabling Pages. To publish the demo, select Settings → Pages → Deploy from a branch → gh-pages → / (root). No live production database is connected.
+**Fictional-data evaluation build** · [Live demo](https://thepivotproject.github.io/Workout-Builder/) served from gh-pages. The published JavaScript matches the tested build from 5714307. The demo stores data locally. No live database is connected.
 
 ## Implemented
 
