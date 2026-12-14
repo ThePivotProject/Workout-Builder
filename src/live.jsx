@@ -28,6 +28,7 @@ export function Live({ people, data, notify }) {
     ...(!db ? [{ id: "example", body: sample }] : []),
   ];
   const session = plans.find((p) => p.id === plan)?.body.sessions[index];
+  const activeSession = session || { items: [{ sets: 1, rest: 30 }] };
   const athleteName =
     people.find((person) => person.id === who)?.name || "Athlete";
   if (mode === "scores")
@@ -40,7 +41,8 @@ export function Live({ people, data, notify }) {
   if (mode === "run")
     return (
       <Remote
-        {...{ session, alias, code, who, notify, athleteName }}
+        {...{ alias, code, who, notify, athleteName }}
+        session={activeSession}
         close={() => set("setup")}
         finish={() => set("scores")}
       />
@@ -78,7 +80,7 @@ export function Live({ people, data, notify }) {
         </select>
       </label>
       <label>
-        Workout
+        Workout (optional)
         <select
           disabled={!who}
           value={plan}
@@ -88,7 +90,9 @@ export function Live({ people, data, notify }) {
           }}
         >
           <option value="">
-            {plans.length ? "Choose training" : "Save a workout first"}
+            {plans.length
+              ? "Choose training or start without one"
+              : "Start without a workout"}
           </option>
           {plans.map((p) => (
             <option key={p.id} value={p.id}>
@@ -113,48 +117,19 @@ export function Live({ people, data, notify }) {
             ))}
         </select>
       )}
-      <details className="remote-connect">
-        <summary>Connect a separate TV wirelessly</summary>
-        <p>Use this only when the TV is running on a separate device.</p>
-        <a href={db ? "?tv" : "?demoTV"} target="_blank" rel="noreferrer">
-          Open separate TV ↗
-        </a>
-        <div className="grid">
-          <label>
-            TV nickname
-            <input
-              placeholder="Athlete"
-              value={alias}
-              maxLength={14}
-              onChange={(e) => label(e.target.value)}
-            />
-          </label>
-          <label>
-            TV code
-            <input
-              placeholder="Optional"
-              value={code}
-              onChange={(e) =>
-                pair(e.target.value.toLowerCase().replace(/\s/g, ""))
-              }
-            />
-          </label>
-        </div>
-      </details>
       <p>
         Check readiness and all movements before starting. The HDMI display
-        shows the selected athlete’s name; use a public nickname for a separate
-        wireless TV.
+        shows the selected athlete’s name.
       </p>
       <div className="row">
         <button
           className="hot"
-          disabled={
-            !who ||
-            !session?.items.length ||
-            (!!code && !/^[a-f0-9]{10}$/.test(code))
-          }
-          onClick={() => set("run")}
+          disabled={!who || (!!plan && !session?.items.length)}
+          onClick={() => {
+            pair("");
+            label("");
+            set("run");
+          }}
         >
           Start session
         </button>
@@ -271,10 +246,15 @@ function Remote({
     alias: alias.trim() || "Athlete",
     phase,
     ...clock,
-    move: special ? (run || result ? "GRIT RUN" : "Stand by") : name(x),
+    move: special
+      ? run || result
+        ? "GRIT RUN"
+        : "Stand by"
+      : name(x) || "Training session",
     next: special ? "" : name(session.items[pos + 1]),
-    sets: special ? "" : "Set " + round + " / " + x.sets,
-    dose: special ? "" : x.reps ? x.reps + " reps" : x.seconds + " sec",
+    sets: special || !x.id ? "" : "Set " + round + " / " + x.sets,
+    dose:
+      special || !x.id ? "" : x.reps ? x.reps + " reps" : x.seconds + " sec",
   };
   const latest = useRef(0);
   function send(value) {
@@ -606,12 +586,13 @@ function Remote({
                     60s countdown
                   </button>
                 )}
-                <button disabled={!pos} onClick={() => move(pos - 1)}>
+                <button disabled={!x.id || !pos} onClick={() => move(pos - 1)}>
                   Previous
                 </button>
                 <button
                   disabled={
-                    round === x.sets && pos === session.items.length - 1
+                    !x.id ||
+                    (round === x.sets && pos === session.items.length - 1)
                   }
                   onClick={() => {
                     if (round < x.sets) {
