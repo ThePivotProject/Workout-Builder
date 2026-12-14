@@ -83,7 +83,7 @@ export function TV() {
       }
     >
       <div>
-        <img src="./grit.webp" alt="GRIT" /> <b>LIVE</b>　{frame?.alias}
+        <img src="./grit.webp" alt="The GRIT" /> <b>LIVE</b>　{frame?.alias}
       </div>
       {frame ? (
         <>
@@ -97,7 +97,7 @@ export function TV() {
         </>
       ) : (
         <>
-          <small>Connect from GRIT Live</small>
+          <small>Connect from The GRIT Live</small>
           <h1>
             {code.slice(0, 5)} {code.slice(5)}
           </h1>

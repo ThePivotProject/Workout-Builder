@@ -1,7 +1,7 @@
 {
- "name":"GRIT",
- "short_name":"GRIT",
- "description":"Build, train and learn with GRIT.",
+ "name":"The GRIT",
+ "short_name":"The GRIT",
+ "description":"Build, train and learn with The GRIT.",
  "start_url":"./?family",
  "scope":"./",
  "display":"standalone",

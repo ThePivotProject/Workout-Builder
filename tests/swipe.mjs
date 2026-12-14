@@ -51,19 +51,14 @@ try {
     await page.screenshot({ path: "/tmp/install-" + width + ".png" });
     await click("Share app link");
     assert.deepEqual(await page.evaluate(() => window.shared), {
-      title: "GRIT",
+      title: "The GRIT",
       url: new URL("./", page.url()).href,
     });
     await click("Close");
     assert.ok(
       await page
-        .locator(".stadium img")
-        .evaluate(
-          (img) =>
-            img.complete &&
-            img.naturalWidth > 0 &&
-            img.currentSrc.endsWith("earned.webp"),
-        ),
+        .locator(".logo img")
+        .evaluate((img) => img.complete && img.naturalWidth > 0),
     );
     await click("Build a workout");
     await check("profile");

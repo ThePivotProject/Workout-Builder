@@ -996,3 +996,28 @@ dialog:has(.guide){width:100vw;height:100dvh;max-width:none;max-height:none;bord
 .role-choice p { color: #c8c8cc; }
 .role-link { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px; margin: 10px 0; border: 1px solid #555; border-radius: 7px; color: white; text-decoration: none; }
 .role-link.hot { color: #111; background: var(--accent); border-color: var(--accent); font-weight: 800; }
+
+.coach-home { max-width: 900px; margin: auto; }
+.coach-home h1 { font-size: clamp(28px, 4vw, 42px); margin: 0; }
+.coach-home-actions, .coach-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.coach-home-actions button, .coach-tools button { min-height: 44px; }
+.coach-tools { grid-template-columns: repeat(3, 1fr); }
+.coach-today { margin: 12px 0; padding: 16px; background: #17171a; border: 1px solid #343438; border-radius: 10px; }
+.coach-today-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.coach-today-heading h2 { margin: 4px 0; }
+.coach-today-heading small, .athlete-focus small { color:var(--accent); }
+.coach-visit { display:grid; gap: 4px; }
+.coach-visit strong { font: 700 17px/1.2 Inter, sans-serif; }
+.coach-visit button { justify-self:start; margin-top:4px; }
+.athlete-focus { width:100%; padding:12px; border:1px solid #343438; border-radius:8px; background:#17171a; overflow-wrap:anywhere; }
+.athlete-focus h3 { margin:0 0 6px; }
+.athlete-focus p { margin:4px 0; }
+@media (max-width:680px) {
+ .coach-home .section { margin: 8px 0; }
+ .coach-home-actions { grid-template-columns: 1fr 1fr; }
+ .coach-home-actions button, .coach-tools button { font-size:12px; padding:8px; }
+ .coach-today { margin:8px 0; padding:10px; }
+ .coach-today-heading h2 { font-size:23px; }
+ .coach-today-heading button { font-size:12px; padding:6px; }
+ .coach-tools { grid-template-columns: 1fr 1fr 1fr; }
+}

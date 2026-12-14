@@ -331,10 +331,7 @@ export function Athlete({
   const [homeTab, setHomeTab] = useState("Explore");
   const [scoreRows, setScoreRows] = useState(null);
   const [scoreError, setScoreError] = useState(false);
-  const team = useChallenge(
-    previewTarget || null,
-    page === 8 && homeTab === "Team challenge",
-  );
+  const team = useChallenge(previewTarget || null, page === 8);
   useEffect(() => {
     if (page !== 8) return;
     let active = true;
@@ -505,7 +502,11 @@ export function Athlete({
             {profile.photo ? <img src={profile.photo} alt="" /> : <UserRound />}
           </button>
           <div>
-            <small>ATHLETE PROFILE</small>
+            <small>
+              {team.result?.team
+                ? `TEAM ${team.result.challenge?.["team" + team.result.team] || (team.result.team === 1 ? "We Are Built" : "We Are Bold")}`
+                : "MY TEAM"}
+            </small>
             <h1>{profile.name}</h1>
             <button className="ath-text-link" onClick={() => go(9)}>
               View profile <ArrowRight />

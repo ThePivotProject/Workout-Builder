@@ -1,18 +1,7 @@
 import { Deck } from "./deck";
 import { Photos } from "./photos";
 import React, { useState, useRef, useEffect } from "react";
-import {
-  Dumbbell,
-  Share,
-  CalendarDays,
-  Layers,
-  ArrowUpRight,
-  ArrowRight,
-  Bookmark,
-  FolderOpen,
-  X,
-  Plus,
-} from "lucide-react";
+import { Share, ArrowRight, Bookmark, FolderOpen, X, Plus } from "lucide-react";
 import {
   library,
   roles,
@@ -27,6 +16,8 @@ import {
 } from "./library";
 import { weekDays } from "./program";
 import { eligible } from "./rules";
+import { schedule } from "./overview";
+import { today } from "./dates";
 export const nav = [
   "Home",
   "Workout Builder",
@@ -35,64 +26,117 @@ export const nav = [
   "Saved Workouts",
   "Saved Programs",
 ];
-export function Home({ go, preview }) {
+export function Home({ go, workWith, data, people }) {
+  const easternToday = new Date().toLocaleDateString("en-CA", {
+    timeZone: "America/Detroit",
+  });
+  const appointments = (data.appointments || [])
+    .filter(
+      (a) =>
+        new Date(a.starts).toLocaleDateString("en-CA", {
+          timeZone: "America/Detroit",
+        }) === easternToday,
+    )
+    .map((a) => ({
+      key: "visit:" + a.starts + ":" + a.athlete,
+      person: a.athlete,
+      title: a.label,
+      detail:
+        new Date(a.starts).toLocaleTimeString("en-US", {
+          timeZone: "America/Detroit",
+          hour: "numeric",
+          minute: "2-digit",
+        }) +
+        " ET" +
+        (a.place ? " · " + a.place : ""),
+    }));
+  const sessions = schedule(data)
+    .filter((row) => row.date === today())
+    .map((row) => ({
+      key: "plan:" + row.id,
+      person: row.athlete,
+      title: row.title,
+      detail: row.status,
+    }));
+  const rows = [...appointments, ...sessions];
   return (
-    <>
-      <section className="stadium">
-        <h1>
-          <img
-            fetchPriority="high"
-            src="./earned.webp"
-            alt="The GRIT. A Pivot Project. Everything is earned."
-          />
-        </h1>
-        <button className="hot" onClick={() => go(1)}>
-          Build a workout <ArrowRight />
-        </button>
-      </section>
+    <div className="coach-home">
       <div className="section">
-        <h2 className="hubTitle">Training hub</h2>
-        <button className="home-link liveBtn" onClick={() => go(14)}>
-          GRIT Live
-        </button>
-        <button className="home-link viewBtn" onClick={preview}>
-          Choose athlete
-        </button>
+        <h1>Coach home</h1>
         <i />
         <HomeScreen />
       </div>
-      <div className="tiles">
-        {[Dumbbell, CalendarDays, Layers].map((Icon, i) => (
-          <button
-            key={i}
-            onClick={() => go(i + 1)}
-            style={{
-              backgroundImage:
-                "linear-gradient(90deg,#101010 0%,#101010eb 29%,#10101022 90%),url(./card" +
-                i +
-                ".webp)",
-            }}
-          >
-            <Icon />
-            <strong>
-              {nav[i + 1].split(" ")[0]}
-              <br />
-              {nav[i + 1].split(" ")[1]}
-            </strong>
-            <ArrowUpRight />
+      <div className="coach-home-actions">
+        <button className="hot" onClick={() => workWith()}>
+          Work with athlete <ArrowRight />
+        </button>
+        <button onClick={() => go(14)}>The GRIT Live</button>
+      </div>
+      <section className="coach-today">
+        <div className="coach-today-heading">
+          <div>
+            <small>YOUR DAY AHEAD</small>
+            <h2>Today’s sessions</h2>
+          </div>
+          <button onClick={() => go(15)}>
+            View all <ArrowRight />
           </button>
-        ))}
+        </div>
+        {!rows.length ? (
+          <p>No sessions scheduled for today.</p>
+        ) : (
+          <Deck label="Today’s session" jump>
+            {rows.map((row) => (
+              <div key={row.key} className="coach-visit">
+                <strong>
+                  {people.find((p) => p.id === row.person)?.name || row.title}
+                </strong>
+                <span>
+                  {people.some((p) => p.id === row.person)
+                    ? row.title
+                    : row.detail}
+                </span>
+                {people.some((p) => p.id === row.person) && (
+                  <small>{row.detail}</small>
+                )}
+                {row.person && (
+                  <button onClick={() => workWith(row.person)}>
+                    Work with athlete <ArrowRight />
+                  </button>
+                )}
+              </div>
+            ))}
+          </Deck>
+        )}
+      </section>
+      <div className="section">
+        <h2 className="hubTitle">Training hub</h2>
+        <i />
+      </div>
+      <div className="coach-tools">
+        <button onClick={() => go(1)}>
+          Build a workout <ArrowRight />
+        </button>
+        <button onClick={() => go(2)}>
+          Build a program <ArrowRight />
+        </button>
+        <button onClick={() => go(3)}>
+          Exercise Library <ArrowRight />
+        </button>
       </div>
       <div className="row saved">
-        {[Bookmark, FolderOpen].map((Icon, i) => (
-          <button key={i} onClick={() => go(i + 4)}>
-            <Icon />
-            {nav[i + 4]}
-            <ArrowRight />
-          </button>
-        ))}
+        <button onClick={() => go(4)}>
+          <Bookmark />
+          Saved Workouts
+          <ArrowRight />
+        </button>
+        <button onClick={() => go(5)}>
+          <FolderOpen />
+          Saved Programs
+          <ArrowRight />
+        </button>
       </div>
-    </>
+    </div>
   );
 }
 export function Field({
@@ -262,6 +306,11 @@ export function Setup({ blocks, speed, program, p, set, submit, extend }) {
           {!program && step === 0 && (
             <button type="button" onClick={speed}>
               Speed & plyos
+            </button>
+          )}
+          {!program && step === 0 && (
+            <button type="button" onClick={blocks}>
+              Build by block
             </button>
           )}
         </div>
@@ -505,7 +554,7 @@ export function HomeScreen() {
   async function share() {
     try {
       if (navigator.share) {
-        await navigator.share({ title: "GRIT", url });
+        await navigator.share({ title: "The GRIT", url });
         return;
       }
       await navigator.clipboard.writeText(url);
@@ -524,16 +573,16 @@ export function HomeScreen() {
         }}
       >
         <Share size={15} />
-        {installed ? "Share GRIT" : "Add to Home Screen"}
+        {installed ? "Share The GRIT" : "Add to Home Screen"}
       </button>
       {open && (
         <Modal close={() => setOpen(false)}>
           <div className="install">
-            <img src="./grit-180.png" width="66" height="66" alt="GRIT" />
-            <h2>{installed ? "Share GRIT" : "Add to Home Screen"}</h2>
+            <img src="./grit-180.png" width="66" height="66" alt="The GRIT" />
+            <h2>{installed ? "Share The GRIT" : "Add to Home Screen"}</h2>
             <ol>
               <li>
-                Open GRIT in <b>Safari</b> on your iPhone.
+                Open The GRIT in <b>Safari</b> on your iPhone.
               </li>
               <li>
                 Tap <b>Share</b> <Share size={16} />. If hidden, tap the three

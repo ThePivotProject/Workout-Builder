@@ -38,7 +38,7 @@ export function Ratings({ target }) {
     return (
       <section className="ratings trends">
         <div className="row">
-          <h2>Weekly GRIT</h2>
+          <h2>The GRIT · Weekly</h2>
           <button onClick={() => toggle(false)}>Sessions</button>
         </div>
         <small>Monday start · paired scores only · out of 100</small>

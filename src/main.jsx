@@ -38,7 +38,9 @@ function App({ preview, exit }) {
   const [view, showView] = useState(null);
   const athleteDemo =
     !db && new URLSearchParams(location.search).has("athlete");
-  const [page, route] = useState(preview || athleteDemo ? 8 : 0),
+  const [page, route] = useState(
+      preview ? preview.page || 8 : athleteDemo ? 8 : 0,
+    ),
     [user, login] = useState(),
     [data, store] = useState(preview?.data),
     [popup, open] = useState(),
@@ -50,7 +52,8 @@ function App({ preview, exit }) {
     [swap, pick] = useState(-1),
     [mode, toggle] = useState(athleteDemo),
     [assignment, active] = useState(),
-    [selectedAthlete, selectAthlete] = useState(null);
+    [selectedAthlete, selectAthlete] = useState(null),
+    [pickerId, setPickerId] = useState("");
   const athlete = !!preview || mode || user?.kind === "athlete";
   useEffect(() => {
     document.querySelector("link[rel=manifest]").href =
@@ -113,9 +116,9 @@ function App({ preview, exit }) {
   if (chooseRole)
     return (
       <main className="role-choice">
-        <img src="./grit.webp" alt="GRIT" width="150" />
-        <h1>Welcome to GRIT</h1>
-        <p>Choose how you use GRIT to open your account.</p>
+        <img src="./grit.webp" alt="The GRIT" width="150" />
+        <h1>Welcome to The GRIT</h1>
+        <p>Choose how you use The GRIT to open your account.</p>
         <a className="role-link hot" href="./?coach">
           Coach sign in
         </a>
@@ -157,7 +160,7 @@ function App({ preview, exit }) {
     seed(null);
     window.scrollTo(0, 0);
     if (preview) return;
-    if (n === 7 || (db && [8, 10, 12, 13, 14, 15, 16].includes(n)))
+    if (n === 7 || (db && [0, 8, 10, 12, 13, 14, 15, 16].includes(n)))
       run(async () => store(await load()));
   }
   function edit(a) {
@@ -225,7 +228,7 @@ function App({ preview, exit }) {
     13: "Performance metrics",
     16: "Athlete assessment",
     15: athlete ? "Coach’s Corner" : "Command Center",
-    14: athlete ? "GRIT Score" : "GRIT Live",
+    14: athlete ? "GRIT Score" : "The GRIT Live",
   };
   const links = athlete
     ? [8, 9, 10, 11, 12, 7, ...(preview ? [13] : [])]
@@ -328,7 +331,17 @@ function App({ preview, exit }) {
             notify={notify}
           />
         )}
-        {page === 0 && <Home go={go} preview={() => open("preview")} />}
+        {page === 0 && (
+          <Home
+            go={go}
+            data={data}
+            people={people}
+            workWith={(id = "") => {
+              setPickerId(id);
+              open("preview");
+            }}
+          />
+        )}
         {[1, 2].includes(page) && (
           <Setup
             blocks={() => open("blocks")}
@@ -470,13 +483,16 @@ function App({ preview, exit }) {
       </main>
       {popup && (
         <Modal close={() => open(null)}>
-          {popup === "blocks" && !athlete && <Blocks p={p} edit={edit} />}
+          {popup === "blocks" && !athlete && (
+            <Blocks p={p} setProfile={configure} edit={edit} />
+          )}
           {popup === "challenge" && !athlete && <CoachChallenge />}
           {popup === "speed" && !athlete && <SpeedShelf edit={edit} />}
           {popup === "preview" && !athlete && (
             <Picker
               people={people}
-              build={(person, profile = {}) => {
+              initialId={pickerId}
+              build={(person, profile = {}, action = "workout") => {
                 const sport = sports.includes(profile?.sport)
                   ? profile.sport
                   : initial.sport;
@@ -495,8 +511,9 @@ function App({ preview, exit }) {
                     : initial.goal,
                 });
                 selectAthlete(person.id);
-                open(null);
-                route(1);
+                seed(null);
+                open(action === "blocks" ? "blocks" : null);
+                route(action === "program" ? 2 : 1);
                 window.scrollTo(0, 0);
               }}
               start={(v) => {
@@ -517,7 +534,14 @@ function App({ preview, exit }) {
               <h2>{athlete ? "Athlete" : "Coach"}</h2>
               {link(15)}
               {!athlete && (
-                <button onClick={() => open("preview")}>Athlete View</button>
+                <button
+                  onClick={() => {
+                    setPickerId("");
+                    open("preview");
+                  }}
+                >
+                  Work with athlete
+                </button>
               )}
               {!athlete && (
                 <button onClick={() => open("challenge")}>

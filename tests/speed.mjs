@@ -35,7 +35,7 @@ try {
   await click("Save");
   await p.getByText("Plan saved").waitFor();
   await p.reload();
-  await click("GRIT Live");
+  await click("The GRIT Live");
   await p.locator(".remote select").first().selectOption({ index: 1 });
   assert.ok(
     (await p.locator(".remote select").nth(1).innerText()).includes(
