@@ -114,6 +114,11 @@ function App({ preview, exit }) {
           login(u);
           store(snapshot);
           route(u.kind === "coach" ? 0 : 8);
+          if (
+            u.kind === "coach" &&
+            new URLSearchParams(location.search).has("athleteView")
+          )
+            open("preview");
         }}
       />
     ) : (

@@ -42,6 +42,9 @@ const defaults = {
   goal: "Acceleration",
   strength: "Quick hands",
   focus: "Stay balanced after the first step",
+  walkupSong: "",
+  proudOf: "",
+  beyondSport: "",
   portrait: portraits[0],
   marks: [],
 };
@@ -60,7 +63,7 @@ function Profile({ data, go, profile, save, count, live, preview }) {
       label={label}
       value={p[k]}
       options={options}
-      maxLength={80}
+      maxLength={k === "name" ? 60 : 80}
       set={(v) =>
         update({
           ...p,
@@ -83,6 +86,35 @@ function Profile({ data, go, profile, save, count, live, preview }) {
         </div>
       </div>
       <Highlight data={data} go={go} />
+      <div className="ath-about">
+        <small>BE BOLD. BE YOU.</small>
+        <h3>More than an athlete</h3>
+        {p.walkupSong || p.proudOf || p.beyondSport ? (
+          <dl>
+            {p.walkupSong && (
+              <>
+                <dt>My walk-up song</dt>
+                <dd>{p.walkupSong}</dd>
+              </>
+            )}
+            {p.proudOf && (
+              <>
+                <dt>Something I’m proud of</dt>
+                <dd>{p.proudOf}</dd>
+              </>
+            )}
+            {p.beyondSport && (
+              <>
+                <dt>Beyond my sport</dt>
+                <dd>{p.beyondSport}</dd>
+              </>
+            )}
+          </dl>
+        ) : (
+          <p>Share a little about what makes you, you.</p>
+        )}
+        <p>These answers are visible to your coach and paired family.</p>
+      </div>
       <Deck label="Profile">
         <section>
           <div className="grid">
@@ -137,6 +169,13 @@ function Profile({ data, go, profile, save, count, live, preview }) {
               <p key={i}>{v}</p>
             ))}
           </Deck>
+        </section>
+        <section>
+          <h3>Be bold. Be you.</h3>
+          <p>All optional. Share what feels right for you.</p>
+          {field("walkupSong", "What’s your walk-up song?")}
+          {field("proudOf", "What’s something you’re proud of?")}
+          {field("beyondSport", "What do you enjoy beyond your sport?")}
         </section>
         {live && (
           <section>

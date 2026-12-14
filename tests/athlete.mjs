@@ -24,7 +24,7 @@ try {
       path: "/tmp/ath-" + name + ".png",
       fullPage: true,
     });
-    if (name !== "home")
+    if (name !== "home" && name !== "build")
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollHeight - innerHeight,

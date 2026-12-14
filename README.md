@@ -56,6 +56,8 @@ From home or the Coach menu, open Athlete View, choose a roster entry, then Open
 
 On the private family route, Build saves profile fields and an optional guardian-approved photo to the athlete record. The browser crops the image to a square and sends a 320 px JPEG. Remove photo and save to clear it. A replacement pairing retains this profile. In Train, select Ready in Session to open the guided workout. Swipe up or down to move between exercises. Moving away resets the active timer. Confirm each movement, review the summary and send the report. A pain stop ends the guide. Sending the concern places that assignment on hold.
 
+Athletes can optionally share a walk-up song, something they are proud of, and an interest beyond sport in Build. Their coach and paired family can see these answers. Existing private deployments must apply `supabase/profile-identity.sql` before saving the new fields. For a direct coach shortcut, open `?coach&athleteView`, sign in, and choose an athlete. The preview is a read-only snapshot; reopen it to refresh.
+
 ### GRIT Live
 
 Apply supabase/live.sql after preview.sql. Open [TV](https://thepivotproject.github.io/Workout-Builder/?tv) on the TV browser or a connected computer. Tap for full screen. On the signed-in coach phone choose GRIT Live, an athlete and a saved or assigned workout. Review the movements for this athlete before starting. Enter a public nickname if appropriate and the TV code. Leave the code blank for phone-only use. Never mirror private controls or scores to a shared display.

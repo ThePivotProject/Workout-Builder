@@ -118,8 +118,16 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   await assert.rejects(scores(session, "[1,1,1,1]"));
   assert.equal(await family("claim", invite, "493716"), null);
   await assert.rejects(rpc("profile", "invalid", '{"name":"Alex"}'));
-  await rpc("profile", session, '{"name":"Alex"}');
+  await rpc("profile", session, '{"name":"Alex","walkupSong":"My song"}');
   assert.equal((await family("load", session)).profile.name, "Alex");
+  assert.equal((await family("load", session)).profile.walkupSong, "My song");
+  await assert.rejects(
+    rpc(
+      "profile",
+      session,
+      JSON.stringify({ name: "Alex", walkupSong: "x".repeat(81) }),
+    ),
+  );
   const data = await family("load", session);
   assert.equal(data.assignments.length, 1);
   assert.equal(data.plans.length, 0);
@@ -146,6 +154,7 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   assert.equal(await family("login", device, "493716"), null);
   await db.exec("set role authenticated;set request.uid='" + coach + "'");
   assert.equal((await rpc("preview", a)).profile.name, "Alex");
+  assert.equal((await rpc("preview", a)).profile.walkupSong, "My song");
   assert.equal((await rpc("preview", b)).profile.name, "B");
   await admin("revoke", a);
   await db.exec("set role anon;set request.uid='" + other + "'");
