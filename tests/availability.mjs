@@ -11,8 +11,10 @@ try {
       [
         ["?coach", "Coach email"],
         ["?family", "Six-digit PIN"],
-        ["", "Training hub"],
-        ["?athlete", "Athlete hub"],
+        ["", "Welcome to GRIT"],
+        ["?athlete", "Six-digit PIN"],
+        ["?demo", "Training hub"],
+        ["?demo&athlete", "Athlete hub"],
       ].map(async ([route, expected]) => {
         const p = await b.newPage({
           ignoreHTTPSErrors: true,

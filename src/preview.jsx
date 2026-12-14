@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { checked, db } from "./auth";
 import { load } from "./storage";
-export function Picker({ people, start }) {
+export function Picker({ people, start, build }) {
   const [id, pick] = useState(""),
     [busy, wait] = useState(false),
     [error, warn] = useState("");
-  async function enter() {
+  async function enter(action) {
     wait(true);
     try {
       const data = db
@@ -19,7 +19,9 @@ export function Picker({ people, start }) {
         );
         data.metrics = data.metrics.filter((m) => m.athlete === id);
       }
-      start({ data, name: people.find((p) => p.id === id).name });
+      const person = people.find((p) => p.id === id);
+      if (action === "build") build(person, data.profile);
+      else start({ data, name: person.name });
     } catch {
       wait(false);
       warn("Unable to open preview. Refresh and sign in again.");
@@ -28,7 +30,10 @@ export function Picker({ people, start }) {
   return (
     <div className="menu">
       <h2>Athlete View</h2>
-      <p>Explore their screens without saving changes or sending check-ins.</p>
+      <p>
+        Choose an athlete to view their profile and updates or build their
+        workout.
+      </p>
       <label>
         Choose athlete
         <select
@@ -47,8 +52,15 @@ export function Picker({ people, start }) {
         </select>
       </label>
       {error && <p role="alert">{error}</p>}
-      <button className="hot" disabled={!id || busy} onClick={enter}>
+      <button
+        className="hot"
+        disabled={!id || busy}
+        onClick={() => enter("preview")}
+      >
         {busy ? "Loading…" : "Open preview"}
+      </button>
+      <button disabled={!id || busy} onClick={() => enter("build")}>
+        Build a workout for this athlete
       </button>
     </div>
   );

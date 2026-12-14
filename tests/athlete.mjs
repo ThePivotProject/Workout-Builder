@@ -34,8 +34,12 @@ try {
       );
   };
   await page.getByText("Athlete hub").waitFor();
-  await page.getByText("Your week ahead").waitFor();
+  await click("Next Home");
   await page.getByText("LAST 14 DAYS", { exact: false }).waitFor();
+  await click("Next Home");
+  await page.getByText("Your week ahead").waitFor();
+  await click("Previous Home");
+  await click("Previous Home");
   for (const width of [320, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     assert.equal(
@@ -48,6 +52,16 @@ try {
   }
   await page.setViewportSize({ width: 375, height: 667 });
   await check("home");
+  for (let i = 0; i < 3; i++) {
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+      667,
+      `home page ${i + 1} fits`,
+    );
+    if (i < 2) await click("Next Home");
+  }
+  await click("Previous Home");
+  await click("Previous Home");
   assert.ok(
     (await page.locator("link[rel=manifest]").getAttribute("href")).endsWith(
       "athlete.webmanifest",
@@ -55,6 +69,7 @@ try {
   );
   await page.locator(".tiles button").first().click();
   await check("build");
+  await click("Next Profile");
   await page.getByLabel("Display name").fill("Jordan");
   await click("Next Profile");
   await click("Next Profile");

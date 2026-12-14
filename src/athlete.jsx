@@ -62,7 +62,8 @@ function Profile({ data, go, profile, save, count, live, preview }) {
     <Field
       label={label}
       value={p[k]}
-      options={options}
+      options={k === "goal" ? ["", ...options] : options}
+      emptyLabel={k === "goal" ? "Choose a goal" : undefined}
       maxLength={k === "name" ? 60 : 80}
       set={(v) =>
         update({
@@ -86,36 +87,36 @@ function Profile({ data, go, profile, save, count, live, preview }) {
         </div>
       </div>
       <Highlight data={data} go={go} />
-      <div className="ath-about">
-        <small>BE BOLD. BE YOU.</small>
-        <h3>More than an athlete</h3>
-        {p.walkupSong || p.proudOf || p.beyondSport ? (
-          <dl>
-            {p.walkupSong && (
-              <>
-                <dt>My walk-up song</dt>
-                <dd>{p.walkupSong}</dd>
-              </>
-            )}
-            {p.proudOf && (
-              <>
-                <dt>Something I’m proud of</dt>
-                <dd>{p.proudOf}</dd>
-              </>
-            )}
-            {p.beyondSport && (
-              <>
-                <dt>Beyond my sport</dt>
-                <dd>{p.beyondSport}</dd>
-              </>
-            )}
-          </dl>
-        ) : (
-          <p>Share a little about what makes you, you.</p>
-        )}
-        <p>These answers are visible to your coach and paired family.</p>
-      </div>
       <Deck label="Profile">
+        <div className="ath-about">
+          <small>BE BOLD. BE YOU.</small>
+          <h3>More than an athlete</h3>
+          {p.walkupSong || p.proudOf || p.beyondSport ? (
+            <dl>
+              {p.walkupSong && (
+                <>
+                  <dt>My walk-up song</dt>
+                  <dd>{p.walkupSong}</dd>
+                </>
+              )}
+              {p.proudOf && (
+                <>
+                  <dt>Something I’m proud of</dt>
+                  <dd>{p.proudOf}</dd>
+                </>
+              )}
+              {p.beyondSport && (
+                <>
+                  <dt>Beyond my sport</dt>
+                  <dd>{p.beyondSport}</dd>
+                </>
+              )}
+            </dl>
+          ) : (
+            <p>Share a little about what makes you, you.</p>
+          )}
+          <p>These answers are visible to your coach and paired family.</p>
+        </div>
         <section>
           <div className="grid">
             {field("name", "Display name")}
@@ -330,6 +331,9 @@ export function Athlete({
       ? {
           ...defaults,
           name: "Athlete",
+          sport: "General athletic performance",
+          role: "Athlete",
+          goal: "",
           strength: "",
           focus: "",
           ...data.profile,
@@ -338,7 +342,7 @@ export function Athlete({
             : defaults.portrait,
           sport: sports.includes(data.profile?.sport)
             ? data.profile.sport
-            : defaults.sport,
+            : "General athletic performance",
         }
       : readProfile(),
   );
@@ -469,7 +473,7 @@ export function Athlete({
         <Highlight data={data} go={go} />
         <p>
           {current < 0
-            ? profile.goal
+            ? profile.goal || "Your training"
             : (due >= 0 ? "Today · " : "") +
               plans[current].body.sessions[summaries[current].next].goal}{" "}
           · {count} complete
@@ -486,7 +490,43 @@ export function Athlete({
           <ArrowRight />
         </button>
       </section>
-      <div className="ath-overview">
+      <Deck label="Home" jump>
+        <div>
+          <div className="section">
+            <h2>Athlete hub</h2>
+            <i />
+            <HomeScreen />
+          </div>
+          <div className="tiles">
+            {cards.map(([title, sub, Icon, url], i) => (
+              <button
+                key={title}
+                style={{
+                  backgroundImage:
+                    "linear-gradient(90deg,#101014 29%, transparent),url(" +
+                    url +
+                    ")",
+                }}
+                onClick={() => go(9 + i)}
+              >
+                <Icon />
+                <div>
+                  <strong>{title}</strong>
+                  {sub}
+                </div>
+                <ArrowUpRight />
+              </button>
+            ))}
+          </div>
+          <div className="row saved">
+            <button onClick={() => go(12)}>
+              Family view <ArrowRight />
+            </button>
+            <button onClick={() => go(7)}>
+              Check-ins <ArrowRight />
+            </button>
+          </div>
+        </div>
         <section className="ath-panel">
           <small>YOUR PROGRESS · LAST 14 DAYS</small>
           <h2>
@@ -509,26 +549,28 @@ export function Athlete({
           <small>THE NEXT 7 DAYS</small>
           <h2>Your week ahead</h2>
           {upcoming.length ? (
-            <ul className="ath-week">
+            <Deck label="Upcoming session" jump>
               {upcoming.map(({ id, index, session, date, complete, hold }) => (
-                <li key={id + index}>
-                  <span>
-                    {new Date(date + "T12:00:00").toLocaleDateString(
-                      undefined,
-                      { weekday: "short", month: "short", day: "numeric" },
-                    )}
-                  </span>
-                  <strong>{session.goal}</strong>
-                  <span>
-                    {hold
-                      ? "Paused for coach review"
-                      : complete.has(index)
-                        ? "Complete"
-                        : "Planned"}
-                  </span>
-                </li>
+                <ul className="ath-week" key={id + index}>
+                  <li>
+                    <span>
+                      {new Date(date + "T12:00:00").toLocaleDateString(
+                        undefined,
+                        { weekday: "short", month: "short", day: "numeric" },
+                      )}
+                    </span>
+                    <strong>{session.goal}</strong>
+                    <span>
+                      {hold
+                        ? "Paused for coach review"
+                        : complete.has(index)
+                          ? "Complete"
+                          : "Planned"}
+                    </span>
+                  </li>
+                </ul>
               ))}
-            </ul>
+            </Deck>
           ) : (
             <p>
               No dated training in the next 7 days. Check Train for your full
@@ -544,41 +586,7 @@ export function Athlete({
             View training <ArrowRight />
           </button>
         </section>
-      </div>
-      <div className="section">
-        <h2>Athlete hub</h2>
-        <i />
-        <HomeScreen />
-      </div>
-      <div className="tiles">
-        {cards.map(([title, sub, Icon, url], i) => (
-          <button
-            key={title}
-            style={{
-              backgroundImage:
-                "linear-gradient(90deg,#101014 29%, transparent),url(" +
-                url +
-                ")",
-            }}
-            onClick={() => go(9 + i)}
-          >
-            <Icon />
-            <div>
-              <strong>{title}</strong>
-              {sub}
-            </div>
-            <ArrowUpRight />
-          </button>
-        ))}
-      </div>
-      <div className="row saved">
-        <button onClick={() => go(12)}>
-          Family view <ArrowRight />
-        </button>
-        <button onClick={() => go(7)}>
-          Check-ins <ArrowRight />
-        </button>
-      </div>
+      </Deck>
     </div>
   );
 }

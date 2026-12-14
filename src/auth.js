@@ -1,7 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_KEY: key } = import.meta.env;
 const params = new URLSearchParams(location.search);
-export const family = params.has("family");
+const demo = params.has("demo");
+export const chooseRole =
+  !!url &&
+  !!key &&
+  !demo &&
+  !params.has("coach") &&
+  !params.has("family") &&
+  !params.has("athlete") &&
+  !params.has("tv");
+export const family =
+  params.has("family") || (!!url && !!key && !demo && params.has("athlete"));
 export const privateMode = family || params.has("coach");
 export const db =
   (privateMode || params.has("tv")) && url && key
@@ -27,20 +37,20 @@ export const invite = family
   ? new URLSearchParams(location.hash.slice(1)).get("invite")
   : null;
 if (invite) history.replaceState(null, "", location.pathname + "?family");
-export async function unlock(pin) {
-  const credential = invite || localStorage.getItem(deviceKey);
+export async function unlock(pin, invitation = invite) {
+  const credential = invitation || localStorage.getItem(deviceKey);
   if (!credential)
     throw Error("Open the private link from your coach on this device first.");
   const result = checked(
     await db.rpc("grit_family", {
-      op: invite ? "claim" : "login",
+      op: invitation ? "claim" : "login",
       credential,
       code: pin,
     }),
   );
   if (!result)
     throw Error(
-      invite
+      invitation
         ? "Link expired or already used. Ask your coach for a new link."
         : "Check your PIN. After five misses, wait 15 minutes.",
     );

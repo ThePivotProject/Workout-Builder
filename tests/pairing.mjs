@@ -13,6 +13,7 @@ try {
   const empty = { plans: [], assignments: [], reports: [] };
   let saved;
   let claimed = false;
+  let assigned = false;
   await page.route("**/auth/v1/**", (r) =>
     r.fulfill({
       json: {
@@ -38,6 +39,11 @@ try {
       json = { ...empty, profile: { name: "Example", walkupSong: "My song" } };
     }
     if (op === "invite") json = "a".repeat(64);
+    if (op === "assignments") {
+      assert.equal(r.request().postDataJSON().target, "test");
+      assigned = true;
+      json = true;
+    }
     if (op === "load" && r.request().url().endsWith("grit_coach"))
       json = {
         ...empty,
@@ -55,11 +61,28 @@ try {
     return r.fulfill({ json });
   });
   page.on("dialog", (d) => d.accept());
-  await page.goto(new URL("/?coach&athleteView", base).href);
+  await page.goto(new URL("/", base).href);
+  await page.getByRole("link", { name: "Coach sign in" }).click();
   await page.getByLabel("Coach email").fill("coach@example.org");
   await page.getByLabel("Password").fill("fictional-demo-pass");
   await click("Sign in");
-  await page.getByLabel("Choose athlete").waitFor();
+  await click("Choose athlete");
+  await page.getByLabel("Choose athlete").selectOption("test");
+  await click("Build a workout for this athlete");
+  assert.equal(
+    await page.getByLabel("Athlete or workout name").inputValue(),
+    "Example",
+  );
+  await click("Continue");
+  await click("Continue");
+  await click("Generate workout");
+  await click("Actions");
+  await click("Approve & assign");
+  await page.getByRole("button", { name: /Approve for Example/ }).click();
+  await page.getByText("Approved snapshot assigned").waitFor();
+  assert.ok(assigned);
+  await click("Back");
+  await click("Choose athlete");
   await page.getByLabel("Choose athlete").selectOption("test");
   await click("Open preview");
   await page.getByRole("heading", { name: "Example" }).waitFor();
@@ -74,7 +97,9 @@ try {
   await click("Create link");
   const link = await page.getByLabel("Private invitation").inputValue();
   assert.ok(!link.includes("Example"));
-  await page.goto(link);
+  await page.goto(new URL("/?family", base).href);
+  await click("Pair this device with an invitation");
+  await page.getByLabel("Private invitation link").fill(link);
   await page.getByLabel("Six-digit PIN").fill("493716");
   await page.getByLabel("Confirm PIN").fill("493716");
   await page.getByRole("checkbox").check();
@@ -82,6 +107,7 @@ try {
   await page.getByText("Athlete hub").waitFor();
   assert.ok(claimed);
   await page.locator(".tiles button").first().click();
+  await click("Next Profile");
   await page.getByLabel("Display name").fill("Fictional");
   for (let i = 0; i < 3; i++) await click("Next Profile");
   await page.getByLabel("What’s your walk-up song?").fill("My walk-up song");

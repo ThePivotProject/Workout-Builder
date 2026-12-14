@@ -1,6 +1,6 @@
 # GRIT Workout Builder
 
-Standalone coaching application for individual sessions and 2–6 week plans. **Use fictional data only.** The default build stores plans, assignments and responses in this browser. Anyone using the same browser profile can see or change them. The role switch is a demo control.
+Standalone coaching application for individual sessions and 2–6 week plans. Configured builds open with coach and athlete sign-in choices. The optional local demo (`?demo`) stores fictional plans, assignments and responses in this browser; anyone using the same browser profile can see or change them.
 
 ![Workout Builder home](docs/home.webp)
 
@@ -30,9 +30,11 @@ Swipe up inside a step or card to advance and down to return. Use Next and Prev 
 
 ## Private pilot
 
-The root and ?athlete remain local demos. Use [?coach](https://thepivotproject.github.io/Workout-Builder/?coach) for private sign-in. First visit requires creating an account with the designated address, confirming the email, then signing in. The server checks the confirmed email and binds the first matching user UUID. The coach selects Family links from their profile menu and verifies the guardian independently before texting a link. Anyone with an unused link can claim it. Keep it out of email lists, analytics and public channels.
+Configured builds open at a sign-in chooser. Use [?coach](https://thepivotproject.github.io/Workout-Builder/?coach) for private coach sign-in and `?family` for paired athlete access. The old `?athlete` shortcut opens family sign-in in configured builds. Use `?demo` or `?demo&athlete` only for fictional demos. First visit requires creating an account with the designated address, confirming the email, then signing in. The server checks the confirmed email and binds the first matching user UUID. The coach selects Family links from their profile menu and verifies the guardian independently before texting a link. Anyone with an unused link can claim it. Keep it out of email lists, analytics and public channels.
 
 Invitations expire after 48 hours. Reissuing replaces the pending link. Successful pairing replaces the previous device. Revoke cancels both pending and paired access. Each browser profile stores one device credential. Return via [?family](https://thepivotproject.github.io/Workout-Builder/?family) in that browser with the six-digit PIN. Installing a separate web app, changing browser or clearing storage may require re-pairing. Five unsuccessful PIN attempts trigger a 15 minute wait. Sign out on shared devices. Assignments contain all notes. Existing records remain when device access is revoked.
+
+On iPhone, an installed home-screen app may have storage separate from Safari. To pair it, open the home-screen app, choose athlete sign-in, tap “Pair this device with an invitation,” and paste the unused private invitation link. Set the PIN there. Opening or claiming the link in Safari first uses it there; ask the coach for a replacement if it was already claimed.
 
 The profile menu opens Performance metrics. Coaches enter external readings manually. Results are compared by test and matching method label. Record consistent equipment, timing protocol and load. There is no automatic sensor measurement.
 
@@ -44,7 +46,7 @@ Private deployments use the dedicated roster_private schema with calendar_candid
 
 ## BUILD · TRAIN · LEARN
 
-[Open the athlete demo](https://thepivotproject.github.io/Workout-Builder/?athlete) or use the Coach menu to switch. The default URL retains the coach tools. Use fictional data only.
+[Open the athlete demo](https://thepivotproject.github.io/Workout-Builder/?demo&athlete) or use the Coach menu in demo mode to switch. Use fictional data only in the demo.
 
 BUILD stores a demo profile, selected portrait and benchmark entries on this browser. TRAIN displays a labeled sample if no plans are assigned. Save and assign a program from the coach demo in the same browser to replace the sample. A full session counts as complete when every movement was reported completed. Dated assignments prioritize today’s unfinished session. Programs start on the first planned weekday on or after the selected date. Family view is a read-only schedule in the current session. It provides no separate family credentials.
 

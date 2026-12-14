@@ -22,12 +22,12 @@ import {
 } from "lucide-react";
 import { Home, Setup, Catalog, Field, Modal, nav } from "./components";
 import { Editor } from "./editor";
-import { roles } from "./library";
+import { roles, sports, levels, goals } from "./library";
 import { initial } from "./workout";
 import { build } from "./program";
 import { prescription, eligible } from "./rules";
 import { Login, Roster } from "./access";
-import { identity, db, privateMode, family, signOut } from "./auth";
+import { identity, db, privateMode, family, signOut, chooseRole } from "./auth";
 import { load, write } from "./storage";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/inter/latin-500.css";
@@ -48,13 +48,16 @@ function App({ preview, exit }) {
     [base, seed] = useState(),
     [swap, pick] = useState(-1),
     [mode, toggle] = useState(athleteDemo),
-    [assignment, active] = useState();
+    [assignment, active] = useState(),
+    [selectedAthlete, selectAthlete] = useState(null);
   const athlete = !!preview || mode || user?.kind === "athlete";
   useEffect(() => {
-    if (!db)
-      document.querySelector("link[rel=manifest]").href = mode
+    document.querySelector("link[rel=manifest]").href =
+      family || mode
         ? "./athlete.webmanifest"
-        : "./app.webmanifest";
+        : db
+          ? "./coach.webmanifest"
+          : "./app.webmanifest";
   }, [mode]);
   useEffect(() => {
     if (!db || !data) return;
@@ -90,7 +93,7 @@ function App({ preview, exit }) {
     }
   }
   useEffect(() => {
-    if (!preview && !privateMode)
+    if (!preview && !privateMode && !chooseRole)
       run(async () => {
         login(await identity());
         store(await load());
@@ -106,6 +109,24 @@ function App({ preview, exit }) {
     </button>
   );
   if (view) return <App preview={view} exit={() => showView(null)} />;
+  if (chooseRole)
+    return (
+      <main className="role-choice">
+        <img src="./grit.webp" alt="GRIT" width="150" />
+        <h1>Welcome to GRIT</h1>
+        <p>Choose how you use GRIT to open your account.</p>
+        <a className="role-link hot" href="./?coach">
+          Coach sign in
+        </a>
+        <a className="role-link" href="./?family">
+          Athlete & family sign in
+        </a>
+        <p>
+          Athletes: open the private invitation from your coach to pair your
+          device first.
+        </p>
+      </main>
+    );
   if (!data)
     return privateMode ? (
       <Login
@@ -129,6 +150,7 @@ function App({ preview, exit }) {
     : [{ name: "Demo athlete", id: "Demo athlete" }];
   const display = (id) => people.find((p) => p.id === id)?.name || "Family";
   function go(n) {
+    if (n === 1 || n === 2) selectAthlete(null);
     route(n);
     open(null);
     seed(null);
@@ -369,7 +391,9 @@ function App({ preview, exit }) {
             }}
             save={(a) => persist("plans", { id: a.id, body: a })}
             extend={() => {
-              go(2);
+              route(2);
+              open(null);
+              window.scrollTo(0, 0);
               seed(plan.sessions[0]);
               configure({ ...plan.p, name: plan.name + " program" });
             }}
@@ -449,6 +473,29 @@ function App({ preview, exit }) {
           {popup === "preview" && !athlete && (
             <Picker
               people={people}
+              build={(person, profile = {}) => {
+                const sport = sports.includes(profile?.sport)
+                  ? profile.sport
+                  : initial.sport;
+                configure({
+                  ...initial,
+                  name: person.name,
+                  sport,
+                  role: roles[sport].split(" ").includes(profile?.role)
+                    ? profile.role
+                    : roles[sport].split(" ")[0],
+                  experience: levels.includes(profile?.experience)
+                    ? profile.experience
+                    : initial.experience,
+                  goal: goals.includes(profile?.goal)
+                    ? profile.goal
+                    : initial.goal,
+                });
+                selectAthlete(person.id);
+                open(null);
+                route(1);
+                window.scrollTo(0, 0);
+              }}
               start={(v) => {
                 open(null);
                 showView(v);
@@ -489,7 +536,11 @@ function App({ preview, exit }) {
                   onClick={() => {
                     toggle(!mode);
                     set(null);
-                    history.replaceState(null, "", mode ? "./" : "./?athlete");
+                    history.replaceState(
+                      null,
+                      "",
+                      mode ? "./?demo" : "./?demo&athlete",
+                    );
                     go(mode ? 0 : 8);
                   }}
                 >
@@ -527,6 +578,9 @@ function App({ preview, exit }) {
                 Confirm readiness, technique and coach review. All plan notes
                 are shared. Later edits require reassignment.
               </p>
+              {selectedAthlete && (
+                <p>Selected athlete: {display(selectedAthlete)}</p>
+              )}
               <label>
                 {plan.program ? "Start on or after" : "Workout date"}
                 <input
@@ -537,25 +591,31 @@ function App({ preview, exit }) {
               </label>
               {!people.length && "No athletes linked."}
               <Deck label="Roster" size={4} jump>
-                {people.map(({ id, name, review }) => (
-                  <button
-                    key={id}
-                    disabled={!startDate}
-                    onClick={() =>
-                      (!db ||
-                        confirm(
-                          "Confirm assignment and all notes for " + name + "?",
-                        )) &&
-                      persist("assignments", {
-                        id: crypto.randomUUID(),
-                        athlete: id,
-                        body: { ...plan, startDate },
-                      })
-                    }
-                  >
-                    Approve for {name} {review && " · " + review}
-                  </button>
-                ))}
+                {people
+                  .filter(
+                    ({ id }) => !selectedAthlete || id === selectedAthlete,
+                  )
+                  .map(({ id, name, review }) => (
+                    <button
+                      key={id}
+                      disabled={!startDate}
+                      onClick={() =>
+                        (!db ||
+                          confirm(
+                            "Confirm assignment and all notes for " +
+                              name +
+                              "?",
+                          )) &&
+                        persist("assignments", {
+                          id: crypto.randomUUID(),
+                          athlete: id,
+                          body: { ...plan, startDate },
+                        })
+                      }
+                    >
+                      Approve for {name} {review && " · " + review}
+                    </button>
+                  ))}
               </Deck>
             </>
           )}

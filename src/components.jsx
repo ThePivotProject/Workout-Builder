@@ -56,7 +56,7 @@ export function Home({ go, preview }) {
           GRIT Live
         </button>
         <button className="home-link viewBtn" onClick={preview}>
-          Athlete View
+          Choose athlete
         </button>
         <i />
         <HomeScreen />
@@ -95,7 +95,15 @@ export function Home({ go, preview }) {
     </>
   );
 }
-export function Field({ label, value, set, options, type = "text", ...props }) {
+export function Field({
+  label,
+  value,
+  set,
+  options,
+  type = "text",
+  emptyLabel = "All",
+  ...props
+}) {
   const change = (e) =>
     set(typeof value === "number" ? Number(e.target.value) : e.target.value);
   return (
@@ -105,7 +113,7 @@ export function Field({ label, value, set, options, type = "text", ...props }) {
         <select value={value} onChange={change}>
           {options.map((x) => (
             <option key={x} value={x}>
-              {x || "All"}
+              {x || emptyLabel}
             </option>
           ))}
         </select>
@@ -483,8 +491,13 @@ export function Detail({ e, level = 1, athlete = false }) {
 export function HomeScreen() {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
+  const query = new URLSearchParams(location.search);
   const url = new URL(
-    location.search.includes("athlete") ? "./?athlete" : "./",
+    query.has("family") || query.has("athlete")
+      ? "./?family"
+      : query.has("coach")
+        ? "./?coach"
+        : "./",
     location.href,
   ).href;
   const installed =
@@ -540,7 +553,7 @@ export function HomeScreen() {
             </button>
             <p role="status">
               {message ||
-                "Only the app link is shared. Saved plans stay in this browser."}
+                "Only the sign-in link is shared. Athletes need a private invitation to pair a device."}
             </p>
           </div>
         </Modal>
