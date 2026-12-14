@@ -21,7 +21,7 @@ export function Picker({ people, start, build }) {
       }
       const person = people.find((p) => p.id === id);
       if (action === "build") build(person, data.profile);
-      else start({ data, name: person.name });
+      else start({ data, name: person.name, id: person.id });
     } catch {
       wait(false);
       warn("Unable to open preview. Refresh and sign in again.");

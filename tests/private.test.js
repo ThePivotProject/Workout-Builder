@@ -21,6 +21,7 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/live.sql", "utf8") +
       readFileSync("supabase/corner.sql", "utf8") +
       readFileSync("supabase/assessment.sql", "utf8") +
+      readFileSync("supabase/challenge.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -39,8 +40,43 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   const admin = (...args) => rpc("coach", ...args);
   await assert.rejects(admin("load"));
   await assert.rejects(rpc("preview", a));
+  await assert.rejects(rpc("challenge", null, null, null));
   await db.exec("set request.uid='" + coach + "'");
   assert.equal((await admin("load")).people.length, 2);
+  const teams = await rpc("challenge", null, null, null);
+  assert.deepEqual(teams.members.map((m) => m.team).sort(), [1, 2]);
+  await rpc(
+    "challenge",
+    null,
+    null,
+    JSON.stringify({
+      op: "save",
+      week: teams.week,
+      title: "Teamwork",
+      instructions: "One point per activity",
+      team1: "We Are Built",
+      team2: "We Are Bold",
+      score1: 3,
+      score2: 2,
+    }),
+  );
+  assert.equal((await rpc("challenge", null, a, null)).challenge.score1, 3);
+  await assert.rejects(
+    rpc(
+      "challenge",
+      null,
+      null,
+      JSON.stringify({
+        op: "save",
+        week: teams.week,
+        title: "Teamwork",
+        instructions: "Points",
+        team1: "Built",
+        team2: "Bold",
+        score1: -1,
+      }),
+    ),
+  );
   await admin("plans", null, JSON.stringify({ id: plan }));
   for (const who of [a, b])
     await admin("assignments", who, JSON.stringify({ sessions: [{}] }));
@@ -129,6 +165,13 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     ),
   );
   const data = await family("load", session);
+  const athleteChallenge = await rpc("challenge", session, null, null);
+  assert.ok([1, 2].includes(athleteChallenge.team));
+  assert.equal(athleteChallenge.members, null);
+  await assert.rejects(rpc("challenge", session, b, null));
+  await assert.rejects(
+    rpc("challenge", session, null, JSON.stringify({ op: "assign" })),
+  );
   assert.equal(data.assignments.length, 1);
   assert.equal(data.plans.length, 0);
   assert.deepEqual(

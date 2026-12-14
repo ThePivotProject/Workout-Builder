@@ -140,6 +140,12 @@ function Composer({ person, save }) {
         set={type}
       />
       <small>{audience}</small>
+      {kind === "Progress" && (
+        <p>
+          After talking with the athlete, capture the progress and next steps
+          you agree on together.
+        </p>
+      )}
       <label>
         Note
         <textarea

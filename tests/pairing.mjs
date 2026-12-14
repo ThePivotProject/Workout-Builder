@@ -14,6 +14,7 @@ try {
   let saved;
   let claimed = false;
   let assigned = false;
+  let weeklyChallenge = null;
   await page.route("**/auth/v1/**", (r) =>
     r.fulfill({
       json: {
@@ -28,6 +29,25 @@ try {
   await page.route("**/rest/v1/rpc/**", (r) => {
     const { op, credential } = r.request().postDataJSON();
     let json = empty;
+    if (r.request().url().endsWith("grit_scores"))
+      json = [
+        {
+          id: "score",
+          coach: [4, 4, 4, 4],
+          athlete: [3, 3, 3, 3],
+          created: "2026-12-14T12:00:00Z",
+        },
+      ];
+    if (r.request().url().endsWith("grit_challenge")) {
+      const request = r.request().postDataJSON();
+      if (request.payload?.op === "save") weeklyChallenge = request.payload;
+      json = {
+        week: "2026-12-14",
+        team: request.target || credential ? 1 : null,
+        challenge: weeklyChallenge,
+        members: [],
+      };
+    }
     if (r.request().url().endsWith("grit_profile")) {
       assert.equal(credential, "abc");
       saved = r.request().postDataJSON().payload;
@@ -86,12 +106,24 @@ try {
   await page.getByLabel("Choose athlete").selectOption("test");
   await click("Open preview");
   await page.getByRole("heading", { name: "Example" }).waitFor();
+  await page.getByText("Me 60 · Coach 80").waitFor();
   await page.locator(".tiles button").first().click();
   await page.getByText("My song").waitFor();
   assert.ok(
     await page.getByRole("button", { name: "Preview only" }).isDisabled(),
   );
   await click("Exit preview");
+  await click("Coach");
+  await click("Team challenge");
+  await page.getByLabel("Challenge name").fill("Teamwork challenge");
+  await page
+    .getByLabel("How to earn points")
+    .fill("One point for each completed activity");
+  await page.getByLabel("Team 1 points").fill("3");
+  await page.getByLabel("Team 2 points").fill("2");
+  await click("Save challenge and scores");
+  assert.equal(weeklyChallenge.score1, 3);
+  await page.keyboard.press("Escape");
   await click("Coach");
   await click("Family links");
   await click("Create link");
@@ -105,6 +137,10 @@ try {
   await page.getByRole("checkbox").check();
   await click("Set PIN");
   await page.getByText("Athlete hub").waitFor();
+  await click("Team challenge");
+  await page.getByText("Teamwork challenge").waitFor();
+  await page.getByRole("heading", { name: "We Are Built" }).waitFor();
+  await click("Explore");
   assert.ok(claimed);
   await page.locator(".tiles button").first().click();
   await click("Next Profile");
