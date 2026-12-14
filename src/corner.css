@@ -147,3 +147,5 @@
 .trends article div {
   margin-top: 6px;
 }
+.visit{display:grid;text-align:left;width:100%;justify-content:stretch;padding:5px 9px;margin:3px 0;border-left:2px solid var(--accent)}
+.visit small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

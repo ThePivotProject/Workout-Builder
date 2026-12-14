@@ -137,7 +137,7 @@ function Chips({ label, list, value, set }) {
   );
 }
 const distinct = (k) => [...new Set(library.map((e) => e[k]))].sort();
-export function Setup({ speed, program, p, set, submit, extend }) {
+export function Setup({ blocks, speed, program, p, set, submit, extend }) {
   const field = (key, label, options, extra = {}) => (
     <Field
       {...{
@@ -266,6 +266,11 @@ export function Setup({ speed, program, p, set, submit, extend }) {
           <button className="hot">
             Generate {program ? "program" : "workout"} <ArrowRight />
           </button>
+          {!program && (
+            <button type="button" onClick={blocks}>
+              Build by block
+            </button>
+          )}
           {!program && (
             <button type="button" onClick={() => submit(true)}>
               Build manually

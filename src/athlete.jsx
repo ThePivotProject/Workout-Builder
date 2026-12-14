@@ -1,3 +1,4 @@
+import { when } from "./assessment";
 import { Highlight } from "./corner";
 import { today, sessionDate } from "./dates";
 import { portrait } from "./portrait";
@@ -378,6 +379,17 @@ export function Athlete({
           {profile.sport} / {profile.role}
         </small>
         <h1>{profile.name}</h1>
+        <button onClick={() => go(16)}>My check-in & progress</button>
+        {(data.appointments || [])
+          .filter((a) => Date.parse(a.ends) > Date.now())
+          .slice(0, 1)
+          .map((a) => (
+            <p key={a.starts}>
+              Next session · {when(a.starts)} ET
+              <br />
+              {a.place}
+            </p>
+          ))}
         <Highlight data={data} go={go} />
         <p>
           {current < 0

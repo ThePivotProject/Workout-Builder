@@ -1,3 +1,4 @@
+import { Reply, when } from "./assessment";
 import React, { useState } from "react";
 import { Deck } from "./deck";
 import { Field } from "./components";
@@ -11,7 +12,8 @@ export const shared = (data) =>
 export function Highlight({ data, go }) {
   const notes = shared(data);
   if (!notes.length) return null;
-  const latest = notes.find((n) => n.kind === "Progress") || notes[0];
+  const latest =
+    notes.find((n) => n.reply || n.kind === "Progress") || notes[0];
   return (
     <button className="highlight" onClick={() => go(15)}>
       <small>
@@ -19,7 +21,7 @@ export function Highlight({ data, go }) {
         {notes.filter((n) => n.kind === "Homework" && !n.response).length} open
         tasks ›
       </small>
-      <span>{latest.message}</span>
+      <span>{latest.reply || latest.message}</span>
     </button>
   );
 }
@@ -46,6 +48,13 @@ function Feed({ notes, reply }) {
               {new Date(n.created).toLocaleDateString()}
             </small>
             <p>{n.message}</p>
+            {n.reply && (
+              <p>
+                <b>Coach replied</b>
+                <br />
+                {n.reply}
+              </p>
+            )}
             {n.due && (
               <>
                 <b>
@@ -154,10 +163,21 @@ function Composer({ person, save }) {
     </>
   );
 }
-export function Corner({ athlete, preview, people, data, store, notify }) {
+export function Corner({
+  edit,
+  athlete,
+  preview,
+  people,
+  data,
+  store,
+  notify,
+}) {
   const [target, select] = useState(""),
     [tab, change] = useState("Training"),
-    [filter, choose] = useState("Today");
+    [filter, choose] = useState("Today"),
+    [day, pickDay] = useState(() =>
+      new Date().toLocaleDateString("en-CA", { timeZone: "America/Detroit" }),
+    );
   const person = people.find((p) => p.id === target);
   async function save(n) {
     try {
@@ -183,13 +203,39 @@ export function Corner({ athlete, preview, people, data, store, notify }) {
       title: n.message,
       review: ["Declined", "Request modification"].includes(n.response),
     }));
-  const all = [...schedule(data), ...tasks].filter(
-    (r) => !target || r.athlete === target,
-  );
+  const checkins = (data.notes || [])
+    .filter((n) => n.kind === "Check-in")
+    .map((n) => ({
+      ...n,
+      date: today(new Date(n.created)),
+      title: n.message,
+      status: n.reply ? "Acknowledged" : "Awaiting coach",
+      review: !n.reply,
+      reported: true,
+    }));
+  const appointments = (data.appointments || []).map((a, i) => ({
+    ...a,
+    id: "calendar" + i,
+    date: new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Detroit",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(a.starts)),
+    title: when(a.starts) + " ET · " + (a.place || "Location unspecified"),
+    status: "Appointment",
+    calendar: true,
+  }));
+  const all = [
+    ...appointments,
+    ...checkins,
+    ...schedule(data),
+    ...tasks,
+  ].filter((r) => !target || r.athlete === target);
   const rows = all
     .filter((r) =>
       filter === "Today"
-        ? r.date === today()
+        ? r.date === day
         : filter === "Review"
           ? r.review
           : filter === "Check-ins"
@@ -257,12 +303,56 @@ export function Corner({ athlete, preview, people, data, store, notify }) {
               <button
                 key={t}
                 aria-pressed={filter === t}
-                onClick={() => choose(t)}
+                onClick={() => {
+                  choose(t);
+                  if (t === "Today")
+                    pickDay(
+                      new Date().toLocaleDateString("en-CA", {
+                        timeZone: "America/Detroit",
+                      }),
+                    );
+                }}
               >
                 {t}
               </button>
             ))}
           </div>
+          {filter === "Today" && appointments.length > 0 && (
+            <>
+              <label>
+                Schedule date · Eastern time
+                <input
+                  type="date"
+                  value={day}
+                  onChange={(e) => pickDay(e.target.value)}
+                />
+              </label>
+              <Deck label="Appointments" size={3}>
+                {rows
+                  .filter((r) => r.calendar)
+                  .map((r) => (
+                    <button
+                      key={r.id}
+                      className="visit"
+                      onClick={() => {
+                        if (r.athlete) switchTo(r.athlete);
+                        else notify("Roster match requires review");
+                      }}
+                    >
+                      <strong>
+                        {new Date(r.starts).toLocaleTimeString("en-US", {
+                          timeZone: "America/Detroit",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}{" "}
+                        · {r.label}
+                      </strong>
+                      <small>{r.place || "Location unspecified"}</small>
+                    </button>
+                  ))}
+              </Deck>
+            </>
+          )}
           <small>
             {rows.length} entries ·{" "}
             {
@@ -271,34 +361,57 @@ export function Corner({ athlete, preview, people, data, store, notify }) {
             }{" "}
             complete · {all.filter((r) => r.review).length} for review
           </small>
-          {!rows.length && <p>No matching sessions or homework.</p>}
+          {!rows.length && (
+            <p>No matching appointments, sessions or homework.</p>
+          )}
           <Deck label="Training entry" key={target + filter} jump>
-            {rows.map((r) => (
-              <article key={r.id}>
-                <small>
-                  {r.date || "Undated"} · {r.status}
-                </small>
-                <h3>{people.find((p) => p.id === r.athlete)?.name}</h3>
-                <p>{r.title}</p>
-                {r.ready && <b>Readiness · {r.ready}</b>}
-                {r.changes?.map(([i, v]) => (
-                  <p key={i}>
-                    Movement {Number(i) + 1} · {v}
-                  </p>
-                ))}
-                {r.feedback && <p>{String(r.feedback)}</p>}
-                {!person && (
-                  <button
-                    onClick={() => {
-                      switchTo(r.athlete);
-                      if (r.due) change("History");
-                    }}
-                  >
-                    Open athlete
-                  </button>
-                )}
-              </article>
-            ))}
+            {rows
+              .filter((r) => filter !== "Today" || !r.calendar)
+              .map((r) => (
+                <article key={r.id}>
+                  <small>
+                    {r.date || "Undated"} · {r.status}
+                  </small>
+                  <h3>
+                    {people.find((p) => p.id === r.athlete)?.name || r.label}
+                  </h3>
+                  <p>{r.title}</p>
+                  {r.ready && <b>Readiness · {r.ready}</b>}
+                  {r.changes?.map(([i, v]) => (
+                    <p key={i}>
+                      Movement {Number(i) + 1} · {v}
+                    </p>
+                  ))}
+                  {r.feedback && <p>{String(r.feedback)}</p>}
+                  {r.kind === "Check-in" && (
+                    <Reply key={r.id} row={r} store={store} notify={notify} />
+                  )}
+                  {r.assignment && (
+                    <button
+                      onClick={() => {
+                        const plan = structuredClone(
+                          data.assignments.find((a) => a.id === r.assignment)
+                            .body,
+                        );
+                        plan.id = crypto.randomUUID();
+                        edit(plan);
+                      }}
+                    >
+                      Adjust workout copy
+                    </button>
+                  )}
+                  {!person && r.athlete && (
+                    <button
+                      onClick={() => {
+                        switchTo(r.athlete);
+                        if (r.due) change("History");
+                      }}
+                    >
+                      Open athlete
+                    </button>
+                  )}
+                </article>
+              ))}
           </Deck>
         </>
       )}

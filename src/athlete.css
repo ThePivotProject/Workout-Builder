@@ -169,3 +169,10 @@
     overflow-wrap: anywhere;
   }
 }
+@media(max-width:680px) and (max-height:740px){
+.ath-home:has(.ath-banner) .ath-banner{padding:5px 10px}
+.ath-home .ath-banner h1{margin:3px 0;font-size:32px}
+.ath-home .ath-banner p{max-width:100%;margin:2px 0}
+.ath-home .ath-banner button{min-height:32px}
+.ath-home .tiles button{min-height:46px}
+}

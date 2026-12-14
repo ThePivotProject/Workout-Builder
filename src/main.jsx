@@ -1,3 +1,5 @@
+import { Assessment } from "./assessment";
+import { Blocks } from "./blocks";
 import { Corner } from "./corner";
 import { SpeedShelf } from "./shelf";
 import { Live } from "./live";
@@ -127,7 +129,7 @@ function App({ preview, exit }) {
     seed(null);
     window.scrollTo(0, 0);
     if (preview) return;
-    if (n === 7 || (db && [8, 10, 12, 13, 14, 15].includes(n)))
+    if (n === 7 || (db && [8, 10, 12, 13, 14, 15, 16].includes(n)))
       run(async () => store(await load()));
   }
   function edit(a) {
@@ -193,6 +195,7 @@ function App({ preview, exit }) {
     11: "Learn",
     12: "Family view",
     13: "Performance metrics",
+    16: "Athlete assessment",
     15: athlete ? "Coach’s Corner" : "Command Center",
     14: athlete ? "GRIT Score" : "GRIT Live",
   };
@@ -275,8 +278,14 @@ function App({ preview, exit }) {
             }}
           />
         )}
+        {page === 16 && athlete && (
+          <Assessment {...{ data, store, preview, go, notify }} />
+        )}
         {page === 15 && (
-          <Corner {...{ athlete, preview, people, data, store, notify }} />
+          <Corner
+            edit={edit}
+            {...{ athlete, preview, people, data, store, notify }}
+          />
         )}
         {page === 14 &&
           !preview &&
@@ -293,6 +302,7 @@ function App({ preview, exit }) {
         {page === 0 && <Home go={go} preview={() => open("preview")} />}
         {[1, 2].includes(page) && (
           <Setup
+            blocks={() => open("blocks")}
             speed={() => open("speed")}
             key={page}
             program={page === 2}
@@ -429,6 +439,7 @@ function App({ preview, exit }) {
       </main>
       {popup && (
         <Modal close={() => open(null)}>
+          {popup === "blocks" && !athlete && <Blocks p={p} edit={edit} />}
           {popup === "speed" && !athlete && <SpeedShelf edit={edit} />}
           {popup === "preview" && !athlete && (
             <Picker

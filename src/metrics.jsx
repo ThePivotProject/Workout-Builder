@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Deck } from "./deck";
 import { write } from "./storage";
-const tests = {
+export const tests = {
   vertical: ["Vertical jump", "in", "Jump height above standing reach"],
   broad: ["Broad jump", "in", "Takeoff line to nearest heel"],
   dash20: ["20-yard dash", "s", "Elapsed time over 20 yards"],

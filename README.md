@@ -92,3 +92,9 @@ Apply supabase/corner.sql after live.sql. Open Coach → Command Center. Today s
 Pick an athlete and select New note. Use the keyboard microphone for device dictation or type the note. Private is the default. Review the athlete and audience before publishing a Progress note, Goal or dated Homework. These three appear in the paired family account and in the coach’s read-only Athlete View. Private observations never belong in workout notes because the entire workout is shared. No external notification is sent. Homework responses are independent of scores. Demo data is local and inspectable.
 
 Athletes can open Coach’s Corner under their name or from their profile menu. Select Scores → Weekly in the Command Center, or Athlete → GRIT Score → Weekly. Sessions count only after both sides lock their ratings. Each displayed week starts Monday in local time. A week without paired ratings has no score.
+
+### Athlete check-in and calendar
+
+Athletes open My check-in & progress to share optional feedback with the coach and paired family. Coach → Command Center → Check-ins supports direct replies. A pain check-in pauses existing assignments for review. Review a workout copy, adjust and approve a new assignment as needed. Build by block is available on the final Workout Builder setup step and uses the selected athlete settings and time budget.
+
+Command Center → Today shows imported GRIT appointments in Eastern time. Pick a date or open a matched athlete. The athlete home screen shows the next linked visit. Calendar entries are a private snapshot. Later Google Calendar edits require another import. Unmatched titles stay coach-only. Apply supabase/assessment.sql after corner.sql.

@@ -103,3 +103,8 @@ export async function respond(entry, answer) {
     await db.rpc("grit_homework", { credential: session, entry, answer }),
   );
 }
+export async function sendCheckin(entry, message, pain) {
+  return checked(
+    await db.rpc("grit_checkin", { credential: session, entry, message, pain }),
+  );
+}

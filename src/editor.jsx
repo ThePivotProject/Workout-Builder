@@ -471,6 +471,7 @@ export function Editor({
           <>
             <Field
               label="Feedback or modification request"
+              placeholder="What did you notice that Coach might have missed?"
               value={feedback}
               set={say}
             />

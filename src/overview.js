@@ -20,6 +20,7 @@ export function schedule(data) {
         hold || (!!latest && (latest.ready !== "Ready" || changes.length > 0));
       return {
         id: a.id + ":" + index,
+        assignment: a.id,
         athlete: a.athlete,
         date: sessionDate(a.body, s),
         title: a.body.name + " · " + s.goal,
