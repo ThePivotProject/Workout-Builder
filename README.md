@@ -91,6 +91,8 @@ Open Build a workout → Speed & plyos, or find the collection under Saved Worko
 
 Run `npm run build` and publish the full dist directory. The generated grit.html provides a second entry point with bundled styles and scripts on the same origin. Keep query strings and invitation fragments intact. Run `BASE_URL=https://thepivotproject.github.io/Workout-Builder/ node tests/availability.mjs` after deployment to check that coach, family, demo and athlete screens actually render. A successful HTTP status alone can hide an empty response.
 
+If a screen fails during rendering, the app shows a recovery screen with a retry and a backup entry point. Retrying can lose unsaved in-memory edits. `BASE_URL=http://localhost:3001 node tests/recovery.mjs` verifies this behavior against a configured development server; set `TEST_WEBKIT=1` to use Playwright's WebKit browser.
+
 ### Command Center, Coach’s Corner and weekly scores
 
 Apply supabase/corner.sql after live.sql. Open Coach → Command Center. Today shows dated assignments and homework due on the device’s local date. All includes undated assignments. Review surfaces holds, low readiness, declines and change requests. Check-ins shows the latest response per session. The schedule comes from the app, without a live Google Calendar feed.

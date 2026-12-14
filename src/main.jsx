@@ -11,6 +11,7 @@ import { CoachChallenge } from "./challenge";
 import { Metrics } from "./metrics";
 import { Athlete } from "./athlete";
 import { Deck } from "./deck";
+import { Recovery } from "./recovery";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -658,10 +659,12 @@ function App({ preview, exit }) {
   );
 }
 createRoot(document.getElementById("root")).render(
-  new URLSearchParams(location.search).has("tv") ||
+  <Recovery>
+    {new URLSearchParams(location.search).has("tv") ||
     new URLSearchParams(location.search).has("demoTV") ? (
-    <TV />
-  ) : (
-    <App />
-  ),
+      <TV />
+    ) : (
+      <App />
+    )}
+  </Recovery>,
 );

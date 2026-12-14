@@ -1,9 +1,11 @@
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME || "/usr/bin/chromium",
-  args: ["--no-sandbox"],
-});
+const browser = process.env.TEST_WEBKIT
+  ? await webkit.launch()
+  : await chromium.launch({
+      executablePath: process.env.CHROME || "/usr/bin/chromium",
+      args: ["--no-sandbox"],
+    });
 try {
   const page = await browser.newPage({ viewport: { width: 375, height: 667 } });
   page.setDefaultTimeout(5000);
