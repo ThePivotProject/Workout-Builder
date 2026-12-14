@@ -80,7 +80,7 @@ export function homeOption(items, p) {
     (x) => byId[x.id].gear === "Bodyweight" && x.variation !== 2,
   );
   const first = allowed.find((x) => byId[x.id].category === "PRIME");
-  const last = allowed.find((x) => byId[x.id].category === "RESET");
+  const last = allowed.find((x) => byId[x.id].category === "RESET") || allowed.find((x) => x !== first && byId[x.id].category === "PRIME");
   if (!first || !last) return [];
   const result = [first, last];
   for (const x of allowed) {

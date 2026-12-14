@@ -513,27 +513,57 @@ export function Editor({
               </p>
               {s.note && <p>{s.note}</p>}
               {!items.length && <p>No exercises yet.</p>}
-              <ol>
-                {items.map((item, i) => {
-                  const exercise = byId[item.id];
-                  return (
-                    <li key={i}>
-                      <strong>
-                        {exercise?.name || "Exercise unavailable"}
-                      </strong>
-                      <span>
-                        {exercise?.category} · {variations[item.variation]} ·{" "}
-                        {item.sets} sets ·{" "}
-                        {item.reps
-                          ? `${item.reps} reps`
-                          : `${item.seconds} sec`}{" "}
-                        · {item.rest}s rest
-                      </span>
-                      {item.note && <p>{item.note}</p>}
-                    </li>
-                  );
-                })}
-              </ol>
+              {items.length > 0 && items.length < 6 && (
+                <p>
+                  This workout has fewer than six exercises. Review the
+                  athlete’s readiness, space, equipment and available time.
+                </p>
+              )}
+              <div className="preview-groups">
+                {[
+                  ...new Set(
+                    items.map((item) => byId[item.id]?.category || "Other"),
+                  ),
+                ].map((category) => (
+                  <section className="preview-group" key={category}>
+                    <h3>
+                      {{
+                        PRIME: "Stretch & prepare",
+                        STABILIZE: "Core & stability",
+                        BUILD: "Main lift",
+                        MOVE: "Agility & movement",
+                        RESET: "Recovery",
+                        EXPLODE: "Power",
+                        ANTICIPATE: "Reaction",
+                      }[category] || category}
+                    </h3>
+                    <div className="preview-cards">
+                      {items
+                        .filter(
+                          (item) =>
+                            (byId[item.id]?.category || "Other") === category,
+                        )
+                        .map((item, i) => (
+                          <article key={item.id + i}>
+                            <strong>
+                              {byId[item.id]?.name || "Exercise unavailable"}
+                            </strong>
+                            <span>
+                              {item.sets} {item.sets === 1 ? "set" : "sets"} ·{" "}
+                              {item.reps
+                                ? `${item.reps} reps`
+                                : `${item.seconds} sec`}
+                            </span>
+                            <small>
+                              {variations[item.variation]} · {item.rest}s rest
+                            </small>
+                            {item.note && <p>{item.note}</p>}
+                          </article>
+                        ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
               <button
                 onClick={() => {
                   showFullPreview(false);

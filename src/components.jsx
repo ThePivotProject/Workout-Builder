@@ -136,6 +136,11 @@ export function Home({ go, workWith, data, people }) {
           <ArrowRight />
         </button>
       </div>
+      <div
+        className="coach-home-art"
+        role="img"
+        aria-label="The GRIT, a Pivot Project"
+      />
     </div>
   );
 }
