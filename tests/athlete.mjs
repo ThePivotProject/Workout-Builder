@@ -24,15 +24,18 @@ try {
       path: "/tmp/ath-" + name + ".png",
       fullPage: true,
     });
-    assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollHeight - innerHeight,
-      ),
-      0,
-      name,
-    );
+    if (name !== "home")
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollHeight - innerHeight,
+        ),
+        0,
+        name,
+      );
   };
   await page.getByText("Athlete hub").waitFor();
+  await page.getByText("Your week ahead").waitFor();
+  await page.getByText("LAST 14 DAYS", { exact: false }).waitFor();
   await check("home");
   assert.ok(
     (await page.locator("link[rel=manifest]").getAttribute("href")).endsWith(

@@ -318,6 +318,44 @@ export function Athlete({
   const current =
     due >= 0 ? due : summaries.findIndex((x) => !x.hold && x.next >= 0);
   const count = summaries.reduce((n, x) => n + x.complete.size, 0);
+  const now = new Date();
+  const end = new Date(now);
+  end.setDate(end.getDate() + 6);
+  const upcoming = plans
+    .flatMap((a, i) =>
+      a.body.sessions.flatMap((session, index) => {
+        const date = sessionDate(a.body, session);
+        return date >= today(now) && date <= today(end)
+          ? [{ session, index, date, ...summaries[i], id: a.id }]
+          : [];
+      }),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const recent = new Set();
+  for (const a of plans) {
+    for (const r of data.reports.filter((r) => r.assignment === a.id)) {
+      const session = a.body.sessions[r.body.index];
+      const time = Date.parse(r.created);
+      if (
+        session?.items.length &&
+        time <= now.getTime() &&
+        time >= now.getTime() - 14 * 86400000 &&
+        r.body.ready === "Ready" &&
+        !r.body.short &&
+        session.items.every((_, i) => r.body.done?.[i] === "Completed")
+      )
+        recent.add(a.id + ":" + r.body.index);
+    }
+  }
+  const muscles = [
+    ...new Set(
+      upcoming.flatMap(({ session }) =>
+        session.items
+          .flatMap((item) => [byId[item.id]?.primary, byId[item.id]?.secondary])
+          .filter(Boolean),
+      ),
+    ),
+  ].slice(0, 5);
   if (page === 9)
     return (
       <Profile
@@ -379,7 +417,6 @@ export function Athlete({
           {profile.sport} / {profile.role}
         </small>
         <h1>{profile.name}</h1>
-        <button onClick={() => go(16)}>My check-in & progress</button>
         {(data.appointments || [])
           .filter((a) => Date.parse(a.ends) > Date.now())
           .slice(0, 1)
@@ -401,14 +438,74 @@ export function Athlete({
         <button
           className="hot"
           onClick={() =>
-            current < 0
+            current < 0 || preview
               ? go(10)
               : launch(plans[current], summaries[current].next)
           }
         >
-          {current < 0 ? "View training" : "Start next session"} <ArrowRight />
+          {current < 0 || preview ? "View training" : "Start next session"}{" "}
+          <ArrowRight />
         </button>
       </section>
+      <div className="ath-overview">
+        <section className="ath-panel">
+          <small>YOUR PROGRESS · LAST 14 DAYS</small>
+          <h2>
+            {recent.size
+              ? `${recent.size} session${recent.size === 1 ? "" : "s"} completed`
+              : "Every session is a step forward"}
+          </h2>
+          <p>
+            {recent.size
+              ? "Keep building on the work you’ve put in."
+              : count
+                ? `${count} session${count === 1 ? "" : "s"} completed overall. Your recent sessions will show here.`
+                : "Your completed sessions will show up here."}
+          </p>
+          <button onClick={() => go(16)}>
+            My check-in & progress <ArrowRight />
+          </button>
+        </section>
+        <section className="ath-panel">
+          <small>THE NEXT 7 DAYS</small>
+          <h2>Your week ahead</h2>
+          {upcoming.length ? (
+            <ul className="ath-week">
+              {upcoming.map(({ id, index, session, date, complete, hold }) => (
+                <li key={id + index}>
+                  <span>
+                    {new Date(date + "T12:00:00").toLocaleDateString(
+                      undefined,
+                      { weekday: "short", month: "short", day: "numeric" },
+                    )}
+                  </span>
+                  <strong>{session.goal}</strong>
+                  <span>
+                    {hold
+                      ? "Paused for coach review"
+                      : complete.has(index)
+                        ? "Complete"
+                        : "Planned"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              No dated training in the next 7 days. Check Train for your full
+              plan.
+            </p>
+          )}
+          {muscles.length > 0 && (
+            <p>
+              <strong>Muscles in your plan:</strong> {muscles.join(" · ")}
+            </p>
+          )}
+          <button onClick={() => go(10)}>
+            View training <ArrowRight />
+          </button>
+        </section>
+      </div>
       <div className="section">
         <h2>Athlete hub</h2>
         <i />
