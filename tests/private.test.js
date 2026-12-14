@@ -20,6 +20,7 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/preview.sql", "utf8") +
       readFileSync("supabase/live.sql", "utf8") +
       readFileSync("supabase/corner.sql", "utf8") +
+      readFileSync("supabase/assessment.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -155,5 +156,24 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   await db.exec("set role anon;set request.uid='" + other + "'");
   const paired = await family("claim", replacement, "493716");
   assert.equal((await family("load", paired.session)).profile.name, "Alex");
+  const checkin = crypto.randomUUID();
+  await db.exec("reset role");
+  await db.query(
+    "insert into roster_private.appointments values ('a',$1,'A',now(),now(),'Gym'),('b',$2,'B',now(),now(),'Gym')",
+    [a, b],
+  );
+  await db.exec("set role anon");
+  await rpc("checkin", paired.session, checkin, "Need to talk", true);
+  const updated = await family("load", paired.session);
+  assert.equal(updated.appointments.length, 1);
+  assert.equal(updated.appointments[0].label, "GRIT training");
+  assert.ok(updated.reports.some((r) => r.body.feedback === "Need to talk"));
+  await assert.rejects(rpc("reply", checkin, "private"));
+  await db.exec("set role authenticated;set request.uid='" + coach + "'");
+  await rpc("reply", checkin, "Let's talk");
+  assert.equal(
+    (await rpc("preview", a)).notes.find((n) => n.id === checkin).reply,
+    "Let's talk",
+  );
   await db.close();
 });
