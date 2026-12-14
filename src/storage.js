@@ -10,6 +10,8 @@ export async function load() {
 }
 export async function write(table, row) {
   if (!db) {
+    if (table === "reports" && !row.created)
+      row = { ...row, created: new Date().toISOString() };
     const rows = (await load())[table];
     localStorage.setItem(
       "wb-" + table,

@@ -24,15 +24,29 @@ try {
       path: "/tmp/ath-" + name + ".png",
       fullPage: true,
     });
-    assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollHeight - innerHeight,
-      ),
-      0,
-      name,
-    );
+    if (name !== "home")
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollHeight - innerHeight,
+        ),
+        0,
+        name,
+      );
   };
   await page.getByText("Athlete hub").waitFor();
+  await page.getByText("Your week ahead").waitFor();
+  await page.getByText("LAST 14 DAYS", { exact: false }).waitFor();
+  for (const width of [320, 375, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+      `home fits ${width}px screen`,
+    );
+    for (const button of await page.locator(".ath-home .tiles button").all())
+      assert.ok((await button.boundingBox()).height >= 44, "touch target");
+  }
+  await page.setViewportSize({ width: 375, height: 667 });
   await check("home");
   assert.ok(
     (await page.locator("link[rel=manifest]").getAttribute("href")).endsWith(

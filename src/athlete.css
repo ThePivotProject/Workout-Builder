@@ -18,6 +18,48 @@
 .ath-banner p {
   color: white;
 }
+.ath-overview {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+.ath-panel {
+  min-width: 0;
+  padding: 20px;
+  background: #17171a;
+  border: 1px solid #343438;
+  border-radius: 10px;
+}
+.ath-panel small {
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+.ath-panel h2 {
+  margin: 7px 0;
+}
+.ath-panel p {
+  color: #d0d0d3;
+}
+.ath-panel button {
+  margin-top: 8px;
+}
+.ath-week {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.ath-week li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #353539;
+}
+.ath-week li span {
+  color: #c7c7cb;
+}
 .ath-home .tiles button {
   background-position:
     center,
@@ -122,6 +164,40 @@
   text-transform: capitalize;
 }
 @media (max-width: 680px) {
+  .ath-overview {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 10px 0 16px;
+  }
+  .ath-panel {
+    padding: 15px;
+  }
+  .ath-panel h2 {
+    font-size: clamp(23px, 6vw, 30px);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+  .ath-panel p,
+  .ath-week li {
+    overflow-wrap: anywhere;
+  }
+  .ath-panel button,
+  .ath-home .tiles button,
+  .ath-home .saved button {
+    min-height: 44px;
+  }
+  .ath-week li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+  }
+  .ath-week li strong {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .ath-home {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
   .ath-banner {
     padding: 18px 12px;
     margin-top: 6px;
@@ -169,10 +245,22 @@
     overflow-wrap: anywhere;
   }
 }
-@media(max-width:680px) and (max-height:740px){
-.ath-home:has(.ath-banner) .ath-banner{padding:5px 10px}
-.ath-home .ath-banner h1{margin:3px 0;font-size:32px}
-.ath-home .ath-banner p{max-width:100%;margin:2px 0}
-.ath-home .ath-banner button{min-height:32px}
-.ath-home .tiles button{min-height:46px}
+@media (max-width: 680px) and (max-height: 740px) {
+  .ath-home:has(.ath-banner) .ath-banner {
+    padding: 5px 10px;
+  }
+  .ath-home .ath-banner h1 {
+    margin: 3px 0;
+    font-size: 32px;
+  }
+  .ath-home .ath-banner p {
+    max-width: 100%;
+    margin: 2px 0;
+  }
+  .ath-home .ath-banner button {
+    min-height: 32px;
+  }
+  .ath-home .tiles button {
+    min-height: 46px;
+  }
 }
