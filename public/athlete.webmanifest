@@ -2,7 +2,7 @@
  "name":"GRIT",
  "short_name":"GRIT",
  "description":"Build, train and learn with GRIT.",
- "start_url":"./?athlete",
+ "start_url":"./?family",
  "scope":"./",
  "display":"standalone",
  "background_color":"#090909",

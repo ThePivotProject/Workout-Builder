@@ -3,6 +3,7 @@ import { db, coach, family, invite, identity, unlock, checked } from "./auth";
 import { Deck } from "./deck";
 export function Login({ start }) {
   const [register, toggle] = useState(false),
+    [pairing, setPairing] = useState(false),
     [busy, wait] = useState(false),
     [message, say] = useState("");
   async function submit(e) {
@@ -13,7 +14,7 @@ export function Login({ start }) {
     wait(true);
     say("");
     try {
-      if ((register || invite) && password !== f.get("repeat"))
+      if ((register || invite || pairing) && password !== f.get("repeat"))
         throw Error("Entries must match.");
       if (register) {
         checked(await db.auth.signUp({ email, password }));
@@ -21,10 +22,26 @@ export function Login({ start }) {
           "Check your inbox to confirm the email, then return here to sign in.",
         );
         toggle(false);
-      } else
+      } else {
+        let invitation = invite;
+        if (family && pairing && !invite) {
+          const entered = String(f.get("invitation") || "").trim();
+          try {
+            invitation = new URLSearchParams(
+              new URL(entered).hash.slice(1),
+            ).get("invite");
+          } catch {
+            invitation = entered;
+          }
+          if (!/^[0-9a-f]{64}$/.test(invitation || ""))
+            throw Error("Enter the private invitation link from your coach.");
+        }
         await start(
-          await (family ? unlock(password) : identity(email, password)),
+          await (family
+            ? unlock(password, invitation)
+            : identity(email, password)),
         );
+      }
     } catch (err) {
       say(err.message);
     } finally {
@@ -37,7 +54,7 @@ export function Login({ start }) {
         <img src="./grit.webp" alt="GRIT" width="130" />
         <h3>
           {family
-            ? invite
+            ? invite || pairing
               ? "Family setup"
               : "Family access"
             : register
@@ -50,7 +67,7 @@ export function Login({ start }) {
           <form onSubmit={submit}>
             {family ? (
               <p>
-                {invite
+                {invite || pairing
                   ? "For the verified parent or guardian only. Use a private device. Setting a PIN replaces the previous device."
                   : "Use the same browser and device you paired. Ask your coach for a replacement link if needed."}
               </p>
@@ -62,6 +79,17 @@ export function Login({ start }) {
                   type="email"
                   autoComplete="email"
                   name="email"
+                />
+              </label>
+            )}
+            {family && pairing && !invite && (
+              <label>
+                Private invitation link
+                <input
+                  name="invitation"
+                  type="text"
+                  required
+                  autoComplete="off"
                 />
               </label>
             )}
@@ -83,7 +111,7 @@ export function Login({ start }) {
                 }
               />
             </label>
-            {(register || invite) && (
+            {(register || invite || pairing) && (
               <label>
                 Confirm {family ? "PIN" : "password"}
                 <input
@@ -95,7 +123,7 @@ export function Login({ start }) {
                 />
               </label>
             )}
-            {invite && (
+            {(invite || pairing) && (
               <label>
                 <input
                   style={{ display: "inline", width: 20, minHeight: 18 }}
@@ -111,7 +139,7 @@ export function Login({ start }) {
                 ? "Please wait…"
                 : register
                   ? "Send confirmation"
-                  : invite
+                  : invite || pairing
                     ? "Set PIN"
                     : "Sign in"}
             </button>
@@ -128,10 +156,23 @@ export function Login({ start }) {
                 </button>
               </p>
             )}
+            {family && !invite && (
+              <p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setPairing(!pairing)}
+                >
+                  {pairing
+                    ? "Back to sign in"
+                    : "Pair this device with an invitation"}
+                </button>
+              </p>
+            )}
             <p role="status">{message}</p>
           </form>
         )}
-        <a href="./">Return to demo</a>
+        <a href="./">Choose another sign-in</a>
       </section>
     </main>
   );
