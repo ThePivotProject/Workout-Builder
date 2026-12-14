@@ -1,5 +1,12 @@
 import { library, phases, byId } from "./library.js";
-import { eligible, prescription, total, cost, budget } from "./rules.js";
+import {
+  eligible,
+  prescription,
+  total,
+  cost,
+  budget,
+  gentle,
+} from "./rules.js";
 export const initial = {
   name: "",
   sport: "Softball",
@@ -63,6 +70,49 @@ export function workout(p, offset = 0) {
     items.push({ ...prescription(e, p), category: e.category });
     return true;
   }
+  // Build the standard six-movement session, while honoring the same
+  // eligibility and time limits used by manual assignments.
+  if (!gentle(p)) {
+    const slots = [
+      (e) => e.category === "PRIME",
+      (e) => e.category === "PRIME",
+      (e) => e.category === "STABILIZE" && e.pattern === "core",
+      (e) => e.category === "STABILIZE" && e.pattern === "core",
+      (e) =>
+        e.category === "BUILD" &&
+        ["squat", "hinge", "push", "pull", "lunge"].includes(e.pattern),
+      (e) => e.category === "MOVE" && ["cut", "brake"].includes(e.pattern),
+    ];
+    for (const matches of slots) {
+      const candidates = pool.filter(
+        (e) => matches(e) && !items.some((x) => x.id === e.id),
+      );
+      candidates.sort((a, b) => score(b) - score(a));
+      const affordable = candidates.filter(
+        (e) => total(items) + cost({ ...prescription(e, p), sets: 1 }) <= limit,
+      );
+      if (!affordable.length) continue;
+      const close = affordable.filter(
+        (e) => score(e) >= score(affordable[0]) - 3,
+      );
+      const e = close[offset % Math.min(5, close.length)];
+      items.push({ ...prescription(e, p), sets: 1, category: e.category });
+    }
+    // Add recommended sets only after reserving time for all movements.
+    for (const item of items) {
+      const recommended = prescription(byId[item.id], p).sets;
+      while (item.sets < recommended) {
+        item.sets++;
+        if (total(items) > limit) {
+          item.sets--;
+          break;
+        }
+      }
+    }
+    if (!items.length)
+      throw Error("No eligible movements. Review the selected limits.");
+    return items;
+  }
   pick(["PRIME"]);
   pick(["RESET"]);
   const main = phases.slice(1, -1);
@@ -72,7 +122,7 @@ export function workout(p, offset = 0) {
   if (p.minutes >= 20) pick(["PRIME"]);
   for (const cat of ["BUILD", "MOVE", "EXPLODE"])
     if (p.minutes >= 25 && !items.some((x) => x.category === cat)) pick([cat]);
-  while (pick(phases)) {}
+  while (items.length < 6 && pick(phases)) {}
   if (!items.length)
     throw Error("No eligible movements. Review the selected limits.");
   return items.sort(
