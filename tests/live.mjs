@@ -30,7 +30,7 @@ try {
     };
   });
   await p.goto(base);
-  await click("GRIT Live");
+  await click("The GRIT Live");
   await p.locator(".remote select").first().selectOption({ index: 1 });
   await p.locator(".remote select").nth(1).selectOption({ index: 1 });
   await p.getByPlaceholder("Optional").fill(code);
@@ -54,7 +54,7 @@ try {
   await click("Finish run");
   await click("Back to workout");
   await click("End & score");
-  await tv.getByText("Connect from GRIT Live").waitFor();
+  await tv.getByText("Connect from The GRIT Live").waitFor();
   async function rate(n) {
     for (const pillar of ["Growth", "Resilience", "Intent", "Teamwork"])
       await click(pillar + " " + n);

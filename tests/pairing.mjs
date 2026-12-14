@@ -13,7 +13,7 @@ try {
   const empty = { plans: [], assignments: [], reports: [] };
   let saved;
   let claimed = false;
-  let assigned = false;
+  let assigned = 0;
   let weeklyChallenge = null;
   await page.route("**/auth/v1/**", (r) =>
     r.fulfill({
@@ -43,7 +43,7 @@ try {
       if (request.payload?.op === "save") weeklyChallenge = request.payload;
       json = {
         week: "2026-12-14",
-        team: request.target || credential ? 1 : null,
+        team: request.target ? 2 : credential ? 1 : null,
         challenge: weeklyChallenge,
         members: [],
       };
@@ -56,18 +56,34 @@ try {
     if (op === "load" && saved) json = { ...empty, profile: saved };
     if (r.request().url().endsWith("grit_preview")) {
       assert.equal(r.request().postDataJSON().target, "test");
-      json = { ...empty, profile: { name: "Example", walkupSong: "My song" } };
+      json = {
+        ...empty,
+        profile: {
+          name: "Example",
+          walkupSong: "My song",
+          focus: "Control under pressure",
+        },
+      };
     }
     if (op === "invite") json = "a".repeat(64);
     if (op === "assignments") {
       assert.equal(r.request().postDataJSON().target, "test");
-      assigned = true;
+      assigned++;
       json = true;
     }
     if (op === "load" && r.request().url().endsWith("grit_coach"))
       json = {
         ...empty,
         people: [{ name: "Example", id: "test", review: "check" }],
+        appointments: [
+          {
+            athlete: "test",
+            label: "Training",
+            starts: new Date().toISOString(),
+            ends: new Date(Date.now() + 3600000).toISOString(),
+            place: "Gym",
+          },
+        ],
       };
     if (op === "claim") {
       assert.equal(credential, "a".repeat(64));
@@ -86,13 +102,52 @@ try {
   await page.getByLabel("Coach email").fill("coach@example.org");
   await page.getByLabel("Password").fill("fictional-demo-pass");
   await click("Sign in");
-  await click("Choose athlete");
+  await page.getByRole("heading", { name: "Today’s sessions" }).waitFor();
+  await page
+    .getByRole("button", { name: "Work with athlete", exact: true })
+    .nth(1)
+    .click();
+  await page.getByText("Control under pressure").waitFor();
+  assert.equal(await page.getByLabel("Choose athlete").inputValue(), "test");
+  await click("Close");
+  await click("Work with athlete");
+  await page.getByLabel("Choose athlete").selectOption("test");
+  await page.getByText("Control under pressure").waitFor();
+  await click("Build a program for this athlete");
+  assert.equal(await page.getByLabel("Program name").inputValue(), "Example");
+  await click("Continue");
+  await click("Continue");
+  await click("Continue");
+  await click("Generate program");
+  await click("Actions");
+  await click("Approve & assign");
+  await page.getByRole("button", { name: /Approve for Example/ }).click();
+  await page.getByText("Approved snapshot assigned").waitFor();
+  assert.equal(assigned, 1);
+  await click("Back");
+  await click("Work with athlete");
+  await page.getByLabel("Choose athlete").selectOption("test");
+  await click("Build by block for this athlete");
+  await page.getByLabel("Readiness").selectOption("Pain or injury");
+  assert.ok(
+    await page.getByRole("button", { name: "Use workout" }).isDisabled(),
+  );
+  await click("Close");
+  await click("Back");
+  await click("Work with athlete");
   await page.getByLabel("Choose athlete").selectOption("test");
   await click("Build a workout for this athlete");
   assert.equal(
     await page.getByLabel("Athlete or workout name").inputValue(),
     "Example",
   );
+  await click("Build by block");
+  await page.getByLabel("Readiness").selectOption("Pain or injury");
+  assert.ok(
+    await page.getByRole("button", { name: "Use workout" }).isDisabled(),
+  );
+  await page.getByLabel("Readiness").selectOption("Ready");
+  await page.getByRole("button", { name: "Close" }).click();
   await click("Continue");
   await click("Continue");
   await click("Generate workout");
@@ -100,18 +155,19 @@ try {
   await click("Approve & assign");
   await page.getByRole("button", { name: /Approve for Example/ }).click();
   await page.getByText("Approved snapshot assigned").waitFor();
-  assert.ok(assigned);
+  assert.equal(assigned, 2);
   await click("Back");
-  await click("Choose athlete");
+  await click("Work with athlete");
   await page.getByLabel("Choose athlete").selectOption("test");
-  await click("Open preview");
+  await click("View athlete profile");
   await page.getByRole("heading", { name: "Example" }).waitFor();
-  await page.getByText("Me 60 · Coach 80").waitFor();
-  await page.locator(".tiles button").first().click();
   await page.getByText("My song").waitFor();
   assert.ok(
     await page.getByRole("button", { name: "Preview only" }).isDisabled(),
   );
+  await click("Back");
+  await page.getByText("Me 60 · Coach 80").waitFor();
+  await page.getByText("TEAM We Are Bold").waitFor();
   await click("Exit preview");
   await click("Coach");
   await click("Team challenge");
@@ -137,6 +193,7 @@ try {
   await page.getByRole("checkbox").check();
   await click("Set PIN");
   await page.getByText("Athlete hub").waitFor();
+  await page.getByText("TEAM We Are Built").waitFor();
   await click("Team challenge");
   await page.getByText("Teamwork challenge").waitFor();
   await page.getByRole("heading", { name: "We Are Built" }).waitFor();

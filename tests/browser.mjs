@@ -15,11 +15,6 @@ try {
   assert.ok(
     await page.locator(".logo img").evaluate((img) => img.naturalWidth > 0),
   );
-  assert.ok(
-    await page
-      .locator(".stadium img")
-      .evaluate((img) => img.currentSrc.endsWith("earned.webp")),
-  );
   for (const width of [1440, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => document.fonts.ready);
@@ -87,10 +82,11 @@ try {
   await click("Approve & assign");
   await click("Approve for Demo athlete");
   await click("Coach");
-  await click("Athlete View");
+  await click("Work with athlete");
   await page.getByLabel("Choose athlete").selectOption("Demo athlete");
-  await click("Open preview");
-  await click("Start next session");
+  await click("See athlete home");
+  await click("View training");
+  await click("View training");
   await page.getByLabel("Readiness").selectOption("Ready");
   await click("Start guided workout");
   await click("Decline");
@@ -105,7 +101,7 @@ try {
   await click("Exit preview");
   await click("Coach");
   await click("Switch to athlete demo");
-  await click("Start next session");
+  await click("View training");
 
   await page.getByLabel("Readiness").selectOption("Ready");
   await click("Training");

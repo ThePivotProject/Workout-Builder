@@ -1,4 +1,4 @@
-# GRIT Workout Builder
+# The GRIT Workout Builder
 
 Standalone coaching application for individual sessions and 2–6 week plans. Configured builds open with coach and athlete sign-in choices. The optional local demo (`?demo`) stores fictional plans, assignments and responses in this browser; anyone using the same browser profile can see or change them.
 
@@ -54,7 +54,9 @@ LEARN adapts anatomy.js, sports-anatomy.js and 11 movement images from ThePivotP
 
 ### Coach preview and guided sessions
 
-From home or the Coach menu, open Athlete View, choose a roster entry, then Open preview. Exit preview restores the coach draft. This is a read-only snapshot. Reopen to see newer check-ins. No PIN, link or family session is issued. On a shared screen, exit before switching athletes.
+From home or the Coach menu, choose Work with athlete, select a roster entry, and open their profile or home. Exit preview restores the coach draft. This is a read-only snapshot. Reopen to see newer check-ins. No PIN, link or family session is issued. On a shared screen, exit before switching athletes.
+
+The coach home shows today's imported appointments (Eastern time) and dated assignments (device local date). Choose **Work with athlete** to see the athlete's shared focus and open their profile, workout, program, or Build by block. Block building is also available on the first workout setup screen; review age, experience, equipment, environment and readiness before choosing movements. Assignment remains a separate approval step.
 
 On the private family route, Build saves profile fields and an optional guardian-approved photo to the athlete record. The browser crops the image to a square and sends a 320 px JPEG. Remove photo and save to clear it. A replacement pairing retains this profile. In Train, select Ready in Session to open the guided workout. Swipe up or down to move between exercises. Moving away resets the active timer. Confirm each movement, review the summary and send the report. A pain stop ends the guide. Sending the concern places that assignment on hold.
 

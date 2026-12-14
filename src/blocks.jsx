@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { library, byId } from "./library";
+import { library, byId, levels, places, gearList } from "./library";
+import { Field } from "./components";
 import { eligible, issue, prescription, total, budget } from "./rules";
 import { build } from "./program";
 const labels = {
@@ -8,7 +9,7 @@ const labels = {
   BUILD: "Main lift",
   STABILIZE: "Core",
 };
-export function Blocks({ p, edit }) {
+export function Blocks({ p, setProfile, edit }) {
   const [slots, set] = useState(() =>
     Object.keys(labels).map((category) => ({
       category,
@@ -32,6 +33,58 @@ export function Blocks({ p, edit }) {
   return (
     <div className="corner">
       <h2>Build by block</h2>
+      <p>Review the athlete’s settings before choosing exercises.</p>
+      <div className="grid">
+        <Field
+          label="Age"
+          value={p.age}
+          options={Array.from({ length: 10 }, (_, i) => i + 9)}
+          set={(v) => setProfile({ ...p, age: v })}
+        />
+        <Field
+          label="Experience"
+          value={p.experience}
+          options={levels}
+          set={(v) => setProfile({ ...p, experience: v })}
+        />
+        <Field
+          label="Environment"
+          value={p.place}
+          options={places}
+          set={(v) => setProfile({ ...p, place: v })}
+        />
+        <Field
+          label="Readiness"
+          value={p.ready}
+          options={["Ready", "Low energy", "Pain or injury"]}
+          set={(v) => setProfile({ ...p, ready: v })}
+        />
+      </div>
+      <fieldset>
+        <legend>Equipment & support</legend>
+        {gearList.map((gear) => (
+          <button
+            key={gear}
+            type="button"
+            aria-pressed={p.gear.includes(gear)}
+            onClick={() =>
+              setProfile({
+                ...p,
+                gear: p.gear.includes(gear)
+                  ? p.gear.filter((g) => g !== gear)
+                  : [...p.gear, gear],
+              })
+            }
+          >
+            {gear}
+          </button>
+        ))}
+      </fieldset>
+      {p.ready === "Pain or injury" && (
+        <p role="alert">
+          Stop training and review with a coach before resuming.
+        </p>
+      )}
       <small>
         {Math.ceil(total(items) / 60)} minutes planned · {budget(p) / 60}{" "}
         available

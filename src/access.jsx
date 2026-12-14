@@ -51,7 +51,7 @@ export function Login({ start }) {
   return (
     <main style={{ maxWidth: 460, paddingTop: 40 }}>
       <section>
-        <img src="./grit.webp" alt="GRIT" width="130" />
+        <img src="./grit.webp" alt="The GRIT" width="130" />
         <h3>
           {family
             ? invite || pairing
@@ -245,7 +245,10 @@ export function Roster({ people, refresh }) {
               <button
                 onClick={() =>
                   navigator
-                    .share({ title: "Private GRIT invitation", url: link.url })
+                    .share({
+                      title: "Private invitation to The GRIT",
+                      url: link.url,
+                    })
                     .catch(() => {})
                 }
               >

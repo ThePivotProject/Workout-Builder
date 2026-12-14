@@ -11,7 +11,7 @@ try {
       [
         ["?coach", "Coach email"],
         ["?family", "Six-digit PIN"],
-        ["", "Welcome to GRIT"],
+        ["", "Welcome to The GRIT"],
         ["?athlete", "Six-digit PIN"],
         ["?demo", "Training hub"],
         ["?demo&athlete", "Athlete hub"],
