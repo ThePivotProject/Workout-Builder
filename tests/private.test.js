@@ -22,6 +22,7 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/corner.sql", "utf8") +
       readFileSync("supabase/assessment.sql", "utf8") +
       readFileSync("supabase/challenge.sql", "utf8") +
+      readFileSync("supabase/bonus.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -101,7 +102,22 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   assert.equal(preview.profile.name, "A");
   const entry = crypto.randomUUID();
   await rpc("live", "open", JSON.stringify({ id: entry, athlete: a }));
+  const bonusId = crypto.randomUUID();
+  await rpc("bonus", a, entry, bonusId, 5, "Great teamwork", false);
+  await rpc("bonus", a, entry, bonusId, 5, "Great teamwork", false);
+  await assert.rejects(
+    rpc("bonus", b, entry, crypto.randomUUID(), 5, "Wrong athlete", false),
+  );
+  await assert.rejects(
+    rpc("bonus", a, entry, crypto.randomUUID(), 0, "Invalid", false),
+  );
+  await db.exec("set request.uid='" + other + "'");
+  await assert.rejects(
+    rpc("bonus", a, entry, crypto.randomUUID(), 5, "No access", false),
+  );
+  await db.exec("set request.uid='" + coach + "'");
   const scores = (token, ratings) => rpc("scores", token, a, entry, ratings);
+  assert.equal((await scores(null, null))[0].bonus, 5);
   assert.equal((await scores(null, "[5,4,3,2]"))[0].coach, null);
   await assert.rejects(scores(null, "[1,1,1,1]"));
   await rpc(
@@ -135,6 +151,14 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   await assert.rejects(rpc("preview", a));
   await assert.rejects(measure(a));
   const { session, device } = await family("claim", invite, "493716");
+  await assert.rejects(
+    rpc("bonus", a, entry, crypto.randomUUID(), 5, "Not coach", false),
+  );
+  assert.equal((await scores(session, null))[0].bonus, 5);
+  assert.equal(
+    (await scores(session, null))[0].bonusLast.reason,
+    "Great teamwork",
+  );
   await assert.rejects(note(a, "Progress"));
   for (const id of [foreign, hidden])
     await assert.rejects(rpc("homework", session, id, "Completed"));
@@ -196,6 +220,8 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     assert.equal(await family("login", device, "012345"), null);
   assert.equal(await family("login", device, "493716"), null);
   await db.exec("set role authenticated;set request.uid='" + coach + "'");
+  await rpc("bonus", a, entry, bonusId, null, null, true);
+  assert.equal((await scores(null, null))[0].bonus, 0);
   assert.equal((await rpc("preview", a)).profile.name, "Alex");
   assert.equal((await rpc("preview", a)).profile.walkupSong, "My song");
   assert.equal((await rpc("preview", b)).profile.name, "B");
@@ -226,6 +252,54 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   assert.equal(
     (await rpc("preview", a)).notes.find((n) => n.id === checkin).reply,
     "Let's talk",
+  );
+  const jointEntry = crypto.randomUUID();
+  await rpc("live", "open", JSON.stringify({ id: jointEntry, athlete: a }));
+  await assert.rejects(
+    rpc("joint_scores", b, jointEntry, "[4,4,4,4]", "[5,5,5,5]"),
+  );
+  await assert.rejects(
+    rpc("joint_scores", a, jointEntry, "[4,4,4,4]", "[5,5,5,6]"),
+  );
+  await db.exec("set request.uid='" + other + "'");
+  await assert.rejects(
+    rpc("joint_scores", a, jointEntry, "[4,4,4,4]", "[5,5,5,5]"),
+  );
+  await db.exec("set request.uid='" + coach + "'");
+  assert.equal(
+    await rpc("joint_scores", a, jointEntry, "[4,4,4,4]", "[5,5,5,5]"),
+    true,
+  );
+  await assert.rejects(
+    rpc("joint_scores", a, jointEntry, "[1,1,1,1]", "[1,1,1,1]"),
+  );
+  await db.exec("set role anon;set request.uid='" + other + "'");
+  const jointRow = (await scores(paired.session, null)).find(
+    (r) => r.id === jointEntry,
+  );
+  assert.deepEqual(jointRow.coach, [4, 4, 4, 4]);
+  assert.deepEqual(jointRow.athlete, [5, 5, 5, 5]);
+  await assert.rejects(
+    rpc("joint_scores", a, jointEntry, "[1,1,1,1]", "[1,1,1,1]"),
+  );
+  await db.exec("set role authenticated;set request.uid='" + coach + "'");
+  const partialEntry = crypto.randomUUID();
+  await rpc("live", "open", JSON.stringify({ id: partialEntry, athlete: a }));
+  await rpc("scores", null, a, partialEntry, "[3,3,3,3]");
+  await assert.rejects(
+    rpc("joint_scores", a, partialEntry, "[1,1,1,1]", "[5,5,5,5]"),
+  );
+  await db.exec("set role anon;set request.uid='" + other + "'");
+  const completedPartial = await rpc(
+    "scores",
+    paired.session,
+    a,
+    partialEntry,
+    "[4,4,4,4]",
+  );
+  assert.deepEqual(
+    completedPartial.find((r) => r.id === partialEntry).coach,
+    [3, 3, 3, 3],
   );
   await db.close();
 });

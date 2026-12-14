@@ -125,8 +125,62 @@ export async function scores(target, entry = null, ratings = null) {
     id: r.id,
     created: r.created,
     submitted: !!r[side],
+    bonus: (r.bonuses || []).reduce((sum, event) => sum + event.points, 0),
+    bonusLast: (r.bonuses || []).at(-1) || null,
     ...(r.coach && r.athlete ? r : {}),
   }));
+}
+export async function bonus(
+  target,
+  entry,
+  event,
+  points,
+  reason,
+  undo = false,
+) {
+  if (db)
+    return checked(
+      await db.rpc("grit_bonus", {
+        target,
+        entry,
+        event,
+        points,
+        reason,
+        undo,
+      }),
+    );
+  const rows = JSON.parse(localStorage.getItem("demo-reflections") || "[]");
+  const row = rows.find((r) => r.id === entry);
+  if (!row) throw Error("Session unavailable");
+  const events = row.bonuses || [];
+  if (undo) {
+    if (events.at(-1)?.id !== event) throw Error("Bonus unavailable");
+    events.pop();
+  } else if (!events.some((item) => item.id === event)) {
+    events.push({ id: event, points, reason });
+  }
+  row.bonuses = events;
+  localStorage.setItem("demo-reflections", JSON.stringify(rows));
+  return true;
+}
+export async function jointScores(target, entry, coachRatings, athleteRatings) {
+  if (db)
+    return checked(
+      await db.rpc("grit_joint_scores", {
+        target,
+        entry,
+        coach_ratings: coachRatings,
+        athlete_ratings: athleteRatings,
+      }),
+    );
+  const rows = JSON.parse(localStorage.getItem("demo-reflections") || "[]");
+  const row = rows.find((r) => r.id === entry);
+  if (!row || row.coach || row.athlete)
+    throw Error("A rating is already saved or the session is unavailable");
+  row.coach = coachRatings;
+  row.athlete = athleteRatings;
+  localStorage.setItem("demo-reflections", JSON.stringify(rows));
+  return true;
 }
 export async function respond(entry, answer) {
   if (!family || !session) throw Error("Sign in as family first.");

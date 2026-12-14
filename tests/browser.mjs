@@ -33,7 +33,11 @@ try {
   await click("Continue");
   await click("Continue");
   await click("Generate workout");
-  await click("Edit exercises");
+  await click("Full workout preview");
+  const fullList = page.locator(".full-workout-preview li");
+  assert.ok((await fullList.count()) > 1);
+  assert.ok(await fullList.first().innerText());
+  await click("Edit exercise by exercise");
   const cards = page.locator(".exercise");
   console.log("generated", await page.locator(".paging select option").count());
   const n = await page.locator(".paging select option").count();

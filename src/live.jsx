@@ -1,11 +1,11 @@
 import { prepareHorn } from "./horn";
 import React, { useEffect, useState, useRef } from "react";
-import { checked, db } from "./auth";
+import { checked, db, scores, bonus } from "./auth";
 import { byId } from "./library";
 import { build } from "./program";
 import { initial } from "./workout";
 import { Clock, elapsed, empty, publish } from "./screen";
-import { Ratings } from "./ratings";
+import { JointRatings, Ratings } from "./ratings";
 import "./live.css";
 const name = (x) => byId[x?.id]?.name || "";
 export function Live({ people, data, notify }) {
@@ -28,6 +28,8 @@ export function Live({ people, data, notify }) {
     ...(!db ? [{ id: "example", body: sample }] : []),
   ];
   const session = plans.find((p) => p.id === plan)?.body.sessions[index];
+  const athleteName =
+    people.find((person) => person.id === who)?.name || "Athlete";
   if (mode === "scores")
     return (
       <div className="remote">
@@ -38,18 +40,23 @@ export function Live({ people, data, notify }) {
   if (mode === "run")
     return (
       <Remote
-        {...{ session, alias, code, who, notify }}
+        {...{ session, alias, code, who, notify, athleteName }}
         close={() => set("setup")}
         finish={() => set("scores")}
       />
     );
   return (
     <section className="remote">
-      <div className="row">
+      <div>
         <h2>Gym setup</h2>
-        <a href={db ? "?tv" : "?demoTV"} target="_blank" rel="noreferrer">
-          Open TV ↗
-        </a>
+        <p>
+          Connect this device to the TV with HDMI. The live display and controls
+          open here; no code is needed.
+        </p>
+        <p>
+          For a wider TV view, turn the phone sideways and keep it powered and
+          unlocked.
+        </p>
       </div>
       <label>
         Athlete
@@ -106,30 +113,38 @@ export function Live({ people, data, notify }) {
             ))}
         </select>
       )}
-      <div className="grid">
-        <label>
-          TV nickname
-          <input
-            placeholder="Athlete"
-            value={alias}
-            maxLength={14}
-            onChange={(e) => label(e.target.value)}
-          />
-        </label>
-        <label>
-          TV code
-          <input
-            placeholder="Optional"
-            value={code}
-            onChange={(e) =>
-              pair(e.target.value.toLowerCase().replace(/\s/g, ""))
-            }
-          />
-        </label>
-      </div>
+      <details className="remote-connect">
+        <summary>Connect a separate TV wirelessly</summary>
+        <p>Use this only when the TV is running on a separate device.</p>
+        <a href={db ? "?tv" : "?demoTV"} target="_blank" rel="noreferrer">
+          Open separate TV ↗
+        </a>
+        <div className="grid">
+          <label>
+            TV nickname
+            <input
+              placeholder="Athlete"
+              value={alias}
+              maxLength={14}
+              onChange={(e) => label(e.target.value)}
+            />
+          </label>
+          <label>
+            TV code
+            <input
+              placeholder="Optional"
+              value={code}
+              onChange={(e) =>
+                pair(e.target.value.toLowerCase().replace(/\s/g, ""))
+              }
+            />
+          </label>
+        </div>
+      </details>
       <p>
-        Use a public nickname only. Check readiness and all movements before
-        starting.
+        Check readiness and all movements before starting. The HDMI display
+        shows the selected athlete’s name; use a public nickname for a separate
+        wireless TV.
       </p>
       <div className="row">
         <button
@@ -150,14 +165,99 @@ export function Live({ people, data, notify }) {
     </section>
   );
 }
-function Remote({ session, alias, code, who, notify, close, finish }) {
+function Remote({
+  session,
+  alias,
+  code,
+  who,
+  notify,
+  close,
+  finish,
+  athleteName,
+}) {
   const [id] = useState(() => crypto.randomUUID()),
     [pos, seek] = useState(0),
     [round, count] = useState(1),
     [clock, time] = useState(empty),
     [phase, change] = useState("Stopwatch"),
     [busy, wait] = useState(false),
-    [offline, fail] = useState(false);
+    [offline, fail] = useState(false),
+    [wallTime, setWallTime] = useState(Date.now()),
+    [encouragement, setEncouragement] = useState(""),
+    [paired, setPaired] = useState(null),
+    [currentScore, setCurrentScore] = useState(null),
+    [scoreOpen, setScoreOpen] = useState(false),
+    [separateScores, setSeparateScores] = useState(false),
+    [bonusOpen, setBonusOpen] = useState(false),
+    [bonusPoints, setBonusPoints] = useState("1"),
+    [bonusReason, setBonusReason] = useState("");
+  const pendingBonus = useRef(null);
+  useEffect(() => {
+    const timer = setInterval(() => setWallTime(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    let active = true,
+      lock;
+    async function keepAwake() {
+      if (!navigator.wakeLock || document.hidden || lock) return;
+      try {
+        const next = await navigator.wakeLock.request("screen");
+        if (!active) await next.release();
+        else {
+          lock = next;
+          next.addEventListener("release", () => {
+            lock = null;
+          });
+        }
+      } catch {
+        /* The device may not support keeping the screen awake. */
+      }
+    }
+    keepAwake();
+    document.addEventListener("visibilitychange", keepAwake);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", keepAwake);
+      lock?.release();
+    };
+  }, []);
+  useEffect(() => {
+    const lines = [
+      "Let’s go!",
+      "You’ve got this!",
+      "Keep showing up!",
+      "Strong work!",
+      "One rep at a time!",
+    ];
+    let index = 0,
+      hide;
+    const timer = setInterval(() => {
+      setEncouragement(lines[index++ % lines.length]);
+      clearTimeout(hide);
+      hide = setTimeout(() => setEncouragement(""), 7000);
+    }, 120000);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(hide);
+    };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    scores(who)
+      .then((rows) => {
+        if (active) {
+          setPaired(rows.find((row) => row.coach && row.athlete) || null);
+          setCurrentScore(rows.find((row) => row.id === id) || null);
+        }
+      })
+      .catch(() => {
+        if (active) setPaired(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [who, scoreOpen]);
   const audio = useRef(),
     pending = useRef(Promise.resolve()),
     alarm = useRef();
@@ -312,147 +412,336 @@ function Remote({ session, alias, code, who, notify, close, finish }) {
     seek(n);
     count(1);
   }
-  async function end() {
-    wait(true);
-    try {
-      if (db)
-        checked(
-          await db.rpc("grit_live", {
-            op: "open",
-            payload: { id, athlete: who },
-          }),
-        );
-      else
+  async function ensureSession() {
+    if (db)
+      checked(
+        await db.rpc("grit_live", {
+          op: "open",
+          payload: { id, athlete: who },
+        }),
+      );
+    else {
+      const rows = JSON.parse(localStorage.getItem("demo-reflections") || "[]");
+      if (!rows.some((row) => row.id === id))
         localStorage.setItem(
           "demo-reflections",
-          JSON.stringify([
-            { id, created: new Date().toISOString() },
-            ...JSON.parse(localStorage.getItem("demo-reflections") || "[]"),
-          ]),
+          JSON.stringify([{ id, created: new Date().toISOString() }, ...rows]),
         );
-      finish();
+    }
+  }
+  async function refreshScores() {
+    const rows = await scores(who);
+    setPaired(rows.find((row) => row.coach && row.athlete) || null);
+    setCurrentScore(rows.find((row) => row.id === id) || null);
+  }
+  async function openScore(ending) {
+    wait(true);
+    try {
+      await ensureSession();
+      if (ending) finish();
+      else {
+        setScoreOpen(true);
+        wait(false);
+      }
     } catch {
       notify("Could not open scoring. Try again.");
       wait(false);
     }
   }
+  async function changeBonus(undo = false) {
+    const points = Number(bonusPoints),
+      reason = bonusReason.trim();
+    if (
+      !undo &&
+      (!Number.isInteger(points) || points < 1 || points > 100 || !reason)
+    )
+      return;
+    wait(true);
+    try {
+      await ensureSession();
+      const key = `${points}:${reason}`;
+      if (!undo && pendingBonus.current?.key !== key)
+        pendingBonus.current = { key, id: crypto.randomUUID() };
+      await bonus(
+        who,
+        id,
+        undo ? currentScore.bonusLast.id : pendingBonus.current.id,
+        undo ? null : points,
+        undo ? null : reason,
+        undo,
+      );
+      await refreshScores();
+      pendingBonus.current = null;
+      if (!undo) setBonusReason("");
+      notify(undo ? "Last bonus removed" : "Bonus added for this session");
+    } catch {
+      notify("Could not confirm the bonus. Check the connection and retry.");
+    } finally {
+      wait(false);
+    }
+  }
   return (
     <section className="remote">
-      <small>
-        {alias || "Athlete"} / {phase} ·{" "}
-        {offline ? "TV offline" : code ? "TV " + code : "Phone only"}
-      </small>
-      <h2>{frame.move}</h2>
-      <b>
-        {frame.sets}　{frame.dose}
-      </b>
-      {!special && x.note && <p className="liveCue">{x.note}</p>}
-      <Clock frame={frame} />
-      {safe ? (
-        <>
-          <p>
-            Stop other activity. Check the athlete is willing, ready and
-            unloaded. Clear the route, sled return and ladder. Keep the phone
-            open and sound on.
+      <div className="gym-display">
+        <div className="gym-display-heading">
+          <span>THE GRIT · LIVE</span>
+          <time>
+            {new Date(wallTime).toLocaleTimeString("en-US", {
+              timeZone: "America/New_York",
+              hour: "numeric",
+              minute: "2-digit",
+              second: "2-digit",
+            })}{" "}
+            ET
+          </time>
+        </div>
+        <h1>{athleteName}</h1>
+        <small>{special ? phase : "NOW TRAINING"}</small>
+        <h2>{frame.move}</h2>
+        <p>
+          {frame.sets} {frame.dose}
+        </p>
+        <Clock frame={frame} />
+        {!special && frame.next && <p>Next · {frame.next}</p>}
+        <p className="gym-score">
+          Latest paired GRIT score ·{" "}
+          {paired
+            ? `Athlete ${paired.athlete.reduce((sum, n) => sum + n * 5, 0)} / Coach ${paired.coach.reduce((sum, n) => sum + n * 5, 0)}${paired.bonus ? ` · Bonus +${paired.bonus}` : ""}`
+            : "No paired score yet"}
+        </p>
+        <p className="gym-bonus">
+          This session’s bonus · +{currentScore?.bonus || 0}
+          {currentScore?.bonusLast?.reason
+            ? ` · ${currentScore.bonusLast.reason}`
+            : ""}
+        </p>
+        {encouragement && (
+          <p className="gym-cheer" aria-live="polite">
+            {encouragement} {athleteName}
           </p>
-          <button className="hot" onClick={arm}>
-            Ready & clear · Arm 3–10s
-          </button>
-        </>
-      ) : armed ? (
-        <h2>Listen for the phone buzzer</h2>
-      ) : run ? (
-        <button
-          className="hot"
-          onClick={() => {
-            time({ ...empty, base: elapsed(clock) });
-            change("Run time");
-          }}
-        >
-          Finish run
-        </button>
-      ) : (
-        !result && (
+        )}
+      </div>
+      <div className="remote-legacy-status">
+        <small>
+          {alias || "Athlete"} / {phase} ·{" "}
+          {offline ? "TV offline" : code ? "TV " + code : "HDMI / this device"}
+        </small>
+        <h2>{frame.move}</h2>
+        <b>
+          {frame.sets}　{frame.dose}
+        </b>
+        {!special && x.note && <p className="liveCue">{x.note}</p>}
+        <Clock frame={frame} />
+      </div>
+      {!special && x.note && <p className="liveCue">Coaching cue · {x.note}</p>}
+      {offline && <p role="alert">Separate TV connection unavailable.</p>}
+      {!scoreOpen &&
+        !bonusOpen &&
+        (safe ? (
           <>
-            <div className="grid">
-              <button
-                className="hot"
-                disabled={!!clock.limit && clock.base >= clock.limit}
-                onClick={() => {
-                  sound();
-                  time({
-                    ...clock,
-                    base: elapsed(clock),
-                    since: clock.since ? 0 : Date.now(),
-                  });
-                }}
-              >
-                {clock.since ? "Pause" : "Start timer"}
-              </button>
-              <button onClick={() => reset()}>Reset</button>
-              <button
-                onClick={() => {
-                  sound();
-                  reset("Rest", (x.rest || 30) * 1000);
-                }}
-              >
-                Rest {x.rest || 30}s
-              </button>
-              {x.seconds ? (
-                <button
-                  onClick={() => {
-                    sound();
-                    reset("Work", x.seconds * 1000);
-                  }}
-                >
-                  Work {x.seconds}s
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    sound();
-                    reset("Countdown", 60000);
-                  }}
-                >
-                  60s countdown
-                </button>
-              )}
-              <button disabled={!pos} onClick={() => move(pos - 1)}>
-                Previous
-              </button>
-              <button
-                disabled={round === x.sets && pos === session.items.length - 1}
-                onClick={() => {
-                  if (round < x.sets) {
-                    reset();
-                    count(round + 1);
-                  } else move(pos + 1);
-                }}
-              >
-                {round < x.sets ? "Next set" : "Next exercise"}
-              </button>
-            </div>
-            <div className="row">
-              <button
-                disabled={!!clock.since || testing}
-                onClick={() => reset("Safety check")}
-              >
-                GRIT Run
-              </button>
-              <button disabled={busy} onClick={end}>
-                End & score
-              </button>
-            </div>
-            <button disabled={testing || !!clock.since} onClick={checkHorn}>
-              {testing ? "Testing…" : "Test gym horn"}
+            <p>
+              Stop other activity. Check the athlete is willing, ready and
+              unloaded. Clear the route, sled return and ladder. Keep the phone
+              open and sound on.
+            </p>
+            <button className="hot" onClick={arm}>
+              Ready & clear · Arm 3–10s
             </button>
           </>
-        )
-      )}
+        ) : armed ? (
+          <h2>Listen for the phone buzzer</h2>
+        ) : run ? (
+          <button
+            className="hot"
+            onClick={() => {
+              time({ ...empty, base: elapsed(clock) });
+              change("Run time");
+            }}
+          >
+            Finish run
+          </button>
+        ) : (
+          !result && (
+            <>
+              <div className="grid">
+                <button
+                  className="hot"
+                  disabled={!!clock.limit && clock.base >= clock.limit}
+                  onClick={() => {
+                    sound();
+                    time({
+                      ...clock,
+                      base: elapsed(clock),
+                      since: clock.since ? 0 : Date.now(),
+                    });
+                  }}
+                >
+                  {clock.since ? "Pause" : "Start timer"}
+                </button>
+                <button onClick={() => reset()}>Reset</button>
+                <button
+                  onClick={() => {
+                    sound();
+                    reset("Rest", (x.rest || 30) * 1000);
+                  }}
+                >
+                  Rest {x.rest || 30}s
+                </button>
+                {x.seconds ? (
+                  <button
+                    onClick={() => {
+                      sound();
+                      reset("Work", x.seconds * 1000);
+                    }}
+                  >
+                    Work {x.seconds}s
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      sound();
+                      reset("Countdown", 60000);
+                    }}
+                  >
+                    60s countdown
+                  </button>
+                )}
+                <button disabled={!pos} onClick={() => move(pos - 1)}>
+                  Previous
+                </button>
+                <button
+                  disabled={
+                    round === x.sets && pos === session.items.length - 1
+                  }
+                  onClick={() => {
+                    if (round < x.sets) {
+                      reset();
+                      count(round + 1);
+                    } else move(pos + 1);
+                  }}
+                >
+                  {round < x.sets ? "Next set" : "Next exercise"}
+                </button>
+              </div>
+              <div className="row live-actions">
+                <button
+                  disabled={!!clock.since || testing || scoreOpen || bonusOpen}
+                  onClick={() => reset("Safety check")}
+                >
+                  GRIT Run
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    setBonusOpen(false);
+                    setSeparateScores(false);
+                    openScore(false);
+                  }}
+                >
+                  Score together
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    setScoreOpen(false);
+                    setBonusOpen(true);
+                  }}
+                >
+                  Add bonus points
+                </button>
+                <button disabled={busy} onClick={() => openScore(true)}>
+                  End & score
+                </button>
+              </div>
+              <button disabled={testing || !!clock.since} onClick={checkHorn}>
+                {testing ? "Testing…" : "Test gym horn"}
+              </button>
+              <button disabled={busy || scoreOpen || bonusOpen} onClick={close}>
+                End session
+              </button>
+            </>
+          )
+        ))}
       {special && (
         <button onClick={() => reset()}>
           {armed ? "Disarm" : run ? "Abort run" : "Back to workout"}
         </button>
+      )}
+      {scoreOpen && (
+        <div className="gym-score-panel">
+          {separateScores || currentScore?.submitted ? (
+            <>
+              <p>
+                Individual scoring: the athlete submits their reflection through
+                their paired account.
+              </p>
+              <Ratings target={who} />
+            </>
+          ) : (
+            <JointRatings
+              target={who}
+              entry={id}
+              onSeparate={() => setSeparateScores(true)}
+              onSaved={async () => {
+                try {
+                  await refreshScores();
+                } catch {
+                  notify("Ratings saved. Refresh scores to view them.");
+                }
+                setScoreOpen(false);
+              }}
+            />
+          )}
+          <button onClick={() => setScoreOpen(false)}>Back to session</button>
+        </div>
+      )}
+      {bonusOpen && (
+        <div className="gym-score-panel">
+          <h3>Extra credit for this session</h3>
+          <p>
+            Bonus points sit alongside the four ratings and can take the total
+            above 100.
+          </p>
+          <label>
+            Bonus points
+            <input
+              type="number"
+              min="1"
+              max="100"
+              step="1"
+              value={bonusPoints}
+              onChange={(e) => setBonusPoints(e.target.value)}
+            />
+          </label>
+          <label>
+            What earned the bonus?
+            <input
+              maxLength="160"
+              value={bonusReason}
+              onChange={(e) => setBonusReason(e.target.value)}
+              placeholder="Something above and beyond"
+            />
+          </label>
+          <button
+            className="hot"
+            disabled={
+              busy ||
+              !bonusReason.trim() ||
+              !Number.isInteger(Number(bonusPoints)) ||
+              Number(bonusPoints) < 1 ||
+              Number(bonusPoints) > 100
+            }
+            onClick={() => changeBonus(false)}
+          >
+            Award bonus
+          </button>
+          {currentScore?.bonusLast && (
+            <button disabled={busy} onClick={() => changeBonus(true)}>
+              Undo last bonus
+            </button>
+          )}
+          <button onClick={() => setBonusOpen(false)}>Back to session</button>
+        </div>
       )}
     </section>
   );
