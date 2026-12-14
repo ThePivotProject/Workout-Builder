@@ -1024,3 +1024,8 @@ dialog:has(.guide){width:100vw;height:100dvh;max-width:none;max-height:none;bord
 .recovery-screen { max-width: 480px; margin: 10vh auto; padding: 20px; }
 .recovery-screen h1 { font: 700 28px/1.15 Inter, sans-serif; }
 .recovery-screen a { color: #ffa265; }
+.full-workout-preview { max-width: 700px; }
+.full-workout-preview ol { padding-left: 24px; }
+.full-workout-preview li { padding: 8px 0; border-bottom: 1px solid #343438; }
+.full-workout-preview li strong, .full-workout-preview li span { display: block; font: 600 15px/1.4 Inter, sans-serif; }
+.full-workout-preview li span { color: #c8c8cc; font-weight: 500; }

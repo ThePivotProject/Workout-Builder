@@ -520,6 +520,7 @@ export function Athlete({
               <p>
                 Me {points(pairedScore.athlete)} · Coach{" "}
                 {points(pairedScore.coach)}
+                {!!pairedScore.bonus && <> · Bonus +{pairedScore.bonus}</>}
               </p>
             ) : (
               <p>

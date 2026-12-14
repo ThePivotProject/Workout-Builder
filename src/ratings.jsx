@@ -1,9 +1,100 @@
 import { weeks } from "./overview";
 import { Deck } from "./deck";
 import React, { useEffect, useState } from "react";
-import { scores } from "./auth";
+import { scores, jointScores } from "./auth";
 const pillars = ["Growth", "Resilience", "Intent", "Teamwork"];
 const total = (a) => a.reduce((s, v) => s + v * 5, 0);
+export function JointRatings({ target, entry, onSaved, onSeparate }) {
+  const [side, setSide] = useState("Coach"),
+    [coach, setCoach] = useState([0, 0, 0, 0]),
+    [athlete, setAthlete] = useState([0, 0, 0, 0]),
+    [confirmed, confirm] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const values = side === "Coach" ? coach : athlete,
+    setValues = side === "Coach" ? setCoach : setAthlete;
+  async function save() {
+    setBusy(true);
+    setError("");
+    try {
+      await jointScores(target, entry, coach, athlete);
+      await onSaved();
+    } catch {
+      setError(
+        "Could not save both ratings. If either rating was already submitted, use individual scoring instead.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="ratings joint-ratings">
+      <h2>Score together</h2>
+      <p>
+        Each person chooses their own ratings. Both are saved together after
+        review.
+      </p>
+      <div className="row">
+        <button
+          aria-pressed={side === "Coach"}
+          onClick={() => setSide("Coach")}
+        >
+          Coach ratings
+        </button>
+        <button
+          aria-pressed={side === "Athlete"}
+          onClick={() => setSide("Athlete")}
+        >
+          Athlete ratings
+        </button>
+      </div>
+      <small>
+        {side === "Coach" ? "Coach" : "Athlete"} · 1 needs support · 3 on track
+        · 5 exceptional
+      </small>
+      {pillars.map((pillar, i) => (
+        <div className="scale" key={pillar}>
+          <b>{pillar}</b>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button
+              key={n}
+              aria-label={`${side} ${pillar} ${n}`}
+              aria-pressed={values[i] === n}
+              onClick={() => setValues(values.map((v, j) => (i === j ? n : v)))}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      ))}
+      <p>
+        Coach: {coach.includes(0) ? "Not complete" : total(coach)} · Athlete:{" "}
+        {athlete.includes(0) ? "Not complete" : total(athlete)}
+      </p>
+      <label>
+        <input
+          type="checkbox"
+          checked={confirmed}
+          onChange={(e) => confirm(e.target.checked)}
+        />{" "}
+        The athlete chose and reviewed their ratings.
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <button
+        className="hot"
+        disabled={
+          busy || !confirmed || coach.includes(0) || athlete.includes(0)
+        }
+        onClick={save}
+      >
+        Save both ratings
+      </button>
+      <button disabled={busy} onClick={onSeparate}>
+        Use individual scoring instead
+      </button>
+    </section>
+  );
+}
 export function Ratings({ target }) {
   const [trend, toggle] = useState(false);
   const [rows, set] = useState([]),
@@ -41,7 +132,10 @@ export function Ratings({ target }) {
           <h2>The GRIT · Weekly</h2>
           <button onClick={() => toggle(false)}>Sessions</button>
         </div>
-        <small>Monday start · paired scores only · out of 100</small>
+        <small>
+          Monday start · paired base ratings out of 100 · session bonuses
+          excluded
+        </small>
         {!groups.length && <p>Trends appear after both scores are locked.</p>}
         <Deck label="Week" size={2}>
           {groups.map((w) => (
@@ -93,6 +187,12 @@ export function Ratings({ target }) {
               </option>
             ))}
           </select>
+          {!!row.bonus && (
+            <p>
+              Session bonus · +{row.bonus}
+              {row.bonusLast?.reason ? ` · ${row.bonusLast.reason}` : ""}
+            </p>
+          )}
           {row.coach ? (
             <>
               <table>
@@ -116,6 +216,13 @@ export function Ratings({ target }) {
                     <th>{total(row.coach)}</th>
                     <th>{total(row.athlete)}</th>
                   </tr>
+                  {!!row.bonus && (
+                    <tr>
+                      <th>With bonus</th>
+                      <th>{total(row.coach) + row.bonus}</th>
+                      <th>{total(row.athlete) + row.bonus}</th>
+                    </tr>
+                  )}
                 </tbody>
               </table>
               <p>Where did we see things differently? What helped you today?</p>

@@ -45,6 +45,7 @@ export function Editor({
   const [panel, tab] = useState(athlete ? "Session" : "Training");
   const [position, seek] = useState(0);
   const [compact, fold] = useState(!athlete);
+  const [fullPreview, showFullPreview] = useState(false);
   const [detail, show] = useState(null),
     [ready, check] = useState("Check in"),
     [feedback, say] = useState(""),
@@ -279,6 +280,9 @@ export function Editor({
                   <Plus />
                   Add exercise
                 </button>
+                <button onClick={() => showFullPreview(true)}>
+                  Full workout preview
+                </button>
               </div>
             )}
             {athlete && blocked && (
@@ -496,6 +500,49 @@ export function Editor({
         {detail && (
           <Modal close={() => show(null)}>
             <Detail {...detail} athlete={athlete} />
+          </Modal>
+        )}
+        {fullPreview && (
+          <Modal close={() => showFullPreview(false)}>
+            <div className="full-workout-preview">
+              <h2>Full workout preview</h2>
+              <p>
+                {plan.name} ·{" "}
+                {plan.program ? `Week ${s.week + 1} · ${s.day} · ` : ""}
+                {s.goal} · about {Math.ceil(total(items) / 60)} min
+              </p>
+              {s.note && <p>{s.note}</p>}
+              {!items.length && <p>No exercises yet.</p>}
+              <ol>
+                {items.map((item, i) => {
+                  const exercise = byId[item.id];
+                  return (
+                    <li key={i}>
+                      <strong>
+                        {exercise?.name || "Exercise unavailable"}
+                      </strong>
+                      <span>
+                        {exercise?.category} · {variations[item.variation]} ·{" "}
+                        {item.sets} sets ·{" "}
+                        {item.reps
+                          ? `${item.reps} reps`
+                          : `${item.seconds} sec`}{" "}
+                        · {item.rest}s rest
+                      </span>
+                      {item.note && <p>{item.note}</p>}
+                    </li>
+                  );
+                })}
+              </ol>
+              <button
+                onClick={() => {
+                  showFullPreview(false);
+                  fold(false);
+                }}
+              >
+                Edit exercise by exercise
+              </button>
+            </div>
           </Modal>
         )}
       </div>

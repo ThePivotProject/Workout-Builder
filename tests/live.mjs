@@ -1,9 +1,11 @@
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
-const b = await chromium.launch({
-  executablePath: process.env.CHROME || "/usr/bin/chromium",
-  args: ["--no-sandbox"],
-});
+const b = process.env.TEST_WEBKIT
+  ? await webkit.launch()
+  : await chromium.launch({
+      executablePath: process.env.CHROME || "/usr/bin/chromium",
+      args: ["--no-sandbox"],
+    });
 try {
   const c = await b.newContext({ viewport: { width: 375, height: 667 } });
   const base = process.env.BASE_URL || "http://127.0.0.1:3062";
@@ -33,6 +35,7 @@ try {
   await click("The GRIT Live");
   await p.locator(".remote select").first().selectOption({ index: 1 });
   await p.locator(".remote select").nth(1).selectOption({ index: 1 });
+  await p.getByText("Connect a separate TV wirelessly").click();
   await p.getByPlaceholder("Optional").fill(code);
   await p.getByPlaceholder("Athlete").fill("Ace");
   await click("Start session");

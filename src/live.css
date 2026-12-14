@@ -128,3 +128,48 @@
     gap: 7px;
   }
 }
+
+.remote:has(.gym-display) { max-width: 1200px; grid-template-columns: minmax(0, 1fr) minmax(300px, .7fr); align-items: start; }
+.gym-display { grid-row: span 20; min-height: 68vh; padding: clamp(18px, 3vw, 40px); border: 1px solid #4b3a30; border-radius: 16px; background: linear-gradient(135deg, #242126, #0c0d13); overflow-wrap: anywhere; }
+.gym-display-heading { display:flex; justify-content:space-between; gap:12px; color:#ffa265; font-size:clamp(13px, 1.5vw, 20px); font-weight:700; }
+.gym-display h1 { font:700 clamp(28px, 4.5vw, 66px)/1.05 Inter, sans-serif; margin: 20px 0 12px; }
+.gym-display h2 { font-size:clamp(35px, 5vw, 72px); margin:6px 0; }
+.gym-display p { margin:8px 0; font-size:clamp(15px, 1.5vw, 22px); }
+.gym-display .digits { font-size:clamp(56px, 9vw, 130px); margin:14px 0; }
+.gym-display .gym-score { border-top:1px solid #50433c; padding-top:12px; }
+.gym-display .gym-cheer { color:#ffb16f; font-weight:700; font-size:clamp(22px,3vw,40px); }
+.remote-legacy-status { display:none; }
+.gym-score-panel { grid-column:2; padding:10px; border:1px solid #444; border-radius:10px; }
+.remote-connect { border:1px solid #444; padding:10px; border-radius:8px; }
+.remote-connect summary { cursor:pointer; }
+@media (max-width:800px) { .remote:has(.gym-display) { grid-template-columns:1fr; } .gym-display { grid-row:auto; min-height:0; } .gym-score-panel { grid-column:auto; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  body:has(.gym-display) header, body:has(.gym-display) main > .section { display:none; }
+  body:has(.gym-display) main { width:98%; }
+  .remote:has(.gym-display) { grid-template-columns:minmax(0, 1fr) minmax(0, .9fr); padding:6px; gap:5px; }
+  .gym-display { grid-row:span 20; padding:10px; min-height:0; }
+  .gym-display-heading { font-size:11px; }
+  .gym-display h1 { font-size:22px; margin:6px 0; }
+  .gym-display h2 { font-size:30px; margin:3px 0; }
+  .gym-display p { font-size:12px; margin:3px 0; }
+  .gym-display .digits { font-size:56px; margin:4px 0; }
+  .gym-display .gym-score { padding-top:5px; }
+  .gym-display .gym-cheer { font-size:19px; }
+  .remote:has(.gym-display) .grid { gap:4px; }
+  .remote:has(.gym-display) button { min-height:38px; font-size:12px; }
+  .gym-score-panel { grid-column:2; }
+}
+.remote .live-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.remote .live-actions button { width:100%; }
+.joint-ratings input[type="checkbox"] { width:20px; min-height:20px; vertical-align:middle; }
+.joint-ratings label { display:block; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .gym-score-panel { grid-row:1 / span 20; padding:4px; }
+  .gym-score-panel .joint-ratings, .gym-score-panel .ratings { padding:3px; gap:3px; font-size:11px; }
+  .gym-score-panel h2, .gym-score-panel h3 { font-size:18px; margin:2px 0; }
+  .gym-score-panel p, .gym-score-panel small, .gym-score-panel label { font-size:10px; line-height:1.2; margin:2px 0; }
+  .gym-score-panel .scale { gap:2px; }
+  .gym-score-panel .scale button, .gym-score-panel .ratings .row button { min-height:27px; padding:2px; font-size:11px; }
+  .gym-score-panel input:not([type="checkbox"]) { min-height:28px; padding:3px; }
+  .gym-score-panel > button, .gym-score-panel .joint-ratings > button { min-height:30px; padding:3px; }
+}
