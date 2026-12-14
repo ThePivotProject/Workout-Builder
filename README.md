@@ -101,4 +101,8 @@ Athletes can open Coach’s Corner under their name or from their profile menu. 
 
 Athletes open My check-in & progress to share optional feedback with the coach and paired family. Coach → Command Center → Check-ins supports direct replies. A pain check-in pauses existing assignments for review. Review a workout copy, adjust and approve a new assignment as needed. Build by block is available on the final Workout Builder setup step and uses the selected athlete settings and time budget.
 
+### Weekly team challenge
+
+Apply `supabase/challenge.sql` after `assessment.sql` on private deployments. The initial migration randomly splits the existing roster into two balanced teams once; it does not change existing profiles or assignments. Coach → Team challenge shows the team roster and lets the verified coach add any new athletes without reshuffling existing teams. Enter a title, instructions explaining how points are earned, and each team's manually recorded total. Both teams see the challenge and totals, while each athlete sees only their own team membership. The week starts Monday in Eastern time. A new week starts without a challenge until the coach creates one. Challenge scores are separate from the athlete's private coach-and-athlete GRIT reflections.
+
 Command Center → Today shows imported GRIT appointments in Eastern time. Pick a date or open a matched athlete. The athlete home screen shows the next linked visit. Calendar entries are a private snapshot. Later Google Calendar edits require another import. Unmatched titles stay coach-only. Apply supabase/assessment.sql after corner.sql.

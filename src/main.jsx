@@ -7,6 +7,7 @@ import { TV } from "./screen";
 import { Ratings } from "./ratings";
 import { today } from "./dates";
 import { Picker } from "./preview";
+import { CoachChallenge } from "./challenge";
 import { Metrics } from "./metrics";
 import { Athlete } from "./athlete";
 import { Deck } from "./deck";
@@ -293,6 +294,7 @@ function App({ preview, exit }) {
           <Athlete
             live={!!db}
             preview={!!preview}
+            previewTarget={preview?.id}
             saved={(profile) => store({ ...data, profile })}
             page={page}
             go={go}
@@ -469,6 +471,7 @@ function App({ preview, exit }) {
       {popup && (
         <Modal close={() => open(null)}>
           {popup === "blocks" && !athlete && <Blocks p={p} edit={edit} />}
+          {popup === "challenge" && !athlete && <CoachChallenge />}
           {popup === "speed" && !athlete && <SpeedShelf edit={edit} />}
           {popup === "preview" && !athlete && (
             <Picker
@@ -515,6 +518,11 @@ function App({ preview, exit }) {
               {link(15)}
               {!athlete && (
                 <button onClick={() => open("preview")}>Athlete View</button>
+              )}
+              {!athlete && (
+                <button onClick={() => open("challenge")}>
+                  Team challenge
+                </button>
               )}
               {!athlete && (
                 <button onClick={() => open("speed")}>Speed & plyos</button>

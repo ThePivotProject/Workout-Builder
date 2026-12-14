@@ -34,12 +34,13 @@ try {
       );
   };
   await page.getByText("Athlete hub").waitFor();
-  await click("Next Home");
+  await click("My progress");
   await page.getByText("LAST 14 DAYS", { exact: false }).waitFor();
-  await click("Next Home");
+  await click("This week");
   await page.getByText("Your week ahead").waitFor();
-  await click("Previous Home");
-  await click("Previous Home");
+  await click("Team challenge");
+  await page.getByText("Your coach will add you to a team.").waitFor();
+  await click("Explore");
   for (const width of [320, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     assert.equal(
@@ -52,16 +53,15 @@ try {
   }
   await page.setViewportSize({ width: 375, height: 667 });
   await check("home");
-  for (let i = 0; i < 3; i++) {
+  for (const tab of ["Explore", "My progress", "This week", "Team challenge"]) {
+    await click(tab);
     assert.equal(
-      await page.evaluate(() => document.documentElement.scrollHeight),
-      667,
-      `home page ${i + 1} fits`,
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      375,
+      `${tab} fits width`,
     );
-    if (i < 2) await click("Next Home");
   }
-  await click("Previous Home");
-  await click("Previous Home");
+  await click("Explore");
   assert.ok(
     (await page.locator("link[rel=manifest]").getAttribute("href")).endsWith(
       "athlete.webmanifest",

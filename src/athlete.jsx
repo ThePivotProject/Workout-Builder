@@ -2,8 +2,9 @@ import { when } from "./assessment";
 import { Highlight } from "./corner";
 import { today, sessionDate } from "./dates";
 import { portrait } from "./portrait";
-import { saveProfile } from "./auth";
-import React, { useState } from "react";
+import { saveProfile, scores } from "./auth";
+import { AthleteChallenge, useChallenge } from "./challenge";
+import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -324,8 +325,33 @@ export function Athlete({
   notify,
   live,
   preview,
+  previewTarget,
   saved,
 }) {
+  const [homeTab, setHomeTab] = useState("Explore");
+  const [scoreRows, setScoreRows] = useState(null);
+  const [scoreError, setScoreError] = useState(false);
+  const team = useChallenge(
+    previewTarget || null,
+    page === 8 && homeTab === "Team challenge",
+  );
+  useEffect(() => {
+    if (page !== 8) return;
+    let active = true;
+    scores(previewTarget || null)
+      .then((rows) => {
+        if (active) {
+          setScoreRows(rows);
+          setScoreError(false);
+        }
+      })
+      .catch(() => {
+        if (active) setScoreError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [page, previewTarget]);
   const [profile, set] = useState(() =>
     live
       ? {
@@ -361,6 +387,20 @@ export function Athlete({
   const current =
     due >= 0 ? due : summaries.findIndex((x) => !x.hold && x.next >= 0);
   const count = summaries.reduce((n, x) => n + x.complete.size, 0);
+  const nextDated = plans
+    .flatMap((plan, i) =>
+      plan.body.sessions.flatMap((session, index) => {
+        const date = sessionDate(plan.body, session);
+        return date >= today() &&
+          !summaries[i].complete.has(index) &&
+          !summaries[i].hold
+          ? [date]
+          : [];
+      }),
+    )
+    .sort()[0];
+  const pairedScore = scoreRows?.find((row) => row.coach && row.athlete);
+  const points = (values) => values.reduce((sum, value) => sum + value * 5, 0);
   const now = new Date();
   const end = new Date(now);
   end.setDate(end.getDate() + 6);
@@ -455,29 +495,78 @@ export function Athlete({
   ];
   return (
     <div className="ath-home">
-      <section className="ath-banner">
-        <small>
-          {profile.sport} / {profile.role}
-        </small>
-        <h1>{profile.name}</h1>
-        {(data.appointments || [])
-          .filter((a) => Date.parse(a.ends) > Date.now())
-          .slice(0, 1)
-          .map((a) => (
-            <p key={a.starts}>
-              Next session · {when(a.starts)} ET
-              <br />
-              {a.place}
-            </p>
-          ))}
-        <Highlight data={data} go={go} />
-        <p>
-          {current < 0
-            ? profile.goal || "Your training"
-            : (due >= 0 ? "Today · " : "") +
-              plans[current].body.sessions[summaries[current].next].goal}{" "}
-          · {count} complete
-        </p>
+      <section className="ath-banner athlete-card">
+        <div className="ath-card-top">
+          <button
+            className="ath-avatar"
+            onClick={() => go(9)}
+            aria-label="Open athlete profile"
+          >
+            {profile.photo ? <img src={profile.photo} alt="" /> : <UserRound />}
+          </button>
+          <div>
+            <small>ATHLETE PROFILE</small>
+            <h1>{profile.name}</h1>
+            <button className="ath-text-link" onClick={() => go(9)}>
+              View profile <ArrowRight />
+            </button>
+          </div>
+        </div>
+        <div className="ath-card-stats">
+          <div>
+            <small>GRIT SCORE</small>
+            {pairedScore ? (
+              <p>
+                Me {points(pairedScore.athlete)} · Coach{" "}
+                {points(pairedScore.coach)}
+              </p>
+            ) : (
+              <p>
+                {scoreError
+                  ? "Score unavailable"
+                  : scoreRows
+                    ? "No paired scores yet"
+                    : "Loading score…"}
+              </p>
+            )}
+            {!preview && (
+              <button className="ath-text-link" onClick={() => go(14)}>
+                View scores <ArrowRight />
+              </button>
+            )}
+          </div>
+          <div>
+            <small>NEXT SESSION</small>
+            {(data.appointments || [])
+              .filter((a) => Date.parse(a.ends) > Date.now())
+              .slice(0, 1)
+              .map((a) => (
+                <p key={a.starts}>
+                  {when(a.starts)} ET
+                  <br />
+                  {a.place}
+                </p>
+              ))}
+            {!(data.appointments || []).some(
+              (a) => Date.parse(a.ends) > Date.now(),
+            ) && (
+              <p>
+                {nextDated ? (
+                  <>
+                    {new Date(nextDated + "T12:00:00").toLocaleDateString(
+                      undefined,
+                      { weekday: "short", month: "short", day: "numeric" },
+                    )}
+                    <br />
+                    Time not set
+                  </>
+                ) : (
+                  "No upcoming session"
+                )}
+              </p>
+            )}
+          </div>
+        </div>
         <button
           className="hot"
           onClick={() =>
@@ -486,11 +575,23 @@ export function Athlete({
               : launch(plans[current], summaries[current].next)
           }
         >
-          {current < 0 || preview ? "View training" : "Start next session"}{" "}
-          <ArrowRight />
+          View training <ArrowRight />
         </button>
       </section>
-      <Deck label="Home" jump>
+      <div className="ath-tabs" aria-label="Athlete home sections">
+        {["Explore", "My progress", "This week", "Team challenge"].map(
+          (tab) => (
+            <button
+              key={tab}
+              aria-pressed={homeTab === tab}
+              onClick={() => setHomeTab(tab)}
+            >
+              {tab}
+            </button>
+          ),
+        )}
+      </div>
+      {homeTab === "Explore" && (
         <div>
           <div className="section">
             <h2>Athlete hub</h2>
@@ -527,8 +628,10 @@ export function Athlete({
             </button>
           </div>
         </div>
+      )}
+      {homeTab === "My progress" && (
         <section className="ath-panel">
-          <small>YOUR PROGRESS · LAST 14 DAYS</small>
+          <small>TRAINING ACTIVITY · LAST 14 DAYS</small>
           <h2>
             {recent.size
               ? `${recent.size} session${recent.size === 1 ? "" : "s"} completed`
@@ -541,10 +644,35 @@ export function Athlete({
                 ? `${count} session${count === 1 ? "" : "s"} completed overall. Your recent sessions will show here.`
                 : "Your completed sessions will show up here."}
           </p>
+          <p>
+            Progress includes what you and your coach notice together, on and
+            off the field.
+          </p>
+          {(data.notes || []).find((note) => note.kind === "Progress") ? (
+            <>
+              <h3>From your coach</h3>
+              <p>
+                {
+                  (data.notes || []).find((note) => note.kind === "Progress")
+                    .message
+                }
+              </p>
+              <button onClick={() => go(15)}>
+                Coach’s Corner <ArrowRight />
+              </button>
+            </>
+          ) : (
+            <p>
+              After you and your coach talk about your progress, your coach can
+              share a note here.
+            </p>
+          )}
           <button onClick={() => go(16)}>
             My check-in & progress <ArrowRight />
           </button>
         </section>
+      )}
+      {homeTab === "This week" && (
         <section className="ath-panel">
           <small>THE NEXT 7 DAYS</small>
           <h2>Your week ahead</h2>
@@ -586,7 +714,8 @@ export function Athlete({
             View training <ArrowRight />
           </button>
         </section>
-      </Deck>
+      )}
+      {homeTab === "Team challenge" && <AthleteChallenge {...team} />}
     </div>
   );
 }

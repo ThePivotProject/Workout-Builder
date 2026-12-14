@@ -82,6 +82,27 @@ export async function saveProfile(payload) {
     await db.rpc("grit_profile", { credential: session, payload }),
   );
 }
+export async function challenge(target = null, payload = null) {
+  if (!db) {
+    if (payload?.op === "save")
+      localStorage.setItem("grit-demo-challenge", JSON.stringify(payload));
+    return {
+      week: null,
+      team: null,
+      challenge: JSON.parse(
+        localStorage.getItem("grit-demo-challenge") || "null",
+      ),
+      members: [],
+    };
+  }
+  return checked(
+    await db.rpc("grit_challenge", {
+      credential: family ? session : null,
+      target: family ? null : target,
+      payload,
+    }),
+  );
+}
 export async function scores(target, entry = null, ratings = null) {
   if (db)
     return checked(
