@@ -86,6 +86,30 @@
   object-position: center top;
   border-radius: 6px;
 }
+.ath-about {
+  margin: 12px 0;
+  padding: 14px;
+  background: #17171a;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.ath-about small {
+  color: var(--accent);
+}
+.ath-about dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 8px 0;
+}
+.ath-about dt {
+  color: #aaa;
+  font-size: 12px;
+}
+.ath-about dd {
+  margin: 0 0 6px;
+}
 .portraits {
   gap: 5px;
 }

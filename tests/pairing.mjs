@@ -35,7 +35,7 @@ try {
     if (op === "load" && saved) json = { ...empty, profile: saved };
     if (r.request().url().endsWith("grit_preview")) {
       assert.equal(r.request().postDataJSON().target, "test");
-      json = { ...empty, profile: { name: "Example" } };
+      json = { ...empty, profile: { name: "Example", walkupSong: "My song" } };
     }
     if (op === "invite") json = "a".repeat(64);
     if (op === "load" && r.request().url().endsWith("grit_coach"))
@@ -55,15 +55,16 @@ try {
     return r.fulfill({ json });
   });
   page.on("dialog", (d) => d.accept());
-  await page.goto(new URL("/?coach", base).href);
+  await page.goto(new URL("/?coach&athleteView", base).href);
   await page.getByLabel("Coach email").fill("coach@example.org");
   await page.getByLabel("Password").fill("fictional-demo-pass");
   await click("Sign in");
-  await click("Athlete View");
+  await page.getByLabel("Choose athlete").waitFor();
   await page.getByLabel("Choose athlete").selectOption("test");
   await click("Open preview");
   await page.getByRole("heading", { name: "Example" }).waitFor();
   await page.locator(".tiles button").first().click();
+  await page.getByText("My song").waitFor();
   assert.ok(
     await page.getByRole("button", { name: "Preview only" }).isDisabled(),
   );
@@ -83,11 +84,17 @@ try {
   await page.locator(".tiles button").first().click();
   await page.getByLabel("Display name").fill("Fictional");
   for (let i = 0; i < 3; i++) await click("Next Profile");
+  await page.getByLabel("What’s your walk-up song?").fill("My walk-up song");
+  await page
+    .getByLabel("What’s something you’re proud of?")
+    .fill("My teammates");
+  await click("Next Profile");
   await page.getByLabel("Profile photo").setInputFiles("public/grit-180.png");
   await page.locator(".identity img[src^='data:']").waitFor();
   await click("Save profile");
   await page.getByText("Profile saved").waitFor();
   assert.match(saved.photo, /^data:image\/jpeg;base64,/);
+  assert.equal(saved.walkupSong, "My walk-up song");
 
   assert.ok(!page.url().includes("invite"));
   await page.reload();
