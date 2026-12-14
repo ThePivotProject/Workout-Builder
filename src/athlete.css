@@ -166,9 +166,37 @@
 @media (max-width: 680px) {
   .ath-overview {
     grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 10px 0 16px;
   }
   .ath-panel {
     padding: 15px;
+  }
+  .ath-panel h2 {
+    font-size: clamp(23px, 6vw, 30px);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+  .ath-panel p,
+  .ath-week li {
+    overflow-wrap: anywhere;
+  }
+  .ath-panel button,
+  .ath-home .tiles button,
+  .ath-home .saved button {
+    min-height: 44px;
+  }
+  .ath-week li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+  }
+  .ath-week li strong {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .ath-home {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
   }
   .ath-banner {
     padding: 18px 12px;
