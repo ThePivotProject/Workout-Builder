@@ -335,7 +335,7 @@ function App({ preview, exit }) {
             notify={notify}
           />
         )}
-        {page === 17 && !athlete && <PerformanceCircuit />}
+        {page === 17 && !athlete && <PerformanceCircuit {...{people,data,store,notify}} />}
         {page === 0 && (
           <Home
             go={go}
