@@ -1,3 +1,4 @@
+import { PerformanceCircuit } from "./performance-circuit";
 import { Assessment } from "./assessment";
 import { Blocks } from "./blocks";
 import { Corner } from "./corner";
@@ -228,6 +229,7 @@ function App({ preview, exit }) {
     12: "Family view",
     13: "Performance metrics",
     16: "Athlete assessment",
+    17: "GRIT Performance Circuit",
     15: athlete ? "Coach’s Corner" : "Command Center",
     14: athlete ? "GRIT Score" : "The GRIT Live",
   };
@@ -333,6 +335,7 @@ function App({ preview, exit }) {
             notify={notify}
           />
         )}
+        {page === 17 && !athlete && <PerformanceCircuit />}
         {page === 0 && (
           <Home
             go={go}
@@ -545,6 +548,7 @@ function App({ preview, exit }) {
                   Work with athlete
                 </button>
               )}
+              {!athlete && link(17)}
               {!athlete && (
                 <button onClick={() => open("challenge")}>
                   Team challenge
