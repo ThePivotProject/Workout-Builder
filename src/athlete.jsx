@@ -2,7 +2,7 @@ import { when } from "./assessment";
 import { Highlight } from "./corner";
 import { today, sessionDate } from "./dates";
 import { portrait } from "./portrait";
-import { saveProfile, scores } from "./auth";
+import { saveProfile, gritCards, gritCardPreview } from "./auth";
 import { AthleteChallenge, useChallenge } from "./challenge";
 import React, { useEffect, useState } from "react";
 import {
@@ -329,26 +329,43 @@ export function Athlete({
   saved,
 }) {
   const [homeTab, setHomeTab] = useState("Explore");
-  const [scoreRows, setScoreRows] = useState(null);
-  const [scoreError, setScoreError] = useState(false);
-  const team = useChallenge(previewTarget || null, page === 8);
+  const [cardsData, setCardsData] = useState(null);
+  const [cardsError, setCardsError] = useState(false);
+  const [slide, setSlide] = useState(0);
   useEffect(() => {
-    if (page !== 8) return;
+    if (
+      !cardsData?.photos?.length ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const t = setInterval(
+      () => setSlide((n) => (n + 1) % cardsData.photos.length),
+      12000,
+    );
+    return () => clearInterval(t);
+  }, [cardsData?.photos]);
+  const [recipient, setRecipient] = useState("");
+  const [cardMessage, setCardMessage] = useState("");
+  const [cardBusy, setCardBusy] = useState(false);
+  const [cardEvent, setCardEvent] = useState(null);
+  useEffect(() => {
+    if (page !== 8 || !live || (preview && !previewTarget)) return;
     let active = true;
-    scores(previewTarget || null)
-      .then((rows) => {
+    (preview ? gritCardPreview(previewTarget) : gritCards("load"))
+      .then((result) => {
         if (active) {
-          setScoreRows(rows);
-          setScoreError(false);
+          setCardsData(result);
+          setCardsError(false);
         }
       })
       .catch(() => {
-        if (active) setScoreError(true);
+        if (active) setCardsError(true);
       });
     return () => {
       active = false;
     };
-  }, [page, previewTarget]);
+  }, [page, live, preview, previewTarget]);
+  const team = useChallenge(previewTarget || null, page === 8);
   const [profile, set] = useState(() =>
     live
       ? {
@@ -396,8 +413,6 @@ export function Athlete({
       }),
     )
     .sort()[0];
-  const pairedScore = scoreRows?.find((row) => row.coach && row.athlete);
-  const points = (values) => values.reduce((sum, value) => sum + value * 5, 0);
   const now = new Date();
   const end = new Date(now);
   end.setDate(end.getDate() + 6);
@@ -488,10 +503,19 @@ export function Athlete({
   const cards = [
     ["Build", "My profile", UserRound, profile.photo || path(profile.portrait)],
     ["Train", "My training", Activity, "./card1.webp"],
-    ["Learn", "Performance anatomy", BookOpen, path("baseball-pitching")],
+    ["Understand", "Performance anatomy", BookOpen, path("baseball-pitching")],
   ];
   return (
-    <div className="ath-home">
+    <div
+      className="ath-home"
+      style={
+        cardsData?.photos?.length
+          ? {
+              backgroundImage: `linear-gradient(rgba(10, 14, 23, .52), rgba(10, 14, 23, .72)), url(https://drive.google.com/thumbnail?id=${encodeURIComponent(cardsData.photos[slide])}&sz=w1600)`,
+            }
+          : undefined
+      }
+    >
       <section className="ath-banner athlete-card">
         <div className="ath-card-top">
           <button
@@ -499,7 +523,16 @@ export function Athlete({
             onClick={() => go(9)}
             aria-label="Open athlete profile"
           >
-            {profile.photo ? <img src={profile.photo} alt="" /> : <UserRound />}
+            {profile.photo ? (
+              <img src={profile.photo} alt="" />
+            ) : cardsData?.photos?.length ? (
+              <img
+                src={`https://drive.google.com/thumbnail?id=${encodeURIComponent(cardsData.photos[0])}&sz=w200`}
+                alt=""
+              />
+            ) : (
+              <UserRound />
+            )}
           </button>
           <div>
             <small>
@@ -516,21 +549,15 @@ export function Athlete({
         <div className="ath-card-stats">
           <div>
             <small>GRIT SCORE</small>
-            {pairedScore ? (
-              <p>
-                Me {points(pairedScore.athlete)} · Coach{" "}
-                {points(pairedScore.coach)}
-                {!!pairedScore.bonus && <> · Bonus +{pairedScore.bonus}</>}
-              </p>
-            ) : (
-              <p>
-                {scoreError
-                  ? "Score unavailable"
-                  : scoreRows
-                    ? "No paired scores yet"
-                    : "Loading score…"}
-              </p>
-            )}
+            <p>
+              {cardsError
+                ? "Score unavailable"
+                : cardsData
+                  ? cardsData.balance
+                  : live && !preview
+                    ? "Loading score…"
+                    : "50"}
+            </p>
             {!preview && (
               <button className="ath-text-link" onClick={() => go(14)}>
                 View scores <ArrowRight />
@@ -569,6 +596,7 @@ export function Athlete({
             )}
           </div>
         </div>
+        <p className="ath-mantra">I am. We are bold and built.</p>
         <button
           className="hot"
           onClick={() =>
@@ -620,6 +648,14 @@ export function Athlete({
                 <ArrowUpRight />
               </button>
             ))}
+            <button
+              className="lift-card"
+              onClick={() => setHomeTab("Lift Them Up")}
+            >
+              <strong>Lift Them Up</strong>
+              <span>Send a GRIT card</span>
+              <ArrowRight />
+            </button>
           </div>
           <div className="row saved">
             <button onClick={() => go(12)}>
@@ -718,6 +754,93 @@ export function Athlete({
         </section>
       )}
       {homeTab === "Team challenge" && <AthleteChallenge {...team} />}
+      {homeTab === "Lift Them Up" && (
+        <section className="ath-panel">
+          <h2>Send a GRIT card</h2>
+          <p>
+            Encourage another member. Earn one point for each card, up to three
+            points per day.
+          </p>
+          {!live || preview ? (
+            <p>Sign in as an athlete to send a card.</p>
+          ) : (
+            <>
+              <label>
+                To{" "}
+                <select
+                  value={recipient}
+                  onChange={(e) => {
+                    setRecipient(e.target.value);
+                    setCardEvent(null);
+                  }}
+                >
+                  <option value="">Choose a member</option>
+                  {cardsData?.members?.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Your encouragement
+                <textarea
+                  maxLength={300}
+                  value={cardMessage}
+                  onChange={(e) => {
+                    setCardMessage(e.target.value);
+                    setCardEvent(null);
+                  }}
+                />
+              </label>
+              <button
+                className="hot"
+                disabled={cardBusy || !recipient || !cardMessage.trim()}
+                onClick={async () => {
+                  const id = cardEvent || crypto.randomUUID();
+                  setCardEvent(id);
+                  setCardBusy(true);
+                  try {
+                    const result = await gritCards(
+                      "send",
+                      recipient,
+                      id,
+                      cardMessage,
+                    );
+                    setCardsData(await gritCards("load"));
+                    setRecipient("");
+                    setCardMessage("");
+                    setCardEvent(null);
+                    notify(
+                      result.earned
+                        ? "GRIT card sent · +1 point"
+                        : "GRIT card sent",
+                    );
+                  } catch {
+                    notify("Could not confirm your card. Please try again.");
+                  } finally {
+                    setCardBusy(false);
+                  }
+                }}
+              >
+                Send GRIT card
+              </button>
+              <h3>Cards for you</h3>
+              {cardsData?.inbox?.length ? (
+                cardsData.inbox.map((c) => (
+                  <article key={c.id}>
+                    <strong>{c.from}</strong>
+                    <p>{c.message}</p>
+                  </article>
+                ))
+              ) : (
+                <p>Your encouragement will appear here.</p>
+              )}
+            </>
+          )}
+          <button onClick={() => setHomeTab("Explore")}>Back to home</button>
+        </section>
+      )}
     </div>
   );
 }

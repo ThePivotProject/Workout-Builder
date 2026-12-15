@@ -193,3 +193,32 @@ export async function sendCheckin(entry, message, pain) {
     await db.rpc("grit_checkin", { credential: session, entry, message, pain }),
   );
 }
+
+export async function gritCards(
+  op,
+  target = null,
+  cardId = null,
+  message = null,
+) {
+  if (!family || !session) throw Error("Sign in as an athlete first");
+  return checked(
+    await db.rpc("grit_cards", {
+      credential: session,
+      op,
+      target,
+      card_id: cardId,
+      message,
+    }),
+  );
+}
+export async function adjustGrit(target, entry, event, points, reason) {
+  if (!db || family) throw Error("Coach sign-in required");
+  return checked(
+    await db.rpc("grit_adjust", { target, entry, event, points, reason }),
+  );
+}
+
+export async function gritCardPreview(target) {
+  if (!db || family || !target) throw Error("Coach sign-in required");
+  return checked(await db.rpc("grit_card_preview", { target }));
+}

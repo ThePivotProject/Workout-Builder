@@ -82,7 +82,7 @@ try {
   await click("W3");
   await check("train");
   await click("Back");
-  await page.locator(".tiles button").last().click();
+  await page.locator(".tiles button").nth(2).click();
   await check("learn");
   for (const sport of ["softball", "baseball", "speed"]) {
     await page.locator(".learn select").nth(0).selectOption(sport);

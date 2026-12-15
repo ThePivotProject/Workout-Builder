@@ -23,6 +23,7 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/assessment.sql", "utf8") +
       readFileSync("supabase/challenge.sql", "utf8") +
       readFileSync("supabase/bonus.sql", "utf8") +
+      readFileSync("supabase/grit-cards.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -146,11 +147,50 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   assert.equal((await admin("load")).notes.length, 4);
   assert.equal((await rpc("preview", a)).notes.length, 2);
   const invite = await admin("invite", a);
+  const inviteB = await admin("invite", b);
   await db.exec("set role anon;set request.uid='" + other + "'");
   await assert.rejects(admin("load"));
   await assert.rejects(rpc("preview", a));
   await assert.rejects(measure(a));
   const { session, device } = await family("claim", invite, "493716");
+  const sessionB = (await family("claim", inviteB, "493716")).session;
+  assert.equal(
+    (await rpc("cards", session, "load", null, null, null)).balance,
+    50,
+  );
+  const card = crypto.randomUUID();
+  await rpc("cards", session, "send", b, card, "Great work!");
+  await rpc("cards", session, "send", b, card, "Great work!");
+  assert.equal(
+    (await rpc("cards", session, "load", null, null, null)).balance,
+    51,
+  );
+  assert.equal(
+    (await rpc("cards", sessionB, "load", null, null, null)).inbox[0].message,
+    "Great work!",
+  );
+  assert.equal(
+    (await rpc("cards", session, "load", null, null, null)).inbox.length,
+    0,
+  );
+  await assert.rejects(
+    rpc("cards", session, "send", a, crypto.randomUUID(), "Self"),
+  );
+  for (let i = 0; i < 4; i++)
+    await rpc("cards", session, "send", b, crypto.randomUUID(), "Keep it up!");
+  assert.equal(
+    (await rpc("cards", session, "load", null, null, null)).balance,
+    53,
+  );
+  assert.equal(
+    (await rpc("cards", sessionB, "load", null, null, null)).inbox.length,
+    5,
+  );
+
+  await assert.rejects(
+    rpc("adjust", a, entry, crypto.randomUUID(), -1, "No coach"),
+  );
+
   await assert.rejects(
     rpc("bonus", a, entry, crypto.randomUUID(), 5, "Not coach", false),
   );
@@ -220,6 +260,17 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     assert.equal(await family("login", device, "012345"), null);
   assert.equal(await family("login", device, "493716"), null);
   await db.exec("set role authenticated;set request.uid='" + coach + "'");
+  const adjustId = crypto.randomUUID();
+  await rpc("adjust", a, entry, adjustId, -2, "Session effort");
+  await rpc("adjust", a, entry, adjustId, -2, "Session effort");
+  await assert.rejects(
+    rpc("adjust", b, entry, crypto.randomUUID(), -2, "Wrong athlete"),
+  );
+  assert.equal(
+    (await rpc("cards", session, "load", null, null, null)).balance,
+    51,
+  );
+
   await rpc("bonus", a, entry, bonusId, null, null, true);
   assert.equal((await scores(null, null))[0].bonus, 0);
   assert.equal((await rpc("preview", a)).profile.name, "Alex");
