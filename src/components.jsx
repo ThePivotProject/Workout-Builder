@@ -123,6 +123,9 @@ export function Home({ go, workWith, data, people }) {
         <button onClick={() => go(3)}>
           Exercise Library <ArrowRight />
         </button>
+        <button onClick={() => go(17)}>
+          GRIT Performance Circuit <ArrowRight />
+        </button>
       </div>
       <div className="row saved">
         <button onClick={() => go(4)}>
