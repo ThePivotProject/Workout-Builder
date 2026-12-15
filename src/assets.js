@@ -74,3 +74,7 @@ for (const file of [
     source: "ThePivotProject/GRIT 960dccf · images",
     rights: "Owner-supplied anatomy reference for LEARN only",
   });
+editorial.push(
+  { file: "circuit-gym-1.webp", source: "Google Drive 11KTqG4OUjqccE-1VAs--nfszFhSzrnHs", rights: "Owner-supplied gym setup photograph" },
+  { file: "circuit-gym-2.webp", source: "Google Drive 131mucSZW1Bb75JsOAYdo0JfB9jDzVsKm", rights: "Owner-supplied gym setup photograph" }
+);

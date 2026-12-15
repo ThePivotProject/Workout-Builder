@@ -42,7 +42,7 @@ export function Metrics({
     .sort((a, b) => b.measured.localeCompare(a.measured));
   const last = list[0],
     same = list.filter(
-      (r) => r.method.toLowerCase() === last.method.toLowerCase(),
+      (r) => test === "circuit" || r.method.toLowerCase() === last.method.toLowerCase(),
     );
   const best = same.reduce(
     (v, r) => (lowerIsBetter ? Math.min(v, r.value) : Math.max(v, r.value)),

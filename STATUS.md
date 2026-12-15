@@ -58,3 +58,6 @@ Six coach-led speed templates are available. Each uses the existing movement lib
 ### Coaching workflow pilot
 
 Added a database-separated coach notes table, reviewed family publication, homework responses, a dated assignment overview and weekly paired averages. Local demo checks cover note creation, family display, a modification request and return to coach review. Database tests cover family isolation, preview privacy and invalid credentials. Device keyboard dictation depends on the phone settings. No automated voice parsing, note editing after publication, calendar synchronization or outgoing messaging is included. Review privacy and retention practices before entering personal information.
+
+### Performance Circuit
+Four stations and a coached GET GRITTY challenge share a 60-minute timer with a presentation view. The scorecard records five mechanics ratings through the existing coach metrics RPC. Athlete history uses the existing family access path. The two owner-supplied gym photographs ship as local WebP assets.

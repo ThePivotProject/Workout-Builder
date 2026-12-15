@@ -25,6 +25,7 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/bonus.sql", "utf8") +
       readFileSync("supabase/grit-cards.sql", "utf8") +
       readFileSync("supabase/camera-metrics.sql", "utf8") +
+      readFileSync("supabase/circuit.sql", "utf8") +
       readFileSync("supabase/age-leaderboard.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
@@ -377,5 +378,28 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     [30, true],
     [40, false],
   ]);
+  const circuit = (id, value) =>
+    rpc(
+      "measure",
+      id,
+      JSON.stringify({
+        test: "circuit",
+        value,
+        measured: "2026-01-01",
+        method: "Circuit v1 · 1/2/3/4/5",
+      }),
+    );
+  await circuit(a, 15);
+  await circuit(b, 15);
+  await assert.rejects(circuit(a, 25));
+  await db.exec("set role anon");
+  await assert.rejects(circuit(a, 15));
+  const results = (await family("load", paired.session)).metrics.filter(
+    (r) => r.test === "circuit",
+  );
+  assert.deepEqual(
+    results.map((r) => [r.athlete, Number(r.value)]),
+    [[a, 15]],
+  );
   await db.close();
 });
