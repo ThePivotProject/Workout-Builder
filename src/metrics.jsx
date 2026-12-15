@@ -4,6 +4,7 @@ import { write } from "./storage";
 import { protocols, CameraEntry, weekInfo } from "./camera-metrics";
 export const tests = {
   ...protocols,
+  circuit: ["GRIT Performance Circuit", "/25", "Five coach-rated movement criteria; record through Performance Circuit."],
   legDrive: ["Leg drive · archived", "m/s", "Historical knee lift speed"],
   vertical: ["Vertical jump", "in", "Jump height above standing reach"],
   broad: ["Broad jump", "in", "Takeoff line to nearest heel"],
@@ -327,7 +328,7 @@ export function Metrics({
             ) : (
               <p>No results yet.</p>
             )}
-            {!athlete && test !== "legDrive" && (
+            {!athlete && test !== "legDrive" && test !== "circuit" && (
               <button
                 disabled={!target}
                 onClick={() => add(true)}
