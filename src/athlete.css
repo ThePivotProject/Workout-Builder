@@ -315,3 +315,29 @@
   .ath-home .ath-tabs { margin: 6px 0; }
   .ath-home { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 }
+
+/* Athlete welcome: the image layer can be swapped without hiding the content. */
+.ath-home .athlete-card {
+  min-height: min(42vh, 360px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(34, 38, 48, .75), rgba(18, 20, 29, .68));
+  border: 1px solid rgba(255,255,255,.3);
+  box-shadow: 0 12px 30px rgba(0,0,0,.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.ath-home .ath-mantra { margin: 0; color: #fff0df; font: 600 13px/1.3 Inter, sans-serif; }
+.ath-home { background-size: cover; background-position: center; transition: background-image 2s ease-in-out; border-radius: 18px; padding: 10px; }
+.ath-home .tiles button, .ath-home .lift-card { background-color: rgba(25, 34, 46, .7); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ath-home .lift-card { width: 100%; min-height: 44px; margin-top: 5px; }
+@media (prefers-reduced-motion: reduce) { .ath-home { transition: none; } }
+@media (max-width: 680px) {
+  .ath-home .tiles { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ath-home .tiles button { min-height: 64px; padding: 8px; }
+  .ath-home .tiles strong { font-size: 16px; }
+  .ath-home .tiles svg:first-child { width: 20px; height: 20px; }
+  .ath-home .tiles svg:last-child { width: 16px; right: 7px; }
+}

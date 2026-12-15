@@ -1,6 +1,13 @@
 import { prepareHorn } from "./horn";
 import React, { useEffect, useState, useRef } from "react";
-import { checked, db, scores, bonus } from "./auth";
+import {
+  checked,
+  db,
+  scores,
+  bonus,
+  adjustGrit,
+  gritCardPreview,
+} from "./auth";
 import { byId } from "./library";
 import { build } from "./program";
 import { initial } from "./workout";
@@ -160,11 +167,16 @@ function Remote({
     [wallTime, setWallTime] = useState(Date.now()),
     [encouragement, setEncouragement] = useState(""),
     [paired, setPaired] = useState(null),
+    [runningScore, setRunningScore] = useState(null),
     [currentScore, setCurrentScore] = useState(null),
     [scoreOpen, setScoreOpen] = useState(false),
     [separateScores, setSeparateScores] = useState(false),
     [bonusOpen, setBonusOpen] = useState(false),
-    [bonusPoints, setBonusPoints] = useState("1"),
+    [adjustOpen, setAdjustOpen] = useState(false),
+    [adjustAmount, setAdjustAmount] = useState("1"),
+    [adjustReason, setAdjustReason] = useState("");
+  const pendingAdjustment = useRef(null);
+  const [bonusPoints, setBonusPoints] = useState("1"),
     [bonusReason, setBonusReason] = useState("");
   const pendingBonus = useRef(null);
   useEffect(() => {
@@ -233,6 +245,20 @@ function Remote({
       active = false;
     };
   }, [who, scoreOpen]);
+  useEffect(() => {
+    if (!db) return;
+    let active = true;
+    gritCardPreview(who)
+      .then((value) => {
+        if (active) setRunningScore(value.balance);
+      })
+      .catch(() => {
+        if (active) setRunningScore(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [who]);
   const audio = useRef(),
     pending = useRef(Promise.resolve()),
     alarm = useRef();
@@ -484,6 +510,10 @@ function Remote({
         <Clock frame={frame} />
         {!special && frame.next && <p>Next · {frame.next}</p>}
         <p className="gym-score">
+          Running GRIT score ·{" "}
+          {runningScore ?? (db ? "Unavailable" : "50 (demo)")}
+        </p>
+        <p className="gym-score">
           Latest paired GRIT score ·{" "}
           {paired
             ? `Athlete ${paired.athlete.reduce((sum, n) => sum + n * 5, 0)} / Coach ${paired.coach.reduce((sum, n) => sum + n * 5, 0)}${paired.bonus ? ` · Bonus +${paired.bonus}` : ""}`
@@ -517,6 +547,7 @@ function Remote({
       {offline && <p role="alert">Separate TV connection unavailable.</p>}
       {!scoreOpen &&
         !bonusOpen &&
+        !adjustOpen &&
         (safe ? (
           <>
             <p>
@@ -614,6 +645,16 @@ function Remote({
                 <button
                   disabled={busy}
                   onClick={() => {
+                    setAdjustOpen(true);
+                    setBonusOpen(false);
+                    setScoreOpen(false);
+                  }}
+                >
+                  Adjust GRIT score
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() => {
                     setBonusOpen(false);
                     setSeparateScores(false);
                     openScore(false);
@@ -674,6 +715,81 @@ function Remote({
             />
           )}
           <button onClick={() => setScoreOpen(false)}>Back to session</button>
+        </div>
+      )}
+      {adjustOpen && (
+        <div className="gym-score-panel">
+          <h3>Adjust running GRIT score</h3>
+          <p>
+            Enter a positive number to add points or a negative number to deduct
+            points.
+          </p>
+          <label>
+            Points
+            <input
+              type="number"
+              min="-100"
+              max="100"
+              step="1"
+              value={adjustAmount}
+              onChange={(e) => {
+                setAdjustAmount(e.target.value);
+                pendingAdjustment.current = null;
+              }}
+            />
+          </label>
+          <label>
+            Reason
+            <input
+              maxLength="160"
+              value={adjustReason}
+              onChange={(e) => {
+                setAdjustReason(e.target.value);
+                pendingAdjustment.current = null;
+              }}
+            />
+          </label>
+          <button
+            className="hot"
+            disabled={
+              busy ||
+              !adjustReason.trim() ||
+              !Number.isInteger(Number(adjustAmount)) ||
+              Number(adjustAmount) === 0 ||
+              Math.abs(Number(adjustAmount)) > 100
+            }
+            onClick={async () => {
+              wait(true);
+              try {
+                await ensureSession();
+                pendingAdjustment.current ||= crypto.randomUUID();
+                await adjustGrit(
+                  who,
+                  id,
+                  pendingAdjustment.current,
+                  Number(adjustAmount),
+                  adjustReason.trim(),
+                );
+                pendingAdjustment.current = null;
+                setAdjustReason("");
+                setAdjustOpen(false);
+                try {
+                  const updated = await gritCardPreview(who);
+                  setRunningScore(updated.balance);
+                } catch {
+                  setRunningScore(null);
+                }
+                notify("GRIT score adjusted");
+              } catch {
+                notify("Could not confirm the adjustment. Try again.");
+              } finally {
+                wait(false);
+              }
+            }}
+          >
+            Save adjustment
+          </button>
+          <button onClick={() => setAdjustOpen(false)}>Back to session</button>
         </div>
       )}
       {bonusOpen && (
