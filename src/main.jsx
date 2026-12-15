@@ -328,6 +328,7 @@ function App({ preview, exit }) {
             athlete={athlete}
             people={people}
             rows={data.metrics}
+            ageBoard={data.ageBoard}
             store={store}
             notify={notify}
           />

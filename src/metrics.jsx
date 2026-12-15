@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { Deck } from "./deck";
 import { write } from "./storage";
+import { protocols, CameraEntry, weekInfo } from "./camera-metrics";
 export const tests = {
+  ...protocols,
+  legDrive: ["Leg drive · archived", "m/s", "Historical knee lift speed"],
   vertical: ["Vertical jump", "in", "Jump height above standing reach"],
   broad: ["Broad jump", "in", "Takeoff line to nearest heel"],
   dash20: ["20-yard dash", "s", "Elapsed time over 20 yards"],
@@ -19,12 +22,20 @@ function today() {
     .toISOString()
     .slice(0, 10);
 }
-export function Metrics({ athlete, people, rows = [], store, notify }) {
+export function Metrics({
+  athlete,
+  people,
+  rows = [],
+  ageBoard,
+  store,
+  notify,
+}) {
   const [target, choose] = useState(people[0]?.id || ""),
     [test, set] = useState("vertical"),
     [adding, add] = useState(false),
     [busy, wait] = useState(false);
   const [title, unit, hint] = tests[test];
+  const lowerIsBetter = test === "dash20" || test === "dash40";
   const list = rows
     .filter((r) => r.test === test && (athlete || r.athlete === target))
     .sort((a, b) => b.measured.localeCompare(a.measured));
@@ -33,17 +44,110 @@ export function Metrics({ athlete, people, rows = [], store, notify }) {
       (r) => r.method.toLowerCase() === last.method.toLowerCase(),
     );
   const best = same.reduce(
-    (v, r) => (unit === "s" ? Math.min(v, r.value) : Math.max(v, r.value)),
+    (v, r) => (lowerIsBetter ? Math.min(v, r.value) : Math.max(v, r.value)),
     last?.value,
   );
   const gain =
     same.length > 1
       ? Number(
-          ((last.value - same.at(-1).value) * (unit === "s" ? -1 : 1)).toFixed(
+          ((last.value - same.at(-1).value) * (lowerIsBetter ? -1 : 1)).toFixed(
             3,
           ),
         )
       : null;
+  const [display, showDisplay] = useState(false);
+  const week = weekInfo(today());
+  const current = same.filter(
+    (r) => r.measured >= week.monday && r.measured <= today(),
+  );
+  const weekBest =
+    current.length &&
+    (lowerIsBetter ? Math.min : Math.max)(...current.map((r) => r.value));
+  const ageOf = (r) =>
+    r.method.startsWith("Camera v1 · " + test + " · age ") &&
+    r.method.match(
+      / · age (\d{1,3})(?: · (?:Beginner|Intermediate|Advanced))?$/,
+    )?.[1];
+  const age = list.map(ageOf).find(Boolean);
+  const bestByAthlete = new Map();
+  for (const r of rows) {
+    if (age && r.test === test && ageOf(r) === age)
+      bestByAthlete.set(
+        r.athlete,
+        Math.max(bestByAthlete.get(r.athlete) || 0, r.value),
+      );
+  }
+  const board = (
+    athlete && ageBoard
+      ? ageBoard.filter((r) => r.test === test && r.age === age)
+      : Array.from(bestByAthlete, ([id, value]) => ({
+          value,
+          name: people.find((p) => p.id === id)?.name,
+          own: athlete || id === target,
+        }))
+  ).sort((a, b) => b.value - a.value);
+  const summary = (
+    <section>
+      <h3>{title}</h3>
+      <p>Latest session date · {last?.measured || "No result"}</p>
+      <h2
+        style={
+          display
+            ? { fontSize: "clamp(44px,10vmin,120px)", lineHeight: 1 }
+            : undefined
+        }
+      >
+        {last ? last.value + " " + unit : "—"}
+      </h2>
+      <p>
+        Week of {week.monday} · Best{" "}
+        {current.length ? weekBest + " " + unit : "—"}
+      </p>
+      {protocols[test] && (
+        <>
+          <h3>Age leaderboard{age && " · Age " + age}</h3>
+          {board.length ? (
+            <ul>
+              {board.map((r, i) => (
+                <li key={i}>
+                  Rank {board.findIndex((other) => other.value === r.value) + 1}{" "}
+                  · {!athlete && !display && r.name && r.name + " · "}
+                  {r.value} {unit}
+                  {r.own && (athlete ? " · You" : " · Selected athlete")}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              Save a calculated result with the athlete’s age to enter the
+              leaderboard.
+            </p>
+          )}
+          {board.length > 0 && (
+            <small>Personal best at this age · all sessions</small>
+          )}
+        </>
+      )}
+    </section>
+  );
+  if (display)
+    return (
+      <div
+        className="ath"
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 10000,
+          background: "#111",
+          padding: "5vw",
+          overflow: "auto",
+          fontSize: "clamp(18px,3vw,48px)",
+        }}
+      >
+        {summary}
+        <button onClick={() => showDisplay(false)}>Exit TV view</button>
+      </div>
+    );
   async function save(event) {
     event.preventDefault();
     const f = new FormData(event.target);
@@ -115,16 +219,34 @@ export function Metrics({ athlete, people, rows = [], store, notify }) {
               add(false);
             }}
           >
-            {Object.entries(tests).map(([key, [name]]) => (
-              <option key={key} value={key}>
-                {name}
-              </option>
-            ))}
+            {Object.entries(tests)
+              .filter(
+                ([key]) =>
+                  key !== "legDrive" || rows.some((r) => r.test === key),
+              )
+              .map(([key, [name]]) => (
+                <option key={key} value={key}>
+                  {name}
+                </option>
+              ))}
           </select>
         </label>
       </div>
+      {summary}
+      <button onClick={() => showDisplay(true)}>TV view</button>
       {adding ? (
         <form onSubmit={save}>
+          {protocols[test] && (
+            <CameraEntry
+              key={test}
+              test={test}
+              apply={(value, method) => {
+                const form = document.getElementById("metric-result").form;
+                form.elements.value.value = value;
+                form.elements.method.value = method;
+              }}
+            />
+          )}
           <section>
             <h3>{title}</h3>
             <p>{hint}</p>
@@ -133,10 +255,11 @@ export function Metrics({ athlete, people, rows = [], store, notify }) {
                 Result ({unit})
                 <input
                   type="number"
+                  id="metric-result"
                   name="value"
                   inputMode="decimal"
                   min="0.001"
-                  max="9999"
+                  max={test === "birdDog" ? 10 : 9999}
                   step="0.001"
                   required
                 />
@@ -158,7 +281,11 @@ export function Metrics({ athlete, people, rows = [], store, notify }) {
                 name="method"
                 required
                 maxLength={100}
-                defaultValue={last?.method || ""}
+                defaultValue={
+                  last?.method.startsWith("Camera v1 · ")
+                    ? ""
+                    : last?.method || ""
+                }
               />
             </label>
             <div className="row">
@@ -200,7 +327,7 @@ export function Metrics({ athlete, people, rows = [], store, notify }) {
             ) : (
               <p>No results yet.</p>
             )}
-            {!athlete && (
+            {!athlete && test !== "legDrive" && (
               <button
                 disabled={!target}
                 onClick={() => add(true)}

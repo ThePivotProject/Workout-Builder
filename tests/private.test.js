@@ -24,6 +24,8 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/challenge.sql", "utf8") +
       readFileSync("supabase/bonus.sql", "utf8") +
       readFileSync("supabase/grit-cards.sql", "utf8") +
+      readFileSync("supabase/camera-metrics.sql", "utf8") +
+      readFileSync("supabase/age-leaderboard.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -352,5 +354,28 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     completedPartial.find((r) => r.id === partialEntry).coach,
     [3, 3, 3, 3],
   );
+  await db.exec("set role authenticated;set request.uid='" + coach + "'");
+  for (const [id, value, age] of [
+    [a, 30, 12],
+    [b, 40, 12],
+    [b, 50, 13],
+    [a, 25, 12],
+  ]) {
+    await rpc(
+      "measure",
+      id,
+      JSON.stringify({
+        test: "broad",
+        value,
+        measured: "2026-01-01",
+        method: "Camera v1 · broad · age " + age,
+      }),
+    );
+  }
+  const board = (await rpc("preview", a)).ageBoard;
+  assert.deepEqual(board.map((r) => [r.value, r.own]).sort(), [
+    [30, true],
+    [40, false],
+  ]);
   await db.close();
 });
