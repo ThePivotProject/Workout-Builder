@@ -1,3 +1,4 @@
+import { AthleteAgenda } from "./athlete-agenda";
 import { locationOf } from "./diamond";
 import { when } from "./assessment";
 import { Highlight } from "./corner";
@@ -415,14 +416,26 @@ export function Athlete({
     )
     .sort()[0];
   const now = new Date();
-  const end = new Date(now);
+  const start = new Date(now);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const end = new Date(start);
   end.setDate(end.getDate() + 6);
   const upcoming = plans
     .flatMap((a, i) =>
       a.body.sessions.flatMap((session, index) => {
         const date = sessionDate(a.body, session);
-        return date >= today(now) && date <= today(end)
-          ? [{ session, index, date, ...summaries[i], id: a.id }]
+        return date >= today(start) && date <= today(end)
+          ? [
+              {
+                session,
+                index,
+                date,
+                ...summaries[i],
+                id: a.id,
+                name: a.body.name,
+                assignment: a,
+              },
+            ]
           : [];
       }),
     )
@@ -517,6 +530,11 @@ export function Athlete({
           : undefined
       }
     >
+      <AthleteAgenda
+        rows={upcoming}
+        day={today(now)}
+        open={(row) => launch(row.assignment, row.index)}
+      />
       <section className="ath-banner athlete-card">
         <div className="ath-card-top">
           <button
@@ -597,26 +615,6 @@ export function Athlete({
             )}
           </div>
         </div>
-        <h3>Today’s Workout</h3>
-        <p>
-          {due < 0
-            ? "No pending workout today"
-            : plans[due].body.name +
-              " · " +
-              locationOf(plans[due].body.sessions[summaries[due].next])}
-        </p>
-        <button
-          onClick={() => {
-            setHomeTab("This week");
-            requestAnimationFrame(() =>
-              document
-                .querySelector(".ath-week-panel")
-                ?.scrollIntoView({ block: "nearest" }),
-            );
-          }}
-        >
-          This Week’s Schedule · {upcoming.length} sessions
-        </button>
         <button
           className="hot"
           onClick={() =>
@@ -732,7 +730,7 @@ export function Athlete({
       )}
       {homeTab === "This week" && (
         <section className="ath-panel ath-week-panel">
-          <small>THE NEXT 7 DAYS</small>
+          <small>THIS WEEK</small>
           <h2>Your week ahead</h2>
           {upcoming.length ? (
             <Deck label="Upcoming session" jump>
@@ -760,10 +758,7 @@ export function Athlete({
               ))}
             </Deck>
           ) : (
-            <p>
-              No dated training in the next 7 days. Check Train for your full
-              plan.
-            </p>
+            <p>No dated training this week. Check Train for your full plan.</p>
           )}
           {muscles.length > 0 && (
             <p>

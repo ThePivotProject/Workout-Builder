@@ -63,7 +63,7 @@ export function locationOf(session) {
   return (
     session.location ||
     (session.p?.place === "Gym + Field / Cage" && session.p.place) ||
-    (session.p?.place === "Gym"
+    (["Gym", "Cage"].includes(session.p?.place)
       ? "In-Facility"
       : ["Home", "Field", "Track"].includes(session.p?.place)
         ? "Outside / At-Home"

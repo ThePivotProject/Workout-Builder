@@ -1,3 +1,6 @@
+import { locationOf } from "./diamond";
+import { byId } from "./library";
+import { homeOption } from "./rules";
 import { TeamAssignment } from "./team-assignment";
 import { PerformanceCircuit } from "./performance-circuit";
 import { Assessment } from "./assessment";
@@ -483,13 +486,25 @@ function App({ preview, exit }) {
                         <div key={id}>
                           Session {Number(r.index) + 1} · {String(r.ready)}{" "}
                           {r.short ? " · Short home session" : ""} ·{" "}
-                          {a.body.sessions[r.index]?.location ||
-                            a.body.sessions[r.index]?.p?.place}{" "}
+                          {a.body.sessions[r.index] &&
+                            locationOf(a.body.sessions[r.index])}{" "}
                           · {String(r.feedback || "")}{" "}
                           <Deck label="Responses" size={4} jump>
                             {Object.entries(r.done || {}).map(([k, v]) => (
                               <p key={k}>
-                                {String(r.names?.[k] || "#" + (+k + 1)) +
+                                {String(
+                                  r.names?.[k] ||
+                                    byId[
+                                      (r.short
+                                        ? homeOption(
+                                            a.body.sessions[r.index].items,
+                                            a.body.sessions[r.index].p,
+                                          )
+                                        : a.body.sessions[r.index]?.items)?.[k]
+                                        ?.id
+                                    ]?.name ||
+                                    "#" + (+k + 1),
+                                ) +
                                   " " +
                                   String(v)}
                               </p>

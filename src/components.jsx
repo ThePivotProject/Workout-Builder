@@ -164,7 +164,7 @@ export function Field({
     <label>
       {label}
       {options ? (
-        <select value={value} onChange={change}>
+        <select value={value} onChange={change} {...props}>
           {options.map((x) => (
             <option key={x} value={x}>
               {x || emptyLabel}
@@ -585,7 +585,7 @@ export function Detail({ e, level = 1, athlete = false, item }) {
               </button>
             ))}
           </div>
-          <h3>{[e.easy, e.name, e.hard][v]}</h3>
+          <h3>How to do it</h3>
           <ol>
             <li>{e.start}</li>
             <li>{[e.easy, e.action, e.hard][v]}</li>

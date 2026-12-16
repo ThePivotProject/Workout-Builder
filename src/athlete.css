@@ -341,3 +341,11 @@
   .ath-home .tiles svg:first-child { width: 20px; height: 20px; }
   .ath-home .tiles svg:last-child { width: 16px; right: 7px; }
 }
+
+.ath-agenda { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:8px; margin-bottom:8px; }
+.ath-agenda section { padding:10px 12px; background:#17171a; border-left:3px solid var(--accent); }
+.ath-agenda h2 { font-size:24px; margin:0 0 4px; }
+.ath-agenda h3 { font:600 12px Inter,sans-serif; color:#ffab75; margin:8px 0 3px; }
+.ath-agenda p { margin:4px 0; }
+.ath-agenda .agenda-session { display:grid; text-align:left; width:100%; padding:7px 10px; gap:2px; }
+.agenda-session span {font-size:12px;}
