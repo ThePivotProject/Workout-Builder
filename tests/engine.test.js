@@ -63,6 +63,10 @@ test("age, level, role, location, restricted equipment and time matrix", () => {
               gear: [],
               exclude: ["hip"],
             };
+            if (["Basketball", "Volleyball"].includes(sport) && age < 12) {
+              assert.throws(() => workout(p));
+              continue;
+            }
             const a = workout(p);
             assert.equal(issue(a, p), "");
             assert.ok(total(a) <= minutes * 60);

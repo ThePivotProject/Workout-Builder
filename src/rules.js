@@ -1,3 +1,4 @@
+import { courtSports } from "./training-tags.js";
 import { distanceFor } from "./diamond.js";
 import { byId, levels } from "./library.js";
 export const gentle = (p) =>
@@ -8,6 +9,7 @@ export const gentle = (p) =>
 export function eligible(e, p) {
   return (
     p.ready !== "Pain or injury" &&
+    (!courtSports.includes(p.sport) || p.age >= 12) &&
     p.age >= e.age &&
     p.age <= 18 &&
     levels.indexOf(p.experience) >= levels.indexOf(e.difficulty) &&

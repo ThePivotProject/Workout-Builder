@@ -1,6 +1,7 @@
 import { locationOf } from "./diamond";
 import { byId } from "./library";
 import { homeOption } from "./rules";
+import { QuickPublish } from "./quick-publish";
 import { TeamAssignment } from "./team-assignment";
 import { PerformanceCircuit } from "./performance-circuit";
 import { Assessment } from "./assessment";
@@ -8,6 +9,8 @@ import { Blocks } from "./blocks";
 import { Corner } from "./corner";
 import { SpeedShelf } from "./shelf";
 import { Live } from "./live";
+import { courtSports } from "./training-tags";
+import { AdultDaily } from "./adult-daily";
 import { TV } from "./screen";
 import { Ratings } from "./ratings";
 import { today } from "./dates";
@@ -127,6 +130,9 @@ function App({ preview, exit }) {
         <p>Choose how you use The GRIT to open your account.</p>
         <a className="role-link hot" href="./?coach">
           Coach sign in
+        </a>
+        <a className="role-link" href="./?adult">
+          Adult / Parent Daily Workout
         </a>
         <a className="role-link" href="./?family">
           Athlete & family sign in
@@ -578,6 +584,7 @@ function App({ preview, exit }) {
           )}
           {popup === "profile" && (
             <div className="menu">
+              <a href="./?adult">Adult / Parent Daily Workout</a>
               <h2>{athlete ? "Athlete" : "Coach"}</h2>
               {link(15)}
               {!athlete && (
@@ -669,39 +676,56 @@ function App({ preview, exit }) {
                   onChange={(e) => schedule(e.target.value)}
                 />
               </label>
-              {!selectedAthlete && (
-                <TeamAssignment
-                  {...{ plan, startDate, people, store, notify }}
+              {db && (
+                <QuickPublish
+                  {...{ plan, startDate, people, selectedAthlete }}
+                  done={async (n) => {
+                    store(await load());
+                    open(null);
+                    notify(
+                      "Published to " +
+                        n +
+                        (n === 1 ? " athlete" : " athletes"),
+                    );
+                  }}
                 />
               )}
+              {!selectedAthlete &&
+                !(db && courtSports.includes(plan.p.sport)) && (
+                  <TeamAssignment
+                    {...{ plan, startDate, people, store, notify }}
+                  />
+                )}
               {!people.length && "No athletes linked."}
-              <Deck label="Roster" size={4} jump>
-                {people
-                  .filter(
-                    ({ id }) => !selectedAthlete || id === selectedAthlete,
-                  )
-                  .map(({ id, name, review }) => (
-                    <button
-                      key={id}
-                      disabled={!startDate}
-                      onClick={() =>
-                        (!db ||
-                          confirm(
-                            "Confirm assignment and all notes for " +
-                              name +
-                              "?",
-                          )) &&
-                        persist("assignments", {
-                          id: crypto.randomUUID(),
-                          athlete: id,
-                          body: { ...plan, startDate },
-                        })
-                      }
-                    >
-                      Approve for {name} {review && " · " + review}
-                    </button>
-                  ))}
-              </Deck>
+              {!(db && courtSports.includes(plan.p.sport)) && (
+                <Deck label="Roster" size={4} jump>
+                  {people
+                    .filter(
+                      ({ id }) => !selectedAthlete || id === selectedAthlete,
+                    )
+                    .map(({ id, name, review }) => (
+                      <button
+                        key={id}
+                        disabled={!startDate}
+                        onClick={() =>
+                          (!db ||
+                            confirm(
+                              "Confirm assignment and all notes for " +
+                                name +
+                                "?",
+                            )) &&
+                          persist("assignments", {
+                            id: crypto.randomUUID(),
+                            athlete: id,
+                            body: { ...plan, startDate },
+                          })
+                        }
+                      >
+                        Approve for {name} {review && " · " + review}
+                      </button>
+                    ))}
+                </Deck>
+              )}
             </>
           )}
         </Modal>
@@ -715,6 +739,8 @@ createRoot(document.getElementById("root")).render(
     {new URLSearchParams(location.search).has("tv") ||
     new URLSearchParams(location.search).has("demoTV") ? (
       <TV />
+    ) : new URLSearchParams(location.search).has("adult") ? (
+      <AdultDaily />
     ) : (
       <App />
     )}

@@ -112,3 +112,11 @@ Apply `supabase/challenge.sql` after `assessment.sql` on private deployments. Th
 Command Center → Today shows imported GRIT appointments in Eastern time. Pick a date or open a matched athlete. The athlete home screen shows the next linked visit. Calendar entries are a private snapshot. Later Google Calendar edits require another import. Unmatched titles stay coach-only. Apply supabase/assessment.sql after corner.sql.
 
 Open **GRIT Performance Circuit** from the coach menu. Use Timer for the seven phases, Stations for exercise prescriptions, Gym setup for the annotated photos, and Challenge to save five ratings to an athlete’s performance history. Gym presentation enlarges the timer on the current display. Apply `supabase/circuit.sql` after `camera-metrics.sql` when setting up a database. Run `BASE_URL=http://localhost:3073/ node tests/circuit.mjs` against a served production build to exercise the coach and athlete demo paths.
+
+### Court programs, daily fitness and Gym TV
+
+Basketball and Volleyball are available in the workout and program builders for ages 12–18. Choose a sport and age on the first step and use Quick generate, or continue to adjust equipment, schedule and readiness. The adult daily session opens at `?adult`. It uses the facility's Eastern calendar date and the embedded bodyweight library.
+
+For filtered coach publishing, apply `supabase/training-publications.sql` once to the dedicated Workout-Builder database after the existing private roster, profile and team setup. In Approve & assign, use Maintain roster sport and age to confirm each athlete's sports and birth date. Review the recipients and publish. The same athlete dashboard reads the assignment snapshot. Existing challenge teams 1 and 2 are available. Print / PDF is under workout Actions.
+
+Launch Gym TV from a session or adult daily workout. Use Fullscreen on the HDMI-connected browser and Start to enable interval audio. Rep stations have an adjustable time allowance. Pausing, skipping or finishing a timer does not mark an athlete's workout complete. The paired receiver can also display coaching cues from the embedded library. Approved exercise images use the existing media manifest.

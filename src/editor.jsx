@@ -1,5 +1,6 @@
 import { mixedSpace, prescriptionText } from "./pillars";
 import { locationOf, distanceFor } from "./diamond";
+import { GymTV } from "./gym-tv";
 import { Guided } from "./guided";
 import { Deck } from "./deck";
 import React, { useState } from "react";
@@ -45,6 +46,7 @@ export function Editor({
   previous,
   checkpoint,
 }) {
+  const [tv, launchTV] = useState(false);
   const [guided, guide] = useState(false);
   const [panel, tab] = useState(athlete ? "Session" : "Training");
   const [position, seek] = useState(0);
@@ -108,9 +110,16 @@ export function Editor({
       </button>
     );
   }
+  if (tv) return <GymTV items={items} close={() => launchTV(false)} />;
   return (
     <>
       <div className="screen">
+        <button
+          disabled={!items.length || !!warn || (athlete && blocked)}
+          onClick={() => launchTV(true)}
+        >
+          Launch Gym TV
+        </button>
         <div className="tabs">
           {[
             ...(plan.program ? ["Schedule"] : []),
@@ -371,7 +380,7 @@ export function Editor({
               <p>Check readiness under Session before training.</p>
             )}
             {!items.length && <p>Add an exercise to begin.</p>}
-            {compact ? (
+            {athlete && blocked ? null : compact ? (
               <Deck label="Phase" className="overview" jump>
                 {items
                   .reduce((groups, x, j) => {

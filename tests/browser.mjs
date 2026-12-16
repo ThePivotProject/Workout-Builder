@@ -34,7 +34,7 @@ try {
   await click("Continue");
   await click("Generate workout");
   await click("Full workout preview");
-  const fullList = page.locator(".full-workout-preview li");
+  const fullList = page.locator(".full-workout-preview .preview-cards article");
   assert.ok((await fullList.count()) > 1);
   assert.ok(await fullList.first().innerText());
   await click("Edit exercise by exercise");
@@ -44,8 +44,8 @@ try {
   await click("Remove");
   assert.equal(await page.locator(".paging select option").count(), n - 1);
   await click("Add exercise");
-  await page.getByLabel("Search exercises").fill("Bodyweight squat");
-  await click("Add Bodyweight squat");
+  await page.getByLabel("Search exercises").fill("Split squat");
+  await click("Add Split squat");
   assert.equal(await page.locator(".paging select option").count(), n);
   await click("Move down");
   await click("Swap");
