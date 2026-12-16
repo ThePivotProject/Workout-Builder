@@ -205,8 +205,8 @@
       "status": "missing"
     },
     "glute-bridge": {
-      "start": "review/bridge0.webp",
-      "finish": "review/bridge1.webp",
+      "start": "review/glute-bridge-start.webp",
+      "finish": "review/glute-bridge-finish.webp",
       "source": "OpenAI ImageGen · generated for Workout Builder",
       "rights": "Generated output, withheld for technique review",
       "status": "pending"
@@ -219,11 +219,11 @@
       "status": "missing"
     },
     "monster-walk": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/monster-walk-start.webp",
+      "finish": "review/monster-walk-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "heel-flick": {
       "start": null,
@@ -289,11 +289,11 @@
       "status": "missing"
     },
     "band-pull-apart": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/band-pull-apart-start.webp",
+      "finish": "review/band-pull-apart-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "step-jack": {
       "start": null,
@@ -303,46 +303,46 @@
       "status": "missing"
     },
     "dead-bug": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/dead-bug-start.webp",
+      "finish": "review/dead-bug-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "bird-dog": {
-      "start": "review/bird0.webp",
-      "finish": "review/bird1.webp",
+      "start": "review/bird-dog-start.webp",
+      "finish": "review/bird-dog-finish.webp",
       "source": "OpenAI ImageGen · generated for Workout Builder",
       "rights": "Generated output, withheld for technique review",
       "status": "pending"
     },
     "forearm-plank": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/forearm-plank-start.webp",
+      "finish": "review/forearm-plank-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "side-plank": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/side-plank-start.webp",
+      "finish": "review/side-plank-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "bear-hover": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/bear-hover-start.webp",
+      "finish": "review/bear-hover-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "shoulder-taps": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/shoulder-taps-start.webp",
+      "finish": "review/shoulder-taps-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "clock-reach": {
       "start": null,
@@ -352,11 +352,11 @@
       "status": "missing"
     },
     "airplane-hold": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/airplane-hold-start.webp",
+      "finish": "review/airplane-hold-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "tandem-walk": {
       "start": null,
@@ -380,18 +380,18 @@
       "status": "missing"
     },
     "pallof-press": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/pallof-press-start.webp",
+      "finish": "review/pallof-press-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "bridge-march": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/bridge-march-start.webp",
+      "finish": "review/bridge-march-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "prone-y-hold": {
       "start": null,
@@ -429,11 +429,11 @@
       "status": "missing"
     },
     "fire-hydrant": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/fire-hydrant-start.webp",
+      "finish": "review/fire-hydrant-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "seated-balance": {
       "start": null,
@@ -443,116 +443,116 @@
       "status": "missing"
     },
     "bodyweight-squat": {
-      "start": "review/demo0.webp",
-      "finish": "review/demo1.webp",
+      "start": "review/bodyweight-squat-start.webp",
+      "finish": "review/bodyweight-squat-finish.webp",
       "source": "OpenAI ImageGen · generated for Workout Builder",
       "rights": "Generated output, withheld for technique review",
       "status": "pending"
     },
     "push-up": {
-      "start": "review/demo2.webp",
-      "finish": "review/demo3.webp",
+      "start": "review/push-up-start.webp",
+      "finish": "review/push-up-finish.webp",
       "source": "OpenAI ImageGen · generated for Workout Builder",
       "rights": "Generated output, withheld for technique review",
       "status": "pending"
     },
     "single-leg-rdl": {
-      "start": "review/hinge0.webp",
-      "finish": "review/hinge1.webp",
+      "start": "review/single-leg-rdl-start.webp",
+      "finish": "review/single-leg-rdl-finish.webp",
       "source": "OpenAI ImageGen · generated for Workout Builder",
       "rights": "Generated output, withheld for technique review",
       "status": "pending"
     },
     "romanian-deadlift": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/romanian-deadlift-start.webp",
+      "finish": "review/romanian-deadlift-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "goblet-squat": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/goblet-squat-start.webp",
+      "finish": "review/goblet-squat-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "split-squat": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/split-squat-start.webp",
+      "finish": "review/split-squat-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "walking-lunge": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/walking-lunge-start.webp",
+      "finish": "review/walking-lunge-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "side-lunge": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/side-lunge-start.webp",
+      "finish": "review/side-lunge-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "step-up": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/step-up-start.webp",
+      "finish": "review/step-up-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "lateral-step-down": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/lateral-step-down-start.webp",
+      "finish": "review/lateral-step-down-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "single-leg-bridge": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/single-leg-bridge-start.webp",
+      "finish": "review/single-leg-bridge-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "hamstring-walkout": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/hamstring-walkout-start.webp",
+      "finish": "review/hamstring-walkout-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "hip-abduction": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/hip-abduction-start.webp",
+      "finish": "review/hip-abduction-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "adductor-lift": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/adductor-lift-start.webp",
+      "finish": "review/adductor-lift-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "calf-raise": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/calf-raise-start.webp",
+      "finish": "review/calf-raise-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "tibialis-raise": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/tibialis-raise-start.webp",
+      "finish": "review/tibialis-raise-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "bent-knee-soleus-raise": {
       "start": null,
@@ -562,25 +562,25 @@
       "status": "missing"
     },
     "wall-sit": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/wall-sit-start.webp",
+      "finish": "review/wall-sit-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "bent-over-row": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/bent-over-row-start.webp",
+      "finish": "review/bent-over-row-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "seated-band-row": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/seated-band-row-start.webp",
+      "finish": "review/seated-band-row-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "prone-swimmer": {
       "start": null,
@@ -590,18 +590,18 @@
       "status": "missing"
     },
     "reverse-fly": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/reverse-fly-start.webp",
+      "finish": "review/reverse-fly-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "floor-press": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/floor-press-start.webp",
+      "finish": "review/floor-press-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "wall-push-off": {
       "start": null,
@@ -611,67 +611,67 @@
       "status": "missing"
     },
     "half-kneeling-press": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/half-kneeling-press-start.webp",
+      "finish": "review/half-kneeling-press-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "scaption": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/scaption-start.webp",
+      "finish": "review/scaption-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "hammer-curl": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/hammer-curl-start.webp",
+      "finish": "review/hammer-curl-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "band-pressdown": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/band-pressdown-start.webp",
+      "finish": "review/band-pressdown-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "bear-crawl": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/bear-crawl-start.webp",
+      "finish": "review/bear-crawl-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "farmer-carry": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/farmer-carry-start.webp",
+      "finish": "review/farmer-carry-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "band-chop": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/band-chop-start.webp",
+      "finish": "review/band-chop-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "sumo-deadlift": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/sumo-deadlift-start.webp",
+      "finish": "review/sumo-deadlift-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "donkey-kick": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/donkey-kick-start.webp",
+      "finish": "review/donkey-kick-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "reverse-curl": {
       "start": null,
@@ -702,32 +702,32 @@
       "status": "missing"
     },
     "drop-landing": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/drop-landing-start.webp",
+      "finish": "review/drop-landing-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "pogo-hops": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/pogo-hops-start.webp",
+      "finish": "review/pogo-hops-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "squat-jump": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/squat-jump-start.webp",
+      "finish": "review/squat-jump-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "broad-jump": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/broad-jump-start.webp",
+      "finish": "review/broad-jump-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "quarter-turn-jump": {
       "start": null,
@@ -751,11 +751,11 @@
       "status": "missing"
     },
     "skater-bound": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/skater-bound-start.webp",
+      "finish": "review/skater-bound-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "diagonal-bound": {
       "start": null,
@@ -821,11 +821,11 @@
       "status": "missing"
     },
     "side-toss": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/side-toss-start.webp",
+      "finish": "review/side-toss-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "kneeling-shot-put": {
       "start": null,
@@ -1388,11 +1388,11 @@
       "status": "missing"
     },
     "barbell-romanian-deadlift": {
-      "start": null,
-      "finish": null,
-      "source": null,
-      "rights": null,
-      "status": "missing"
+      "start": "review/barbell-romanian-deadlift-start.webp",
+      "finish": "review/barbell-romanian-deadlift-finish.webp",
+      "source": "OpenAI ImageGen · generated for Workout Builder",
+      "rights": "Generated output, withheld for technique review",
+      "status": "pending"
     },
     "tee-contact-drill": {
       "start": null,

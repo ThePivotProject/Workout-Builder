@@ -19,7 +19,7 @@
 
 ## Before production
 
-- Five generated pairs await independent review. 175 pairs are missing. Zero instructional pairs are approved. See asset-manifest.json. Editorial photos are for navigation only.
+- Batch 01 packages 50 Strength & Gym-Based Training pairs (100 individual WebP photographs) for independent review. The other 136 catalog exercises have no instructional pair. Zero instructional pairs are approved. See asset-manifest.json. Editorial photos are for navigation only.
 - Have a qualified youth coach review drill mechanics, metadata, equipment, doses, schedule rules and contraindications. Some movements share setup or safety guidance. Schedule suggestions do not measure outside workloads. The client readiness workflow is not medical clearance.
 - Verify real authentication, access revocation and session expiry. Add server-side plan and report validation, enforce holds beyond the UI, harden draft recovery and concurrent edits, and define consent, retention, deletion and audit procedures for minors. Local demo data is neither private nor synchronized.
 - Assignments share the entire plan including notes. No private note partition, public sharing link, JSON import, cloud migration of legacy saves or automatic publishing. Export PDF for offline sharing. Approval creates a new snapshot and does not recall older assignments.
@@ -43,7 +43,7 @@ Separate ?coach and ?family routes use the standalone Supabase project. The defa
 
 Verified coaches can open a scoped snapshot without pairing a device. The family profile is stored separately from coach plans. Approval now includes a date, and the athlete schedule prioritizes sessions due today. Guided mode supports explicit confirmation, work and rest timers, movement responses and a report summary. The server receives the check-in only after submission. Timer state is transient. Athlete preview cannot submit.
 
-Database tests use PGlite. Browser tests use fictional data and simulated authentication. Live family pairing and guardian consent remain unverified. The five candidate demonstration pairs still require technique review. Guided mode uses the same approved-only photo gate as exercise details.
+Database tests use PGlite. Browser tests use fictional data and simulated authentication. Live family pairing and guardian consent remain unverified. The 50 Batch 01 candidate pairs await technique review. Guided mode uses the same approved-only photo gate as exercise details.
 
 ### GRIT Live pilot
 
