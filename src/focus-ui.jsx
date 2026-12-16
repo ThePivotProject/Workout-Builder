@@ -567,6 +567,7 @@ export function FocusToday({ target = null, showBoard = true }) {
     [message, say] = useState(""),
     [busy, wait] = useState(false),
     [selected, select] = useState(""),
+    [pendingGoal, setPendingGoal] = useState(""),
     [extend, expand] = useState(false),
     [board, toggleBoard] = useState(false);
   const seq = useRef(0);
@@ -652,82 +653,32 @@ export function FocusToday({ target = null, showBoard = true }) {
           {!todays.length && !data.hold && (
             <div className="focus-daily">
               <GoalPicker
-                disabled={busy || !options.sport || !options.ageDivision}
-                onChange={(primaryGoal) =>
-                  act(async () => {
-                    await publishFocus(
-                      "daily",
-                      makeProgram({
-                        ...options,
-                        primaryGoal,
-                        startDate: day,
-                        weeks: 1,
-                        days: 1,
-                      }),
-                      { target },
-                    );
-                    select(day);
-                  })
-                }
+                disabled={busy}
+                value={pendingGoal}
+                onChange={(primaryGoal) => {
+                  setPendingGoal(primaryGoal);
+                  if (options.sport && options.ageDivision) {
+                    act(async () => {
+                      await publishFocus("daily", makeProgram({
+                        ...options, primaryGoal, startDate: day, weeks: 1, days: 1,
+                      }), { target });
+                      select(day);
+                    });
+                  }
+                }}
               />
-              <Settings options={options} set={configure} />
+              {(!options.sport || !options.ageDivision) && (
+                <Settings options={options} set={configure} />
+              )}
+              {pendingGoal && options.sport && options.ageDivision && !todays.length && (
+                <button className="hot" disabled={busy} onClick={() => act(async () => {
+                  await publishFocus("daily", makeProgram({
+                    ...options, primaryGoal: pendingGoal, startDate: day, weeks: 1, days: 1,
+                  }), { target });
+                  select(day);
+                })}>Start today's workout</button>
+              )}
             </div>
-          )}
-          <h3>This week</h3>
-          <div className="focus-week">
-            {Array.from({ length: 7 }, (_, i) => {
-              const date = shiftDay(monday, i),
-                rows = data.rows.filter((r) => r.date === date);
-              return (
-                <button
-                  key={date}
-                  aria-pressed={chosen === date}
-                  onClick={() => select(date)}
-                >
-                  <b>
-                    {new Date(date + "T12:00:00").toLocaleDateString(
-                      undefined,
-                      { weekday: "short", day: "numeric" },
-                    )}
-                  </b>
-                  <small>
-                    {rows.some((r) => r.source === "coach")
-                      ? "Coach"
-                      : rows.length
-                        ? "Auto"
-                        : "—"}
-                  </small>
-                </button>
-              );
-            })}
-          </div>
-          {chosen !== day && (
-            <div>
-              {data.rows
-                .filter((r) => r.date === chosen)
-                .map((r) => (
-                  <p key={r.id + r.index}>
-                    {r.name} · {locationOf(r.session)} ·{" "}
-                    {r.complete
-                      ? "Completed"
-                      : r.source === "coach"
-                        ? "Coach-assigned"
-                        : "Auto-generated"}
-                  </p>
-                ))}
-            </div>
-          )}
-          {data.history?.length > 0 && (
-            <details>
-              <summary>Completed workouts</summary>
-              <ul>
-                {data.history.map((h) => (
-                  <li key={h.assignment + ":" + h.session_index}>
-                    {h.date} · {h.name}
-                  </li>
-                ))}
-              </ul>
-            </details>
           )}
           {todays.map((row) => (
             <React.Fragment key={row.id + row.index}>
@@ -785,6 +736,63 @@ export function FocusToday({ target = null, showBoard = true }) {
               )}
             </React.Fragment>
           ))}
+          <h3>This week</h3>
+          <div className="focus-week">
+            {Array.from({ length: 7 }, (_, i) => {
+              const date = shiftDay(monday, i),
+                rows = data.rows.filter((r) => r.date === date);
+              return (
+                <button
+                  key={date}
+                  aria-pressed={chosen === date}
+                  onClick={() => select(date)}
+                >
+                  <b>
+                    {new Date(date + "T12:00:00").toLocaleDateString(
+                      undefined,
+                      { weekday: "short", day: "numeric" },
+                    )}
+                  </b>
+                  <small>
+                    {rows.some((r) => r.source === "coach")
+                      ? "Coach"
+                      : rows.length
+                        ? "Auto"
+                        : "—"}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+          {chosen !== day && (
+            <div>
+              {data.rows
+                .filter((r) => r.date === chosen)
+                .map((r) => (
+                  <p key={r.id + r.index}>
+                    {r.name} · {locationOf(r.session)} ·{" "}
+                    {r.complete
+                      ? "Completed"
+                      : r.source === "coach"
+                        ? "Coach-assigned"
+                        : "Auto-generated"}
+                  </p>
+                ))}
+            </div>
+          )}
+          {data.history?.length > 0 && (
+            <details>
+              <summary>Completed workouts</summary>
+              <ul>
+                {data.history.map((h) => (
+                  <li key={h.assignment + ":" + h.session_index}>
+                    {h.date} · {h.name}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
         </>
       )}
     </div>

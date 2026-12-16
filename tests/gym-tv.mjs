@@ -27,6 +27,7 @@ try {
   );
   await page.clock.install();
   await page.goto(base + "/?demo");
+  await page.getByRole("button", { name: "Launch Live Gym TV", exact: true }).click();
   const btn = (name) => page.getByRole("button", { name, exact: true });
   await page.getByLabel("Demo athlete", { exact: true }).check();
   await page

@@ -38,18 +38,18 @@ import { initial } from "./workout";
 import { build } from "./program";
 import { prescription, eligible } from "./rules";
 import { Login, Roster } from "./access";
-import { identity, db, privateMode, family, signOut, chooseRole } from "./auth";
+import { identity, db, privateMode, family, signOut, hasFamilySession, clearFamilySession } from "./auth";
 import { load, write } from "./storage";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/inter/latin-500.css";
 import "./style.css";
-function App({ preview, exit }) {
+function App({ preview, exit, restoredCoach = false }) {
   const [startDate, schedule] = useState(today);
   const [view, showView] = useState(null);
   const athleteDemo =
     !db && new URLSearchParams(location.search).has("athlete");
   const [page, route] = useState(
-      preview ? preview.page || 8 : athleteDemo ? 8 : 18,
+      preview ? preview.page || 8 : athleteDemo ? 8 : 0,
     ),
     [user, login] = useState(),
     [data, store] = useState(preview?.data),
@@ -116,12 +116,46 @@ function App({ preview, exit }) {
     }
   }
   useEffect(() => {
-    if (!preview && !privateMode && !chooseRole)
+    if (!preview && (restoredCoach || !privateMode))
       run(async () => {
-        login(await identity());
+        login(restoredCoach ? { kind: "coach" } : await identity());
         store(await load());
       });
   }, []);
+  useEffect(() => {
+    if (!db || !family || preview || !hasFamilySession()) return;
+    let active = true;
+    load().then((snapshot) => {
+      if (active) { login({ kind: "athlete" }); store(snapshot); route(8); }
+    }).catch(() => { if (active) clearFamilySession(); });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    if (!db || !privateMode || family || preview || restoredCoach) return;
+    let active = true;
+    db.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session || !active) return;
+      try {
+        const snapshot = await load();
+        if (active) { login({ kind: "coach" }); store(snapshot); route(0); }
+      } catch (error) {
+        if (active) notify(error.message);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    if (!db || family || !data || page !== 0 || preview) return;
+    let active = true;
+    const refresh = () => {
+      if (!document.hidden) load().then((snapshot) => {
+        if (active) store(snapshot);
+      }).catch((error) => { if (active) notify(error.message); });
+    };
+    const timer = setInterval(refresh, 7000);
+    window.addEventListener("focus", refresh);
+    return () => { active = false; clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, [!!data, page, preview]);
   useEffect(() => {
     const t = setTimeout(() => notify(""), 4500);
     return () => clearTimeout(t);
@@ -132,23 +166,6 @@ function App({ preview, exit }) {
     </button>
   );
   if (view) return <App preview={view} exit={() => showView(null)} />;
-  if (chooseRole)
-    return (
-      <main className="role-choice">
-        <img src="./grit.webp" alt="The GRIT" width="150" />
-        <h1>Welcome to The GRIT</h1>
-        <p>Choose how you use The GRIT to open your account.</p>
-        <a className="role-link hot" href="./?coach">
-          Coach sign in
-        </a>
-        <a className="role-link" href="./?account">
-          Athlete & family sign in
-        </a>
-        <p>
-          <a href="./?family">Already paired? Use your PIN</a>
-        </p>
-      </main>
-    );
   if (!data)
     return privateMode ? (
       <Login
@@ -156,7 +173,7 @@ function App({ preview, exit }) {
           const snapshot = await load();
           login(u);
           store(snapshot);
-          route(u.kind === "coach" ? 19 : 8);
+          route(u.kind === "coach" ? 0 : 8);
           if (
             u.kind === "coach" &&
             new URLSearchParams(location.search).has("athleteView")
@@ -283,7 +300,7 @@ function App({ preview, exit }) {
           {preview ? (
             <b className="viewName">Preview · {preview.name}</b>
           ) : (
-            <button className="logo" onClick={() => go(athlete ? 8 : 18)}>
+            <button className="logo" onClick={() => go(athlete ? 8 : 0)}>
               <img src="./grit.webp" alt="The GRIT · Home" />
             </button>
           )}
@@ -726,13 +743,18 @@ function App({ preview, exit }) {
     </>
   );
 }
+function Entry() {
+  const [workspace, setWorkspace] = useState("");
+  if (workspace) return <App restoredCoach={workspace === "coach"} />;
+  return <FamilyAccount onCoach={() => setWorkspace("coach")} onPaired={() => setWorkspace("athlete")} />;
+}
 createRoot(document.getElementById("root")).render(
   <Recovery>
     {new URLSearchParams(location.search).has("tv") ||
     new URLSearchParams(location.search).has("demoTV") ? (
       <TV />
     ) : (
-      accountMode ? <FamilyAccount/> : <App />
+      (accountMode || family) ? <Entry /> : <App />
     )}
   </Recovery>,
 );

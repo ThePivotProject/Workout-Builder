@@ -65,21 +65,20 @@ export function Home({ go, workWith, data, people }) {
   return (
     <div className="coach-home">
       <div className="section">
-        <h1>Coach home</h1>
+        <h1>Coach Today</h1>
         <i />
         <HomeScreen />
       </div>
       <div className="coach-home-actions">
-        <button className="hot" onClick={() => workWith()}>
-          Work with athlete <ArrowRight />
-        </button>
-        <button onClick={() => go(14)}>The GRIT Live</button>
+        <button className="hot" onClick={() => go(18)}>Launch Live Gym TV</button>
+        <button onClick={() => go(19)}>Generate &amp; assign a program</button>
+        <button onClick={() => go(1)}>Generate &amp; assign a workout</button>
       </div>
       <section className="coach-today">
         <div className="coach-today-heading">
           <div>
             <small>YOUR DAY AHEAD</small>
-            <h2>Today’s sessions</h2>
+            <h2>Today’s team activity</h2>
           </div>
           <button onClick={() => go(15)}>
             View all <ArrowRight />
@@ -117,12 +116,6 @@ export function Home({ go, workWith, data, people }) {
         <i />
       </div>
       <div className="coach-tools">
-        <button onClick={() => go(1)}>
-          Build a workout <ArrowRight />
-        </button>
-        <button onClick={() => go(19)}>
-          Build a program <ArrowRight />
-        </button>
         <button onClick={() => go(3)}>
           Exercise Library <ArrowRight />
         </button>
