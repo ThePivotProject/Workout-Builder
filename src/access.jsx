@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { db, coach, family, invite, identity, unlock, checked } from "./auth";
 import { Deck } from "./deck";
-export function Login({ start }) {
+export function Login({ start, pinMode = family, embedded = false, unlockPin = unlock }) {
   const [register, toggle] = useState(false),
     [pairing, setPairing] = useState(false),
     [busy, wait] = useState(false),
@@ -24,7 +24,7 @@ export function Login({ start }) {
         toggle(false);
       } else {
         let invitation = invite;
-        if (family && pairing && !invite) {
+        if (pinMode && pairing && !invite) {
           const entered = String(f.get("invitation") || "").trim();
           try {
             invitation = new URLSearchParams(
@@ -37,8 +37,8 @@ export function Login({ start }) {
             throw Error("Enter the private invitation link from your coach.");
         }
         await start(
-          await (family
-            ? unlock(password, invitation)
+          await (pinMode
+            ? unlockPin(password, invitation)
             : identity(email, password)),
         );
       }
@@ -49,11 +49,11 @@ export function Login({ start }) {
     }
   }
   return (
-    <main style={{ maxWidth: 460, paddingTop: 40 }}>
+    <div className={embedded ? "" : "focus-shell"}>
       <section>
-        <img src="./grit.webp" alt="The GRIT" width="130" />
+        {!embedded && <img src="./grit.webp" alt="The GRIT" width="130" />}
         <h3>
-          {family
+          {pinMode
             ? invite || pairing
               ? "Family setup"
               : "Family access"
@@ -61,12 +61,12 @@ export function Login({ start }) {
               ? "Activate coach account"
               : "Coach sign in"}
         </h3>
-        {family && <a href="?account">Sign in with email or team join code</a>}
+        {pinMode && !embedded && <a href="?account">Sign in with email or team join code</a>}
         {!db ? (
           <p>Private services are unavailable.</p>
         ) : (
           <form onSubmit={submit}>
-            {family ? (
+            {pinMode ? (
               <p>
                 {invite || pairing
                   ? "For the verified parent or guardian only. Use a private device. Setting a PIN replaces the previous device."
@@ -83,7 +83,7 @@ export function Login({ start }) {
                 />
               </label>
             )}
-            {family && pairing && !invite && (
+            {pinMode && pairing && !invite && (
               <label>
                 Private invitation link
                 <input
@@ -95,16 +95,16 @@ export function Login({ start }) {
               </label>
             )}
             <label>
-              {family ? "Six-digit PIN" : "Password"}
+              {pinMode ? "Six-digit PIN" : "Password"}
               <input
                 name="password"
                 required
                 type="password"
-                minLength={family ? 6 : 12}
-                pattern={family ? "[0-9]{6}" : undefined}
-                inputMode={family ? "numeric" : undefined}
+                minLength={pinMode ? 6 : 12}
+                pattern={pinMode ? "[0-9]{6}" : undefined}
+                inputMode={pinMode ? "numeric" : undefined}
                 autoComplete={
-                  family
+                  pinMode
                     ? "off"
                     : register
                       ? "new-password"
@@ -114,13 +114,13 @@ export function Login({ start }) {
             </label>
             {(register || invite || pairing) && (
               <label>
-                Confirm {family ? "PIN" : "password"}
+                Confirm {pinMode ? "PIN" : "password"}
                 <input
                   required
                   name="repeat"
                   type="password"
-                  inputMode={family ? "numeric" : undefined}
-                  autoComplete={family ? "off" : "new-password"}
+                  inputMode={pinMode ? "numeric" : undefined}
+                  autoComplete={pinMode ? "off" : "new-password"}
                 />
               </label>
             )}
@@ -144,7 +144,7 @@ export function Login({ start }) {
                     ? "Set PIN"
                     : "Sign in"}
             </button>
-            {!family && (
+            {!pinMode && (
               <p>
                 <button
                   type="button"
@@ -157,7 +157,7 @@ export function Login({ start }) {
                 </button>
               </p>
             )}
-            {family && !invite && (
+            {pinMode && !invite && (
               <p>
                 <button
                   type="button"
@@ -173,9 +173,9 @@ export function Login({ start }) {
             <p role="status">{message}</p>
           </form>
         )}
-        <a href="./">Choose another sign-in</a>
+        {!embedded && <a href="./">Choose another sign-in</a>}
       </section>
-    </main>
+    </div>
   );
 }
 export function Roster({ people, refresh }) {

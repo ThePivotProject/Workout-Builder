@@ -540,6 +540,8 @@ export function Athlete({
         day={today(now)}
         open={(row) => launch(row.assignment, row.index)}
       />}
+      <details className="ath-more" open={!live || preview || undefined}>
+        <summary>More athlete tools</summary>
       <section className="ath-banner athlete-card">
         <div className="ath-card-top">
           <button
@@ -864,6 +866,7 @@ export function Athlete({
           <button onClick={() => setHomeTab("Explore")}>Back to home</button>
         </section>
       )}
+      </details>
     </div>
   );
 }

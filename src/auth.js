@@ -1,23 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_KEY: key } = import.meta.env;
 const params = new URLSearchParams(location.search);
-export const accountMode = params.has("account");
-const demo = params.has("demo");
-export const chooseRole =
-  !!url &&
-  !!key &&
-  !demo && !accountMode &&
-  !params.has("coach") &&
-  !params.has("family") &&
-  !params.has("athlete") &&
-  !params.has("tv");
-export const family =
+const demo = params.has("demo") || params.has("demoTV");
+export const accountMode = params.has("account") ||
+  (!!url && !!key && !demo && !params.has("family") &&
+    !params.has("athlete") && !params.has("tv"));
+export let family =
   params.has("family") || (!!url && !!key && !demo && params.has("athlete"));
-export const privateMode = family || params.has("coach");
-export const db =
+export let privateMode = family || params.has("coach");
+export let db =
   (privateMode || accountMode || params.has("tv")) && url && key
     ? createClient(url, key, {
-        auth: accountMode ? {storageKey:"grit-household-auth",persistSession:true,detectSessionInUrl:true,flowType:"pkce"} : { persistSession: false, detectSessionInUrl: false },
+        auth: family || params.has("tv") ? { persistSession: false, detectSessionInUrl: false } : { storageKey: "grit-household-auth", persistSession: true, detectSessionInUrl: true, flowType: "pkce" },
       })
     : null;
 export function checked({ data, error }) {
@@ -32,18 +26,19 @@ export async function identity(email, password) {
 export async function coach(op, target = null, payload = null) {
   return checked(await db.rpc("grit_coach", { op, target, payload }));
 }
-let session;
+const familySessionKey = "grit-family-session-v1";
+let session = family ? localStorage.getItem(familySessionKey) : null;
 const deviceKey = "grit-family-device-v1";
 export const invite = family
   ? new URLSearchParams(location.hash.slice(1)).get("invite")
   : null;
 if (invite) history.replaceState(null, "", location.pathname + "?family");
-export async function unlock(pin, invitation = invite) {
+export async function unlock(pin, invitation = invite, client = db) {
   const credential = invitation || localStorage.getItem(deviceKey);
   if (!credential)
     throw Error("Open the private link from your coach on this device first.");
   const result = checked(
-    await db.rpc("grit_family", {
+    await client.rpc("grit_family", {
       op: invitation ? "claim" : "login",
       credential,
       code: pin,
@@ -57,8 +52,43 @@ export async function unlock(pin, invitation = invite) {
     );
   if (result.device) localStorage.setItem(deviceKey, result.device);
   session = result.session;
+  localStorage.setItem(familySessionKey, session);
   return { kind: "athlete" };
 }
+export async function startPairedSession(pin, invitation) {
+  const client = createClient(url, key, {
+    auth: { persistSession: false, detectSessionInUrl: false },
+  });
+  const result = await unlock(pin, invitation, client);
+  db = client;
+  family = true;
+  privateMode = true;
+  history.replaceState(null, "", location.pathname + "?family");
+  return result;
+}
+export async function restorePairedSession() {
+  const stored = localStorage.getItem(familySessionKey);
+  if (!stored || !url || !key) return false;
+  const client = createClient(url, key, {
+    auth: { persistSession: false, detectSessionInUrl: false },
+  });
+  const result = checked(await client.rpc("grit_family", { op: "load", credential: stored }));
+  if (!result) {
+    localStorage.removeItem(familySessionKey);
+    return false;
+  }
+  session = stored;
+  db = client;
+  family = true;
+  privateMode = true;
+  history.replaceState(null, "", location.pathname + "?family");
+  return true;
+}
+export function clearFamilySession() {
+  session = null;
+  localStorage.removeItem(familySessionKey);
+}
+export function hasFamilySession() { return !!session; }
 export async function household(op, payload = null) {
   const result = checked(
     await db.rpc("grit_family", { op, credential: session, payload }),
@@ -74,6 +104,7 @@ export async function signOut() {
     if (family) await household("logout");
     else await db.auth.signOut();
   } finally {
+    if (family) clearFamilySession();
     location.reload();
   }
 }

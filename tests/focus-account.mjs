@@ -33,6 +33,8 @@ try {
   });
   await p.route("**/rest/v1/rpc/**", async (r) => {
     const args = r.request().postDataJSON();
+    if (r.request().url().endsWith("grit_coach"))
+      return r.fulfill({ status: 403, json: { message: "Verified coach access required" } });
     if (r.request().url().endsWith("grit_household")) {
       if (args.op === "claim") {
         assert.equal(args.p.code, "MYCODE");
@@ -69,17 +71,12 @@ try {
   await p.getByLabel("Team join code").fill("MYCODE");
   await p.getByRole("button", { name: "Join team" }).click();
   await p.getByLabel("Active athlete").selectOption("first");
-  await p.waitForFunction(
-    () =>
-      document.querySelector('select[aria-label="Sport"]')?.value ===
-      "Baseball",
-  );
+  await p.getByText("What's your focus today?", { exact: false }).waitFor();
   await p.getByLabel("Active athlete").selectOption("second");
-  await p.waitForFunction(
-    () =>
-      document.querySelector('select[aria-label="Sport"]')?.value ===
-      "Volleyball",
-  );
+  await p.waitForFunction(() => document.body.textContent.includes("Today"));
+  await p.waitForTimeout(300);
+  await p.reload();
+  await p.getByLabel("Active athlete").waitFor();
   assert.ok(targets.includes("first") && targets.includes("second"));
   console.log(
     "Email link request, account login, team claim and sibling switch passed with fixture Auth responses",

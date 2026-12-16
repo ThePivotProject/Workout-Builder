@@ -9,12 +9,12 @@ try {
   for (const path of ["grit.html", ""]) {
     await Promise.all(
       [
-        ["?coach", "Coach email"],
+        ["?coach", "Sign in to The GRIT"],
         ["?family", "Six-digit PIN"],
         ["?account", "Create account"],
-        ["", "Welcome to The GRIT"],
+        ["", "Sign in to The GRIT"],
         ["?athlete", "Six-digit PIN"],
-        ["?demo", "Generate 30-minute workout"],
+        ["?demo", "Coach Today"],
         ["?demo&athlete", "Athlete hub"],
       ].map(async ([route, expected]) => {
         const p = await b.newPage({

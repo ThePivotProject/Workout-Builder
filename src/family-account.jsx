@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { db, checked } from "./auth";
+import { db, checked, startPairedSession, restorePairedSession, family, invite } from "./auth";
+import { Login } from "./access";
 import { householdAction } from "./focus-data";
 import { FocusToday } from "./focus-ui";
-export function FamilyAccount() {
+export function FamilyAccount({ onCoach, onPaired }) {
   const [session, setSession] = useState(null),
     [ready, loaded] = useState(false),
+    [routing, setRouting] = useState(false),
+    [pinMode, setPinMode] = useState(family),
+    [checkingPaired, setCheckingPaired] = useState(true),
     [children, setChildren] = useState([]),
     [child, pick] = useState(""),
     [email, address] = useState(""),
@@ -26,6 +30,22 @@ export function FamilyAccount() {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    if (session || invite) {
+      setCheckingPaired(false);
+    } else {
+      restorePairedSession().then((restored) => {
+        if (active && restored) onPaired();
+      }).catch((error) => {
+        if (active) say(error.message);
+      }).finally(() => {
+        if (active) setCheckingPaired(false);
+      });
+    }
+    return () => { active = false; };
+  }, [ready, !!session]);
   async function claim() {
     const rows = await householdAction("claim", { code });
     if (rows.error) throw Error(rows.error);
@@ -41,6 +61,14 @@ export function FamilyAccount() {
     pick("");
     if (uid)
       (async () => {
+        setRouting(true);
+        const coach = await db.rpc("grit_coach", { op: "load" });
+        if (!coach.error && coach.data) {
+          if (alive) onCoach();
+          return null;
+        }
+        if (coach.error && !/Verified coach access required/.test(coach.error.message))
+          throw coach.error;
         const pending = sessionStorage.getItem("grit-pending-code");
         if (pending) {
           const linked = await householdAction("claim", { code: pending });
@@ -53,12 +81,13 @@ export function FamilyAccount() {
         return householdAction("children");
       })()
         .then((rows) => {
-          if (alive) {
+          if (alive && rows) {
             setChildren(rows);
             pick(rows[0]?.id || "");
           }
         })
-        .catch((e) => alive && say(e.message));
+        .catch((e) => alive && say(e.message))
+        .finally(() => { if (alive) setRouting(false); });
     return () => {
       alive = false;
     };
@@ -99,11 +128,17 @@ export function FamilyAccount() {
   return (
     <main className="focus-shell">
       <img width="120" src="./grit.webp" alt="The GRIT" />
-      <h1>Athlete &amp; family</h1>
+      <h1>{session ? "Your training" : "Sign in to The GRIT"}</h1>
       {!db ? (
         <p>Private services unavailable.</p>
-      ) : !ready ? (
+      ) : !ready || checkingPaired ? (
         <p>Checking your session…</p>
+      ) : !session && pinMode ? (
+        <>
+          <Login embedded pinMode unlockPin={startPairedSession} start={onPaired} />
+          {family ? <a href="?account">Use email sign in</a> :
+            <button type="button" onClick={() => setPinMode(false)}>Use email sign in</button>}
+        </>
       ) : !session ? (
         <form
           onSubmit={(e) => {
@@ -163,6 +198,8 @@ export function FamilyAccount() {
             {mode === "Email link" ? "Send sign-in link" : mode}
           </button>
         </form>
+      ) : routing ? (
+        <p>Opening your workspace…</p>
       ) : (
         <>
           {children.length > 0 && (
@@ -177,6 +214,7 @@ export function FamilyAccount() {
               </select>
             </label>
           )}
+          {child && <FocusToday key={uid + child} target={child} />}
           <details key={children.length} open={!children.length || undefined}>
             <summary>Link an athlete</summary>
             <form
@@ -196,7 +234,6 @@ export function FamilyAccount() {
               <button disabled={busy}>Join team</button>
             </form>
           </details>
-          {child && <FocusToday key={uid + child} target={child} />}
           <button
             onClick={() =>
               act(async () => {
@@ -212,7 +249,7 @@ export function FamilyAccount() {
         </>
       )}
       <p role="status">{message}</p>
-      {!session && <a href="?family">Use paired-device PIN</a>}
+      {!session && !pinMode && <button type="button" onClick={() => setPinMode(true)}>Use paired-device PIN</button>}
     </main>
   );
 }
