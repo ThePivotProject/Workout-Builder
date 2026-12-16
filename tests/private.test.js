@@ -28,6 +28,7 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/camera-metrics.sql", "utf8") +
       readFileSync("supabase/circuit.sql", "utf8") +
       readFileSync("supabase/age-leaderboard.sql", "utf8") +
+      readFileSync("supabase/training-publications.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -433,6 +434,46 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     assert.deepEqual(rows[0].body.sessions, mixed.sessions);
     assert.equal(rows[0].body.startDate, mixed.startDate);
     assert.equal(rows[0].athlete, athlete);
+  }
+  {
+    const selector = { sport: "Basketball", min_age: 12, max_age: 14 };
+    const startDate = "2026-09-12";
+    const trainingPlan = {
+      startDate,
+      sessions: [{ items: [{ id: "dead-bug" }] }],
+    };
+    const batch = crypto.randomUUID();
+    const rosterSave = (athlete, sports, birth_date) =>
+      rpc(
+        "training_roster",
+        "save",
+        JSON.stringify({ athlete, sports, birth_date }),
+      );
+    const targets = () =>
+      rpc("workout_targets", JSON.stringify(selector), startDate);
+    const publishBatch = (ids) =>
+      rpc(
+        "publish_workout",
+        batch,
+        JSON.stringify(selector),
+        ids,
+        JSON.stringify(trainingPlan),
+      );
+    assert.equal((await targets()).unknown, 2);
+    await rosterSave(a, ["Basketball"], "2014-09-12");
+    await rosterSave(b, ["Basketball"], "2014-09-13");
+    assert.deepEqual(
+      (await targets()).people.map((p) => p.id),
+      [a],
+    );
+    await assert.rejects(publishBatch([a, b]), /Roster changed/);
+    assert.equal(await publishBatch([a]), 1);
+    await rosterSave(b, ["Basketball"], "2013-09-13");
+    assert.equal(await publishBatch([a]), 1);
+    await assert.rejects(publishBatch([a, b]), /already used/);
+    await db.exec("set request.uid='" + other + "'");
+    await assert.rejects(targets(), /Verified coach/);
+    await db.exec("set request.uid='" + coach + "'");
   }
   await db.exec("set role anon");
   await assert.rejects(assign([a, b]));

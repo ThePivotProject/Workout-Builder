@@ -199,6 +199,7 @@ function Chips({ label, list, value, set }) {
   );
 }
 const distinct = (k) => [...new Set(library.map((e) => e[k]))].sort();
+import { courtSports } from "./training-tags.js";
 export function Setup({ blocks, speed, program, p, set, submit, extend }) {
   const field = (key, label, options, extra = {}) => (
     <Field
@@ -210,7 +211,12 @@ export function Setup({ blocks, speed, program, p, set, submit, extend }) {
           set({
             ...p,
             [key]: v,
-            ...(key === "sport" ? { role: roles[v].split(" ")[0] } : {}),
+            ...(key === "sport"
+              ? {
+                  role: roles[v].split(" ")[0],
+                  age: courtSports.includes(v) ? Math.max(12, p.age) : p.age,
+                }
+              : {}),
           }),
       }}
       {...extra}
@@ -245,7 +251,9 @@ export function Setup({ blocks, speed, program, p, set, submit, extend }) {
             {field(
               "age",
               "Age",
-              Array.from({ length: 10 }, (_, i) => 9 + i),
+              Array.from({ length: 10 }, (_, i) => 9 + i).filter(
+                (age) => age >= 12 || !courtSports.includes(p.sport),
+              ),
             )}
             {field("sport", "Sport", sports)}
             {field("role", "Position", roles[p.sport].split(" "))}
@@ -313,6 +321,15 @@ export function Setup({ blocks, speed, program, p, set, submit, extend }) {
           <button className="hot">
             Continue <ArrowRight />
           </button>
+          {step === 0 && (
+            <button
+              type="button"
+              disabled={p.ready === "Pain or injury"}
+              onClick={() => submit(false)}
+            >
+              Quick generate {program ? "program" : "workout"}
+            </button>
+          )}
           {!program && step === 0 && (
             <button type="button" onClick={speed}>
               Speed & plyos
@@ -472,6 +489,10 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
       {filters ? (
         <div className="grid">
           {!diamond && field("sports", "Sport", sports)}
+          {!diamond &&
+            field("focus_tags", "Training focus", [
+              ...new Set(library.flatMap((e) => e.focus_tags)),
+            ])}
           {field("roles", "Position", [
             ...new Set(Object.values(roles).join(" ").split(" ")),
           ])}

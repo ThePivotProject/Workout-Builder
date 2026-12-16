@@ -1,9 +1,12 @@
+import { trainingTags } from "./training-tags.js";
 import { assignPillar, mixedSpace } from "./pillars.js";
 import { transfer } from "./coaching.js";
 import { rows } from "./drills.js";
 export const roles = {
   Softball: "Pitcher Hitter Catcher Infielder Outfielder",
   Baseball: "Pitcher Hitter Catcher Infielder Outfielder",
+  Basketball: "Guard Wing Center",
+  Volleyball: "Setter Outside Middle Libero",
   Football: "Quarterback Receiver Defender",
   "Track and field": "Sprinter Jumper",
   "General athletic performance": "Athlete",
@@ -307,7 +310,7 @@ export const library = [...baseLibrary, ...specialty].map((e) => {
     playable.push("Cage");
   if (playable.some((place) => ["Gym", "Field", "Cage"].includes(place)))
     playable.push(mixedSpace);
-  return assignPillar({ ...e, places: playable });
+  return assignPillar({ ...e, ...trainingTags(e), places: playable });
 });
 export const byId = Object.fromEntries(library.map((e) => [e.id, e]));
 export const gearList = [...new Set(library.map((e) => e.gear))].slice(1);

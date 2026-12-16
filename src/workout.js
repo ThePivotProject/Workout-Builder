@@ -1,3 +1,4 @@
+import { courtSports } from "./training-tags.js";
 import { library, phases, byId } from "./library.js";
 import {
   eligible,
@@ -37,6 +38,9 @@ export function workout(p, offset = 0) {
   function score(e) {
     const aims = [e.objective, e.target];
     return (
+      (courtSports.includes(p.sport) && e.focus_tags.includes("plyometrics")
+        ? 4
+        : 0) +
       9 * aims.includes(p.goal) +
       5 * aims.includes(p.secondary) +
       6 * (e.category === p.focus) +
@@ -73,19 +77,41 @@ export function workout(p, offset = 0) {
   // Build the standard six-movement session, while honoring the same
   // eligibility and time limits used by manual assignments.
   if (!gentle(p)) {
-    const slots = [
-      (e) => e.category === "PRIME",
-      (e) => e.category === "PRIME",
-      (e) => e.category === "STABILIZE" && e.pattern === "core",
-      (e) => e.category === "STABILIZE" && e.pattern === "core",
-      (e) =>
-        e.category === "BUILD" &&
-        ["squat", "hinge", "push", "pull", "lunge"].includes(e.pattern),
-      (e) => e.category === "MOVE" && ["cut", "brake"].includes(e.pattern),
-    ];
+    const tagged = (tag) => (e) => e.focus_tags.includes(tag);
+    const slots = courtSports.includes(p.sport)
+      ? [
+          (e) => e.category === "PRIME",
+          tagged(p.sport === "Basketball" ? "deceleration" : "vertical_jump"),
+          tagged(
+            p.sport === "Basketball"
+              ? "lateral_agility"
+              : "shoulder_durability",
+          ),
+          tagged(p.sport === "Basketball" ? "vertical_jump" : "deceleration"),
+          tagged("core_stability"),
+          tagged(
+            p.sport === "Basketball"
+              ? "shoulder_durability"
+              : "lateral_agility",
+          ),
+        ]
+      : [
+          (e) => e.category === "PRIME",
+          (e) => e.category === "PRIME",
+          (e) => e.category === "STABILIZE" && e.pattern === "core",
+          (e) => e.category === "STABILIZE" && e.pattern === "core",
+          (e) =>
+            e.category === "BUILD" &&
+            ["squat", "hinge", "push", "pull", "lunge"].includes(e.pattern),
+          (e) => e.category === "MOVE" && ["cut", "brake"].includes(e.pattern),
+        ];
     for (const matches of slots) {
       const candidates = pool.filter(
-        (e) => matches(e) && !items.some((x) => x.id === e.id),
+        (e) =>
+          matches(e) &&
+          !items.some((x) => x.id === e.id) &&
+          (e.category !== "EXPLODE" ||
+            items.filter((x) => x.category === "EXPLODE").length < 2),
       );
       candidates.sort((a, b) => score(b) - score(a));
       const affordable = candidates.filter(

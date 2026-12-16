@@ -53,5 +53,15 @@ export function build(p, program = false, base = null, manual = false) {
       });
     }
   }
-  return { id: crypto.randomUUID(), name, program, p, objectives, sessions };
+  return {
+    schema_version: 2,
+    audience_type: "youth",
+    sport_tags: [p.sport],
+    id: crypto.randomUUID(),
+    name,
+    program,
+    p,
+    objectives,
+    sessions,
+  };
 }

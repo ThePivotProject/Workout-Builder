@@ -96,6 +96,17 @@ try {
       assert.equal(credential, "fake-device");
       json = { session: "def" };
     }
+    if (r.request().url().endsWith("grit_training_roster"))
+      json = [{ id: "test", name: "Example", sports: ["Softball"] }];
+    if (r.request().url().endsWith("grit_workout_targets"))
+      json = { people: [{ id: "test", name: "Example" }], unknown: 0 };
+    if (r.request().url().endsWith("grit_publish_workout")) {
+      const { expected_recipients, plan } = r.request().postDataJSON();
+      assert.deepEqual(expected_recipients, ["test"]);
+      assert.ok(plan.startDate && plan.sessions.length);
+      assigned++;
+      json = 1;
+    }
     return r.fulfill({ json });
   });
   page.on("dialog", (d) => d.accept());
@@ -123,8 +134,8 @@ try {
   await click("Generate program");
   await click("Actions");
   await click("Approve & assign");
-  await page.getByRole("button", { name: /Approve for Example/ }).click();
-  await page.getByText("Approved snapshot assigned").waitFor();
+  await click("Publish to 1 athlete");
+  await page.getByText("Published to 1 athlete", { exact: true }).waitFor();
   assert.equal(assigned, 1);
   await click("Back");
   await click("Work with athlete");

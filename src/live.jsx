@@ -1,3 +1,4 @@
+import { GymTV } from "./gym-tv";
 import { prepareHorn } from "./horn";
 import React, { useEffect, useState, useRef } from "react";
 import {
@@ -38,6 +39,8 @@ export function Live({ people, data, notify }) {
   const activeSession = session || { items: [{ sets: 1, rest: 30 }] };
   const athleteName =
     people.find((person) => person.id === who)?.name || "Athlete";
+  if (mode === "gym" && session)
+    return <GymTV items={session.items} close={() => set("setup")} />;
   if (mode === "scores")
     return (
       <div className="remote">
@@ -140,6 +143,9 @@ export function Live({ people, data, notify }) {
         >
           Start session
         </button>
+        {session?.items.length > 0 && (
+          <button onClick={() => set("gym")}>Launch Gym TV</button>
+        )}
         <button disabled={!who} onClick={() => set("scores")}>
           Scores
         </button>

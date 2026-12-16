@@ -1,0 +1,100 @@
+.gym-tv {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #090e12;
+  color: #fff;
+  padding: clamp(12px, 3vw, 60px);
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  overflow: auto;
+  font-family: Inter, sans-serif;
+}
+.gym-tv header,
+.gym-tv footer,
+.gym-main,
+.gym-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.gym-tv header {
+  position: static;
+  background: none;
+  color: #8bf6bd;
+  font-size: clamp(1rem, 2.3vw, 3rem);
+}
+.gym-tv[data-phase="Rest"] header,
+.gym-tv[data-phase="Rest"] output {
+  color: #ffd775;
+}
+.gym-main {
+  flex: 1;
+}
+.gym-tv h1 {
+  font-size: clamp(2.5rem, 6vw, 8rem);
+  line-height: 1;
+  margin: 0.2em 0;
+  color: white;
+}
+.gym-tv output {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(4.5rem, 13vw, 16rem);
+  line-height: 1;
+  color: #8bf6bd;
+}
+.gym-tv strong,
+.gym-tv small {
+  font-size: clamp(1rem, 2.1vw, 3rem);
+}
+.gym-how {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2vw;
+}
+.gym-how p {
+  margin: 0;
+  background: #1c252b;
+  color: white;
+  padding: 1em;
+  font-size: clamp(1rem, 1.75vw, 2.4rem);
+  line-height: 1.3;
+}
+.gym-how b {
+  display: block;
+  color: #ffd775;
+  margin-bottom: 0.3em;
+}
+.gym-controls {
+  gap: 0.5rem;
+}
+.gym-controls label {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+}
+.gym-controls input {
+  width: 10em;
+}
+.gym-tv footer {
+  background: none;
+  position: static;
+  margin-top: auto;
+}
+.gym-tv button {
+  min-height: 44px;
+}
+@media (max-width: 650px) {
+  .gym-how {
+    grid-template-columns: 1fr;
+  }
+  .gym-main {
+    gap: 0;
+  }
+  .gym-tv {
+    gap: 0.6rem;
+  }
+}

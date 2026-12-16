@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { library } from "./library";
+import { HowTo } from "./how-to";
 import { checked, db } from "./auth";
 export const empty = { base: 0, since: 0, limit: 0 };
 export function elapsed(clock) {
@@ -93,6 +95,10 @@ export function TV() {
             {frame.sets}　{frame.dose}
           </h2>
           <Clock frame={frame} />
+          {["Work", "Rest"].includes(frame.phase) &&
+            library.some((e) => e.name === frame.move) && (
+              <HowTo exercise={library.find((e) => e.name === frame.move)} />
+            )}
           <p>{frame.next && "Next · " + frame.next}</p>
         </>
       ) : (
