@@ -4,6 +4,8 @@ import { rows } from "./drills.js";
 export const roles = {
   Softball: "Pitcher Hitter Catcher Infielder Outfielder",
   Baseball: "Pitcher Hitter Catcher Infielder Outfielder",
+  Basketball: "Guard Wing Center",
+  Volleyball: "Setter Outside Middle Libero",
   Football: "Quarterback Receiver Defender",
   "Track and field": "Sprinter Jumper",
   "General athletic performance": "Athlete",

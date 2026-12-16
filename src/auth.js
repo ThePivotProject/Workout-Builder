@@ -1,11 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_KEY: key } = import.meta.env;
 const params = new URLSearchParams(location.search);
+export const accountMode = params.has("account");
 const demo = params.has("demo");
 export const chooseRole =
   !!url &&
   !!key &&
-  !demo &&
+  !demo && !accountMode &&
   !params.has("coach") &&
   !params.has("family") &&
   !params.has("athlete") &&
@@ -14,9 +15,9 @@ export const family =
   params.has("family") || (!!url && !!key && !demo && params.has("athlete"));
 export const privateMode = family || params.has("coach");
 export const db =
-  (privateMode || params.has("tv")) && url && key
+  (privateMode || accountMode || params.has("tv")) && url && key
     ? createClient(url, key, {
-        auth: { persistSession: false, detectSessionInUrl: false },
+        auth: accountMode ? {storageKey:"grit-household-auth",persistSession:true,detectSessionInUrl:true,flowType:"pkce"} : { persistSession: false, detectSessionInUrl: false },
       })
     : null;
 export function checked({ data, error }) {
@@ -267,4 +268,8 @@ export async function saveRun(result) {
   if (!rows.some((row) => row.attempt === result.attempt))
     localStorage.setItem(demoRuns, JSON.stringify([...rows, result]));
   return demoStandings(null);
+}
+
+export async function focusRpc(name, args={}) {
+  return checked(await db.rpc(name,{...args,credential:family?session:null}));
 }

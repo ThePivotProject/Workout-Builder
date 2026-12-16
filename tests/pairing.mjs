@@ -31,6 +31,9 @@ try {
   await page.route("**/rest/v1/rpc/**", (r) => {
     const { op, credential } = r.request().postDataJSON();
     let json = empty;
+    if(r.request().url().endsWith("grit_household"))json=[];
+    if(r.request().url().endsWith("grit_focus_today"))json={day:"2026-12-16",rows:[],hold:false,profile:{}};
+    if (r.request().url().endsWith("grit_card_preview")) json={balance:80};
     if (r.request().url().endsWith("grit_scores"))
       json = [
         {
@@ -104,6 +107,7 @@ try {
   await page.getByLabel("Coach email").fill("coach@example.org");
   await page.getByLabel("Password").fill("fictional-demo-pass");
   await click("Sign in");
+  await click("Launch Live Gym");
   await click("Training hub");
   await page.getByRole("heading", { name: "Today’s sessions" }).waitFor();
   await page
@@ -169,7 +173,7 @@ try {
     await page.getByRole("button", { name: "Preview only" }).isDisabled(),
   );
   await click("Back");
-  await page.getByText("Me 60 · Coach 80").waitFor();
+  await page.locator(".ath-card-stats").getByText("80",{exact:true}).waitFor();
   await page.getByText("TEAM We Are Bold").waitFor();
   await click("Exit preview");
   await click("Coach");

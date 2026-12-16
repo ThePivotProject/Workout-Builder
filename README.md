@@ -112,3 +112,11 @@ Apply `supabase/challenge.sql` after `assessment.sql` on private deployments. Th
 Command Center → Today shows imported GRIT appointments in Eastern time. Pick a date or open a matched athlete. The athlete home screen shows the next linked visit. Calendar entries are a private snapshot. Later Google Calendar edits require another import. Unmatched titles stay coach-only. Apply supabase/assessment.sql after corner.sql.
 
 Open **GRIT Performance Circuit** from the coach menu. Use Timer for the seven phases, Stations for exercise prescriptions, Gym setup for the annotated photos, and Challenge to save five ratings to an athlete’s performance history. Gym presentation enlarges the timer on the current display. Apply `supabase/circuit.sql` after `camera-metrics.sql` when setting up a database. Run `BASE_URL=http://localhost:3073/ node tests/circuit.mjs` against a served production build to exercise the coach and athlete demo paths.
+
+### Goal-driven programs and family accounts
+
+The coach's **Build a Program** workspace includes sport rosters, verified-email invitations, program editing, and Publish & Assign. The account route is `?account`. Each child needs a coach-authorized team code matching the account's confirmed email. Existing private links and PINs continue through `?family`. Program dates use the facility's America/Detroit calendar.
+
+For rollout, apply `supabase/focus-programs.sql` after `supabase/grit-run-leaderboard.sql`. Enable the Supabase email provider and confirmation emails, configure an authenticated delivery service, and allow the deployed app's exact `?account` callback under Auth URL Configuration. Confirm a real email link on the device that requested it before releasing the frontend. No service-role key belongs in the build.
+
+Run `node --test tests/focus-program.test.js` for the program and database checks, and run `node tests/focus-browser.mjs` with `BASE_URL` pointing at the app for the coach and athlete flows.

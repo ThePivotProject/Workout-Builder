@@ -1,3 +1,4 @@
+import {GoalPicker} from "./goal-picker";
 import { strength, mechanics, focusTags, prescriptionText } from "./pillars";
 import { groups, diamondCategory, environment, distanceFor } from "./diamond";
 import { Deck } from "./deck";
@@ -119,7 +120,7 @@ export function Home({ go, workWith, data, people }) {
         <button onClick={() => go(1)}>
           Build a workout <ArrowRight />
         </button>
-        <button onClick={() => go(2)}>
+        <button onClick={() => go(19)}>
           Build a program <ArrowRight />
         </button>
         <button onClick={() => go(3)}>
@@ -234,6 +235,8 @@ export function Setup({ blocks, speed, program, p, set, submit, extend }) {
     >
       <Deck label="Step" page={step} onPage={advance}>
         <section>
+          <GoalPicker value={p.primaryGoal} onChange={(primaryGoal)=>set({...p,primaryGoal,
+            goal:({Faster:"Acceleration",Quicker:"Agility",Stronger:"Strength","Endurance & Stamina":"Control"})[primaryGoal]})}/>
           <h3>01 &nbsp; Athlete profile</h3>
           <div className="grid">
             {field(

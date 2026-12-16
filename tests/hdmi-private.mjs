@@ -31,6 +31,8 @@ try {
     const payload = r.request().postDataJSON(),
       url = r.request().url();
     let json = true;
+    if(r.request().url().endsWith("grit_household"))json=[];
+    if(r.request().url().endsWith("grit_focus_today"))json={day:"2026-12-16",rows:[],hold:false,profile:{}};
     if (url.endsWith("grit_coach"))
       json = {
         people: [{ id: "athlete", name: "Example" }],
@@ -85,6 +87,7 @@ try {
   await page.getByLabel("Coach email").fill("coach@example.org");
   await page.getByLabel("Password").fill("fictional-demo-pass");
   await click("Sign in");
+  await click("Launch Live Gym");
   await click("Assigned workouts & coaching tools");
   await page.locator(".remote select").first().selectOption("athlete");
   await page.locator(".remote select").nth(1).selectOption(plan.id);

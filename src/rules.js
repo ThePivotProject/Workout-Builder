@@ -27,13 +27,24 @@ export function eligible(e, p) {
   );
 }
 export function prescription(e, p) {
+  const recovery =
+    { Faster: 75, Quicker: 60, Stronger: 50, "Endurance & Stamina": 25 }[
+      p.primaryGoal
+    ] || 0;
+  const reps = {
+    Faster: 4,
+    Quicker: 5,
+    Stronger: 6,
+    "Endurance & Stamina": 10,
+  }[p.primaryGoal];
+
   return {
     id: e.id,
     ...(distanceFor[e.name] && { distance: distanceFor[e.name] }),
     sets: gentle(p) || p.age < 12 || p.experience === levels[0] ? 1 : e.sets,
-    reps: e.reps,
+    reps: reps && e.reps ? Math.min(reps, e.reps) : e.reps,
     seconds: e.seconds,
-    rest: e.rest,
+    rest: Math.max(e.rest, recovery),
     variation: gentle(p) ? 0 : 1,
     note: "",
   };

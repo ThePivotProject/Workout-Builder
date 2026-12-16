@@ -7,6 +7,7 @@ export function today(date = new Date()) {
   ].join("-");
 }
 export function sessionDate(plan, s) {
+  if (s.date) return s.date;
   if (!plan.startDate) return "";
   const d = new Date(plan.startDate + "T12:00:00");
   if (plan.program) {
