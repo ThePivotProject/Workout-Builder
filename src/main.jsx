@@ -1,3 +1,4 @@
+import { TeamAssignment } from "./team-assignment";
 import { PerformanceCircuit } from "./performance-circuit";
 import { Assessment } from "./assessment";
 import { Blocks } from "./blocks";
@@ -170,12 +171,16 @@ function App({ preview, exit }) {
     select(0);
     go(6);
   }
-  function add(e) {
+  function add(e, diamond = false) {
     if (!plan) {
       const q = {
         ...initial,
         place: e.places[0],
-        sport: e.sports[0] || initial.sport,
+        sport: diamond
+          ? p.sport === "Baseball"
+            ? "Baseball"
+            : "Softball"
+          : e.sports[0] || initial.sport,
         role: e.roles[0],
         gear: [
           ...new Set([
@@ -335,7 +340,9 @@ function App({ preview, exit }) {
             notify={notify}
           />
         )}
-        {page === 17 && !athlete && <PerformanceCircuit {...{people,data,store,notify}} />}
+        {page === 17 && !athlete && (
+          <PerformanceCircuit {...{ people, data, store, notify }} />
+        )}
         {page === 0 && (
           <Home
             go={go}
@@ -421,6 +428,24 @@ function App({ preview, exit }) {
               schedule(today());
               open("assign");
             }}
+            previous={
+              data.reports.find(
+                (r) =>
+                  r.assignment === assignment &&
+                  r.body.index === index &&
+                  !r.body.short,
+              )?.body
+            }
+            checkpoint={async (body) => {
+              if (preview) return;
+              store(
+                await write("reports", {
+                  id: crypto.randomUUID(),
+                  assignment,
+                  body,
+                }),
+              );
+            }}
             report={(body) =>
               persist("reports", { id: crypto.randomUUID(), assignment, body })
             }
@@ -458,7 +483,9 @@ function App({ preview, exit }) {
                         <div key={id}>
                           Session {Number(r.index) + 1} · {String(r.ready)}{" "}
                           {r.short ? " · Short home session" : ""} ·{" "}
-                          {String(r.feedback)}{" "}
+                          {a.body.sessions[r.index]?.location ||
+                            a.body.sessions[r.index]?.p?.place}{" "}
+                          · {String(r.feedback || "")}{" "}
                           <Deck label="Responses" size={4} jump>
                             {Object.entries(r.done || {}).map(([k, v]) => (
                               <p key={k}>
@@ -627,6 +654,11 @@ function App({ preview, exit }) {
                   onChange={(e) => schedule(e.target.value)}
                 />
               </label>
+              {!selectedAthlete && (
+                <TeamAssignment
+                  {...{ plan, startDate, people, store, notify }}
+                />
+              )}
               {!people.length && "No athletes linked."}
               <Deck label="Roster" size={4} jump>
                 {people

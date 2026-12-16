@@ -1,3 +1,4 @@
+import {distanceFor} from "./diamond.js";
 import { byId, levels } from "./library.js";
 export const gentle = (p) =>
   p.goal === "Recovery" ||
@@ -27,6 +28,7 @@ export function eligible(e, p) {
 export function prescription(e, p) {
   return {
     id: e.id,
+    ...(distanceFor[e.name] && { distance: distanceFor[e.name] }),
     sets: gentle(p) || p.age < 12 || p.experience === levels[0] ? 1 : e.sets,
     reps: e.reps,
     seconds: e.seconds,

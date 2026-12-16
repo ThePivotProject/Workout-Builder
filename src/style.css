@@ -1039,3 +1039,5 @@ dialog:has(.guide){width:100vw;height:100dvh;max-width:none;max-height:none;bord
 .preview-cards span { color: #fff; }
 .preview-cards small { color: #c8c8cc; }
 .preview-cards p { margin: 4px 0 0; }
+
+.exercise-photo-placeholder { min-height: 130px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 20px; background: #1a1a1a; border: 1px solid #633519; color: #eee; }

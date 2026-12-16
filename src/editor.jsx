@@ -1,3 +1,4 @@
+import { locationOf, distanceFor } from "./diamond";
 import { Guided } from "./guided";
 import { Deck } from "./deck";
 import React, { useState } from "react";
@@ -40,6 +41,8 @@ export function Editor({
   athlete,
   preview,
   report,
+  previous,
+  checkpoint,
 }) {
   const [guided, guide] = useState(false);
   const [panel, tab] = useState(athlete ? "Session" : "Training");
@@ -49,7 +52,9 @@ export function Editor({
   const [detail, show] = useState(null),
     [ready, check] = useState("Check in"),
     [feedback, say] = useState(""),
-    [done, mark] = useState({});
+    [done, mark] = useState(previous?.done || {});
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
   const [short, shorten] = useState(false);
   const s = plan.sessions[index],
     p = s.p,
@@ -251,6 +256,12 @@ export function Editor({
             ) : (
               <>
                 <Field
+                  label="Training location"
+                  value={locationOf(s)}
+                  options={["In-Facility", "Outside / At-Home"]}
+                  set={(location) => update({ location })}
+                />
+                <Field
                   label="Session notes"
                   value={s.note}
                   set={(note) => update({ note })}
@@ -343,7 +354,9 @@ export function Editor({
                         <div className="row">
                           <button
                             className="grow"
-                            onClick={() => show({ e, level: x.variation })}
+                            onClick={() =>
+                              show({ e, item: x, level: x.variation })
+                            }
                           >
                             <small>
                               {String(j + 1).padStart(2, "0")} / {e.category}
@@ -390,6 +403,35 @@ export function Editor({
                               {x.reps || x.seconds + " sec"} · rest {x.rest}s ·{" "}
                               {x.note}
                             </p>
+                            <button
+                              disabled={
+                                saving || preview || done[j] === "Completed"
+                              }
+                              onClick={async () => {
+                                const next = { ...done, [j]: "Completed" };
+                                setSaving(true);
+                                try {
+                                  await checkpoint({
+                                    index,
+                                    ready,
+                                    feedback,
+                                    done: next,
+                                    short,
+                                  });
+                                  mark(next);
+                                  setMessage("Completion saved");
+                                } catch {
+                                  setMessage("Could not save. Tap to retry.");
+                                } finally {
+                                  setSaving(false);
+                                }
+                              }}
+                            >
+                              {done[j] === "Completed"
+                                ? "Completed"
+                                : "Mark complete"}
+                            </button>
+                            <small role="status">{message}</small>
                             <Field
                               label="Response"
                               value={done[j] || "Pending"}
@@ -431,6 +473,11 @@ export function Editor({
                                 150,
                                 180,
                               ])}
+                              <Field
+                                label="Distance per effort"
+                                value={x.distance ?? distanceFor[e.name] ?? ""}
+                                set={(distance) => edit(j, { distance })}
+                              />
                               {field("note", "Coach note")}
                             </div>
                             <div className="row">

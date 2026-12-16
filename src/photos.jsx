@@ -6,8 +6,8 @@ export function Photos({ exercise }) {
     record = media(exercise.id);
   if (record.status !== "approved" || failed)
     return (
-      <p>
-        <CameraOff size={15} /> Coach demonstration required ·{" "}
+      <p className="exercise-photo-placeholder">
+        <CameraOff size={22} /> Coach demonstration required ·{" "}
         {failed
           ? "photos unavailable"
           : record.status === "pending"

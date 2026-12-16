@@ -1,3 +1,4 @@
+import { groups, diamondCategory, environment, distanceFor } from "./diamond";
 import { Deck } from "./deck";
 import { Photos } from "./photos";
 import React, { useState, useRef, useEffect } from "react";
@@ -372,9 +373,21 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
       set={(v) => set({ ...f, [k]: v })}
     />
   );
+  const [collection, choose] = useState(
+    p && !["Softball", "Baseball"].includes(p.sport)
+      ? "All exercises"
+      : "Softball & Baseball",
+  );
+  const [group, setGroup] = useState("");
+  const [place, setPlace] = useState("");
+  const diamond = collection === "Softball & Baseball";
   const [filters, filter] = useState(false);
   const list = library.filter(
     (e) =>
+      (!diamond ||
+        (diamondCategory[e.name] &&
+          (!group || group === diamondCategory[e.name]) &&
+          (!place || environment(e) === place || environment(e) === "Both"))) &&
       matches(e, f) &&
       (!swap || !used.includes(e.id)) &&
       (!swap || (eligible(e, p) && e.id !== swap)),
@@ -382,8 +395,39 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
   return (
     <>
       <div className="grid">
+        <Field
+          label="Library"
+          options={["Softball & Baseball", "All exercises"]}
+          value={collection}
+          set={(v) => {
+            choose(v);
+            set({ query: "" });
+          }}
+        />
         {field("query", "Search exercises")}
-        {field("category", "Category", phases)}
+        {diamond ? (
+          <>
+            <Field
+              label="Training category"
+              value={group}
+              set={setGroup}
+              options={["", ...Object.keys(groups)]}
+            />
+            <Field
+              label="Training space"
+              value={place}
+              set={setPlace}
+              options={[
+                "",
+                "In-Facility (My Space)",
+                "At-Home / Outside",
+                "Both",
+              ]}
+            />
+          </>
+        ) : (
+          field("category", "Category", phases)
+        )}
       </div>
       <button
         className="filters"
@@ -394,7 +438,7 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
       </button>
       {filters ? (
         <div className="grid">
-          {field("sports", "Sport", sports)}
+          {!diamond && field("sports", "Sport", sports)}
           {field("roles", "Position", [
             ...new Set(Object.values(roles).join(" ").split(" ")),
           ])}
@@ -436,15 +480,15 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
                   <small>{e.category}</small>
                   {e.name}
                   <small>
-                    {e.gear} · {e.age}+
+                    {e.gear} · {e.age}+ {diamond && " · " + environment(e)}
                   </small>
                 </button>
                 <button
                   disabled={used.includes(e.id) || (p && !eligible(e, p))}
                   aria-label={"Add " + e.name}
-                  onClick={() => onAdd(e)}
+                  onClick={() => onAdd(e, diamond)}
                 >
-                  <Plus />
+                  <Plus /> Add to Workout
                 </button>
               </article>
             ))}
@@ -459,7 +503,7 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
             disabled={used.includes(detail.id) || (p && !eligible(detail, p))}
             onClick={() => {
               show(null);
-              onAdd(detail);
+              onAdd(detail, diamond);
             }}
           >
             {swap
@@ -473,7 +517,7 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
     </>
   );
 }
-export function Detail({ e, level = 1, athlete = false }) {
+export function Detail({ e, level = 1, athlete = false, item }) {
   const [v, set] = useState(level);
   return (
     <>
@@ -481,6 +525,14 @@ export function Detail({ e, level = 1, athlete = false }) {
         {e.category} / {e.pattern}
       </small>
       <h2>{e.name}</h2>
+      <p>
+        {item?.sets ?? e.sets} sets ·{" "}
+        {(item || e).reps
+          ? (item || e).reps + " reps"
+          : (item || e).seconds + " sec"}{" "}
+        · {item?.distance ?? distanceFor[e.name]} · {item?.rest ?? e.rest}s rest
+      </p>
+      {item?.note && <p>{item.note}</p>}
       <Deck label="Guide">
         <div>
           <Photos exercise={e} />
@@ -497,8 +549,13 @@ export function Detail({ e, level = 1, athlete = false }) {
             ))}
           </div>
           <h3>{[e.easy, e.name, e.hard][v]}</h3>
+          <ol>
+            <li>{e.start}</li>
+            <li>{[e.easy, e.action, e.hard][v]}</li>
+            <li>{e.finish}</li>
+          </ol>
           <p>
-            {e.start}. {e.action}. {e.finish}.
+            {e.cue}. Avoid {e.mistake.toLowerCase()}.
           </p>
         </div>
         {Object.entries({

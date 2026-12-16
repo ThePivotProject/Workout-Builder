@@ -1,3 +1,4 @@
+import { locationOf } from "./diamond";
 import { when } from "./assessment";
 import { Highlight } from "./corner";
 import { today, sessionDate } from "./dates";
@@ -291,7 +292,7 @@ function Outline({ a, reports, launch, family, preview }) {
                     day: "numeric",
                   })
                 : session.day}{" "}
-              · {session.goal}
+              · {session.goal} · {locationOf(session)}
               <small>
                 {complete.has(i)
                   ? "Done"
@@ -596,7 +597,26 @@ export function Athlete({
             )}
           </div>
         </div>
-        <p className="ath-mantra">I am. We are bold and built.</p>
+        <h3>Today’s Workout</h3>
+        <p>
+          {due < 0
+            ? "No pending workout today"
+            : plans[due].body.name +
+              " · " +
+              locationOf(plans[due].body.sessions[summaries[due].next])}
+        </p>
+        <button
+          onClick={() => {
+            setHomeTab("This week");
+            requestAnimationFrame(() =>
+              document
+                .querySelector(".ath-week-panel")
+                ?.scrollIntoView({ block: "nearest" }),
+            );
+          }}
+        >
+          This Week’s Schedule · {upcoming.length} sessions
+        </button>
         <button
           className="hot"
           onClick={() =>
@@ -711,7 +731,7 @@ export function Athlete({
         </section>
       )}
       {homeTab === "This week" && (
-        <section className="ath-panel">
+        <section className="ath-panel ath-week-panel">
           <small>THE NEXT 7 DAYS</small>
           <h2>Your week ahead</h2>
           {upcoming.length ? (
@@ -725,7 +745,9 @@ export function Athlete({
                         { weekday: "short", month: "short", day: "numeric" },
                       )}
                     </span>
-                    <strong>{session.goal}</strong>
+                    <strong>
+                      {session.goal} · {locationOf(session)}
+                    </strong>
                     <span>
                       {hold
                         ? "Paused for coach review"
