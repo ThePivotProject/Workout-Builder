@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { challenge } from "./auth";
-import { load, write } from "./storage";
+import { challenge, db, checked } from "./auth";
+import { load } from "./storage";
 export function TeamAssignment({ plan, startDate, people, store, notify }) {
   const [teams, setTeams] = useState(null),
     [busy, setBusy] = useState(false);
-  const [batch] = useState(() => crypto.randomUUID());
+  const [batches] = useState(() => new Map());
   useEffect(() => {
     let active = true;
     challenge()
@@ -27,35 +27,28 @@ export function TeamAssignment({ plan, startDate, people, store, notify }) {
           members.length +
           " athletes on " +
           startDate +
+          "\n" +
+          members.map((m) => m.name).join(", ") +
           "?",
       )
     )
       return;
     setBusy(true);
     try {
-      let state = await load();
-      for (const person of members) {
-        if (
-          state.assignments.some(
-            (a) =>
-              a.athlete === person.id &&
-              a.body.batch === batch &&
-              a.body.startDate === startDate,
-          )
-        )
-          continue;
-        state = await write("assignments", {
-          id: crypto.randomUUID(),
-          athlete: person.id,
-          body: { ...plan, startDate, batch },
-        });
-        store(state);
-      }
-      notify("Assigned to team " + number);
-    } catch {
-      notify(
-        "Team assignment interrupted. Retry here to finish the remaining athletes.",
+      const key = number + ":" + startDate;
+      if (!batches.has(key)) batches.set(key, crypto.randomUUID());
+      const count = checked(
+        await db.rpc("grit_assign_team", {
+          team_number: number,
+          recipients: members.map((m) => m.id),
+          batch_id: batches.get(key),
+          plan: { ...plan, startDate },
+        }),
       );
+      store(await load());
+      notify("Assigned to " + count + " athletes on " + startDate);
+    } catch (err) {
+      notify(err?.message || "Could not confirm assignment. Retry here.");
     } finally {
       setBusy(false);
     }

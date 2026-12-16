@@ -22,6 +22,7 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/corner.sql", "utf8") +
       readFileSync("supabase/assessment.sql", "utf8") +
       readFileSync("supabase/challenge.sql", "utf8") +
+      readFileSync("supabase/team-assignment.sql", "utf8") +
       readFileSync("supabase/bonus.sql", "utf8") +
       readFileSync("supabase/grit-cards.sql", "utf8") +
       readFileSync("supabase/camera-metrics.sql", "utf8") +
@@ -401,5 +402,39 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
     results.map((r) => [r.athlete, Number(r.value)]),
     [[a, 15]],
   );
+  await db.exec(
+    "reset role; update roster_private.challenge_teams set team=1; set role authenticated",
+  );
+  const batch = crypto.randomUUID();
+  const mixed = {
+    startDate: "2026-06-01",
+    sessions: [
+      {
+        items: [
+          { id: "barbell-romanian-deadlift", load: "RPE 5", tempo: "3-1-1" },
+          { id: "home-to-first-run-through", distance: "60 ft" },
+        ],
+      },
+    ],
+  };
+  const assign = (recipients) =>
+    rpc("assign_team", 1, recipients, batch, JSON.stringify(mixed));
+  await db.exec("set request.uid='" + other + "'");
+  await assert.rejects(assign([a, b]));
+  await db.exec("set request.uid='" + coach + "'");
+  await assert.rejects(assign([a]));
+  assert.equal(await assign([a, b]), 2);
+  assert.equal(await assign([a, b]), 2);
+  for (const athlete of [a, b]) {
+    const rows = (await rpc("preview", athlete)).assignments.filter(
+      (r) => r.body.teamAssignmentBatch === batch,
+    );
+    assert.equal(rows.length, 1);
+    assert.deepEqual(rows[0].body.sessions, mixed.sessions);
+    assert.equal(rows[0].body.startDate, mixed.startDate);
+    assert.equal(rows[0].athlete, athlete);
+  }
+  await db.exec("set role anon");
+  await assert.rejects(assign([a, b]));
   await db.close();
 });
