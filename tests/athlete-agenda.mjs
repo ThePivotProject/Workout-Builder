@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { build } from "../src/program.js";
 import { initial } from "../src/workout.js";
-import { today } from "../src/dates.js";
+import { facilityDay } from "../src/focus-program.js";
 import { byId } from "../src/library.js";
 import { prescription } from "../src/rules.js";
 const browser = await chromium.launch({
@@ -23,7 +23,7 @@ try {
     (location, i) => {
       const body = build(initial, false, null, true);
       body.name = i ? "Home strength" : "Gym strength";
-      body.startDate = today();
+      body.startDate = facilityDay();
       body.sessions[0].location = location;
       body.sessions[0].items = [
         prescription(byId["bodyweight-squat"], initial),
@@ -37,30 +37,15 @@ try {
   );
   for (const row of assignments) {
     await page.goto(url + "?demo&athlete");
-    const week = page.locator(".ath-agenda section").nth(1);
-    assert.ok((await week.boundingBox()).y < 844);
-    await week.getByRole("button", { name: new RegExp(row.body.name) }).click();
-    await page
-      .getByRole("button", { name: /Bodyweight squat.*How to/ })
-      .click();
-    const dialog = page.getByRole("dialog");
-    assert.equal(await dialog.locator("ol li").count(), 3);
-    assert.match(await dialog.innerText(), /sets.*reps/);
-    await click("Close");
-    await page.getByLabel("Readiness").selectOption("Ready");
-
-    await click("Mark complete");
-    await page.getByText("Completion saved").waitFor();
+    await page.locator(".focus-week").waitFor();
+    const card=page.locator(".focus-card").filter({hasText:row.body.name});
+    await card.getByRole("button",{name:/Bodyweight squat.*How-To/}).click();
+    assert.equal(await card.locator("ol li").count(),3);
+    assert.ok((await card.innerText()).includes(row.body.sessions[0].location));
+    for(const set of await card.getByRole("checkbox").all())await set.check();
+    await card.getByRole("button",{name:"Complete Workout",exact:true}).click();
+    await card.getByRole("button",{name:"Workout complete",exact:true}).waitFor();
   }
-  await page.goto(url + "?demo&athlete");
-  assert.equal(
-    await page
-      .locator(".ath-agenda section")
-      .nth(1)
-      .getByText("Completed", { exact: true })
-      .count(),
-    2,
-  );
   await page.goto(url + "?demo");
   await page.locator(".profile").click();
   await click("Assignments");

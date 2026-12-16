@@ -7,6 +7,9 @@ import { Assessment } from "./assessment";
 import { Blocks } from "./blocks";
 import { Corner } from "./corner";
 import { SpeedShelf } from "./shelf";
+import {ProgramStudio} from "./focus-ui";
+import {FamilyAccount} from "./family-account";
+import {accountMode} from "./auth";
 import { Gym } from "./gym";
 import { Live } from "./live";
 import { TV } from "./screen";
@@ -138,12 +141,11 @@ function App({ preview, exit }) {
         <a className="role-link hot" href="./?coach">
           Coach sign in
         </a>
-        <a className="role-link" href="./?family">
+        <a className="role-link" href="./?account">
           Athlete & family sign in
         </a>
         <p>
-          Athletes: open the private invitation from your coach to pair your
-          device first.
+          <a href="./?family">Already paired? Use your PIN</a>
         </p>
       </main>
     );
@@ -154,7 +156,7 @@ function App({ preview, exit }) {
           const snapshot = await load();
           login(u);
           store(snapshot);
-          route(u.kind === "coach" ? 18 : 8);
+          route(u.kind === "coach" ? 19 : 8);
           if (
             u.kind === "coach" &&
             new URLSearchParams(location.search).has("athleteView")
@@ -249,12 +251,13 @@ function App({ preview, exit }) {
     16: "Athlete assessment",
     17: "GRIT Performance Circuit",
     18: "Live Gym",
+    19: "Build a Program",
     15: athlete ? "Coach’s Corner" : "Command Center",
     14: athlete ? "GRIT Score" : "The GRIT Live",
   };
   const links = athlete
     ? [8, 9, 10, 11, 12, 7, ...(preview ? [13] : [])]
-    : [18, 0, 1, 2, 3, 4, 5];
+    : [19, 18, 0, 1, 2, 3, 4, 5];
   const link = (i) => (
     <button
       key={i}
@@ -304,7 +307,7 @@ function App({ preview, exit }) {
             Local demo · Use fictional data only. Saves stay in this browser.
           </div>
         )}
-        {page !== 0 && page !== 18 && page !== 8 && (
+        {page !== 0 && page !== 18 && page !== 19 && page !== 8 && (
           <div className="section">
             <button aria-label="Back" onClick={() => go(athlete ? 8 : 0)}>
               <ArrowLeft />
@@ -341,7 +344,8 @@ function App({ preview, exit }) {
             {...{ athlete, preview, people, data, store, notify }}
           />
         )}
-        {page === 18 && !athlete && <Gym openHub={()=>go(0)} {...{people,data,notify}}/>}
+        {page === 19 && !athlete && <ProgramStudio people={people} launchTV={()=>go(18)}/>}
+        {page === 18 && !athlete && <Gym openPrograms={()=>go(19)} openHub={()=>go(0)} {...{people,data,notify}}/>}
         {page === 14 &&
           !preview &&
           (athlete ? <Ratings /> : <Live {...{ people, data, notify }} />)}
@@ -728,7 +732,7 @@ createRoot(document.getElementById("root")).render(
     new URLSearchParams(location.search).has("demoTV") ? (
       <TV />
     ) : (
-      <App />
+      accountMode ? <FamilyAccount/> : <App />
     )}
   </Recovery>,
 );

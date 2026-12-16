@@ -1,3 +1,4 @@
+import { goalCards } from "./focus-goals.js";
 import { library, phases, byId } from "./library.js";
 import {
   eligible,
@@ -37,6 +38,10 @@ export function workout(p, offset = 0) {
   function score(e) {
     const aims = [e.objective, e.target];
     return (
+      15 *
+        Number(
+          goalCards[p.primaryGoal]?.[2].split(" ").includes(e.id) || false,
+        ) +
       9 * aims.includes(p.goal) +
       5 * aims.includes(p.secondary) +
       6 * (e.category === p.focus) +

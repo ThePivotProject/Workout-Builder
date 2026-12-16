@@ -11,6 +11,7 @@ try {
       [
         ["?coach", "Coach email"],
         ["?family", "Six-digit PIN"],
+        ["?account", "Create account"],
         ["", "Welcome to The GRIT"],
         ["?athlete", "Six-digit PIN"],
         ["?demo", "Generate 30-minute workout"],

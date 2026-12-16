@@ -1,0 +1,137 @@
+.focus-shell {
+  width: min(100%, 960px);
+  margin: 0 auto 1rem;
+  padding: clamp(12px, 2vw, 26px);
+  background: #141616;
+  color: #faf9f6;
+  border: 1px solid #343835;
+  border-radius: 10px;
+}
+.focus-shell h1 {
+  font-size: clamp(36px, 6vw, 76px);
+  margin: 0.35em 0;
+}
+.focus-heading,
+.focus-actions,
+.focus-sets,
+.focus-people {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.focus-goals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 18px 0;
+}
+.focus-goals legend {
+  font: var(--sport);
+  font-size: clamp(24px, 3vw, 42px);
+  margin-bottom: 12px;
+}
+.focus-goals button {
+  display: grid;
+  text-align: left;
+  justify-content: stretch;
+  padding: 14px;
+  border-left: 3px solid var(--accent);
+}
+.focus-goals strong {
+  font-size: clamp(19px, 2vw, 28px);
+}
+.focus-goals span {
+  font-size: 13px;
+  color: #d3d6d0;
+}
+.focus-shell label {
+  display: grid;
+  gap: 3px;
+  margin: 6px 0;
+}
+.focus-shell select,
+.focus-shell input {
+  max-width: 100%;
+  min-width: 0;
+}
+.focus-fields,
+.focus-edit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 8px;
+}
+.focus-edit {
+  grid-template-columns: minmax(100px, 3fr) repeat(3, minmax(46px, 1fr));
+}
+.focus-people,
+.focus-sets,
+.focus-actions {
+  justify-content: flex-start;
+}
+.focus-people label,
+.focus-sets label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+}
+.focus-sets input,
+.focus-people input {
+  min-height: 18px;
+  width: 18px;
+}
+.focus-card {
+  display: block;
+}
+.focus-move {
+  border-top: 1px solid #414541;
+  padding: 8px 0;
+}
+.focus-move p {
+  margin: 0.35em 0;
+}
+.focus-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.focus-week button {
+  display: grid;
+  padding: 4px;
+  text-align: center;
+}
+.focus-week small {
+  font-size: 9px;
+  letter-spacing: 0;
+}
+.focus-roster {
+  margin: 14px 0;
+}
+.focus-shell form {
+  display: grid;
+  gap: 8px;
+}
+.focus-shell section {
+  margin-top: 12px;
+}
+@media (max-width: 500px) {
+  .focus-shell {
+    padding: 10px;
+  }
+  .focus-edit {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .focus-edit label:first-child {
+    grid-column: 1/-1;
+  }
+  .focus-week b {
+    font-size: 11px;
+  }
+  .focus-goals button {
+    padding: 8px;
+  }
+}

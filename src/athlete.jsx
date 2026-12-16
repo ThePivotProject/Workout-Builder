@@ -1,3 +1,4 @@
+import {FocusToday} from "./focus-ui";
 import {MobileBoard} from "./gym-board";
 import {divisions} from "./gym-engine";
 import { AthleteAgenda } from "./athlete-agenda";
@@ -533,11 +534,12 @@ export function Athlete({
           : undefined
       }
     >
-      <AthleteAgenda
+      {!preview && <FocusToday/>}
+      {preview && <AthleteAgenda
         rows={upcoming}
         day={today(now)}
         open={(row) => launch(row.assignment, row.index)}
-      />
+      />}
       <section className="ath-banner athlete-card">
         <div className="ath-card-top">
           <button

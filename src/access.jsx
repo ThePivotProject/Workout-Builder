@@ -61,6 +61,7 @@ export function Login({ start }) {
               ? "Activate coach account"
               : "Coach sign in"}
         </h3>
+        {family && <a href="?account">Sign in with email or team join code</a>}
         {!db ? (
           <p>Private services are unavailable.</p>
         ) : (

@@ -401,6 +401,7 @@ export function Gym(props) {
           <button onClick={() => setLegacy(true)}>
             Assigned workouts & coaching tools
           </button>
+          <button onClick={props.openPrograms}>Build a Program</button>
           <button onClick={props.openHub}>Training hub</button>
         </div>
         <details>
