@@ -18,7 +18,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   await page.goto(process.env.BASE_URL || "http://127.0.0.1:3000");
-  await click("The GRIT Live");
+  await click("Assigned workouts & coaching tools");
   await page.locator(".remote select").first().selectOption({ index: 1 });
   await page.locator(".remote select").nth(1).selectOption({ index: 1 });
   assert.equal(await page.getByLabel("TV code").isVisible(), false);

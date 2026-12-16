@@ -32,7 +32,7 @@ try {
       });
     };
     await page.goto(process.env.BASE_URL || "http://localhost:3000");
-    await page.getByText("Training hub").waitFor();
+    await click("Training hub");
     await check("home");
     const icon = await page
       .locator('link[rel="apple-touch-icon"]')

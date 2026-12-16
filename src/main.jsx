@@ -7,6 +7,7 @@ import { Assessment } from "./assessment";
 import { Blocks } from "./blocks";
 import { Corner } from "./corner";
 import { SpeedShelf } from "./shelf";
+import { Gym } from "./gym";
 import { Live } from "./live";
 import { TV } from "./screen";
 import { Ratings } from "./ratings";
@@ -45,7 +46,7 @@ function App({ preview, exit }) {
   const athleteDemo =
     !db && new URLSearchParams(location.search).has("athlete");
   const [page, route] = useState(
-      preview ? preview.page || 8 : athleteDemo ? 8 : 0,
+      preview ? preview.page || 8 : athleteDemo ? 8 : 18,
     ),
     [user, login] = useState(),
     [data, store] = useState(preview?.data),
@@ -72,16 +73,25 @@ function App({ preview, exit }) {
   useEffect(() => {
     if (!db || !data) return;
     let timeout;
+    function lockWhenIdle() {
+      // Finish a running TV session before locking an unattended coach console.
+      const end = Number(document.querySelector(".gym-stage")?.dataset.sessionEnd);
+      if (!family && end > Date.now()) {
+        timeout = setTimeout(lockWhenIdle, Math.min(60000, end - Date.now()));
+        return;
+      }
+      location.reload();
+    }
     const scheduleLock = () => {
       clearTimeout(timeout);
       timeout = setTimeout(
-        () => location.reload(),
+        lockWhenIdle,
         family ? 55 * 60000 : 45 * 60000,
       );
     };
     scheduleLock();
     function activeCoach(e) {
-      if (!family && e.isTrusted && e.target.closest?.(".remote,.ratings"))
+      if (!family && e.isTrusted && e.target.closest?.(".remote,.ratings,.gym-stage,.gym-setup"))
         scheduleLock();
     }
     document.addEventListener("click", activeCoach);
@@ -144,7 +154,7 @@ function App({ preview, exit }) {
           const snapshot = await load();
           login(u);
           store(snapshot);
-          route(u.kind === "coach" ? 0 : 8);
+          route(u.kind === "coach" ? 18 : 8);
           if (
             u.kind === "coach" &&
             new URLSearchParams(location.search).has("athleteView")
@@ -238,12 +248,13 @@ function App({ preview, exit }) {
     13: "Performance metrics",
     16: "Athlete assessment",
     17: "GRIT Performance Circuit",
+    18: "Live Gym",
     15: athlete ? "Coach’s Corner" : "Command Center",
     14: athlete ? "GRIT Score" : "The GRIT Live",
   };
   const links = athlete
     ? [8, 9, 10, 11, 12, 7, ...(preview ? [13] : [])]
-    : [0, 1, 2, 3, 4, 5];
+    : [18, 0, 1, 2, 3, 4, 5];
   const link = (i) => (
     <button
       key={i}
@@ -269,7 +280,7 @@ function App({ preview, exit }) {
           {preview ? (
             <b className="viewName">Preview · {preview.name}</b>
           ) : (
-            <button className="logo" onClick={() => go(athlete ? 8 : 0)}>
+            <button className="logo" onClick={() => go(athlete ? 8 : 18)}>
               <img src="./grit.webp" alt="The GRIT · Home" />
             </button>
           )}
@@ -293,7 +304,7 @@ function App({ preview, exit }) {
             Local demo · Use fictional data only. Saves stay in this browser.
           </div>
         )}
-        {page !== 0 && page !== 8 && (
+        {page !== 0 && page !== 18 && page !== 8 && (
           <div className="section">
             <button aria-label="Back" onClick={() => go(athlete ? 8 : 0)}>
               <ArrowLeft />
@@ -330,6 +341,7 @@ function App({ preview, exit }) {
             {...{ athlete, preview, people, data, store, notify }}
           />
         )}
+        {page === 18 && !athlete && <Gym openHub={()=>go(0)} {...{people,data,notify}}/>}
         {page === 14 &&
           !preview &&
           (athlete ? <Ratings /> : <Live {...{ people, data, notify }} />)}
@@ -621,7 +633,7 @@ function App({ preview, exit }) {
                       "",
                       mode ? "./?demo" : "./?demo&athlete",
                     );
-                    go(mode ? 0 : 8);
+                    go(mode ? 18 : 8);
                   }}
                 >
                   Switch to {mode ? "coach" : "athlete"} demo

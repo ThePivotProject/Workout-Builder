@@ -14,6 +14,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   await page.goto(url + "?demo");
+  await click("Training hub");
   await click("Exercise Library");
   await page.getByLabel("Training pillar").selectOption(strength);
   await page

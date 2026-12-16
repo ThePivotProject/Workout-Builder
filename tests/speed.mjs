@@ -14,6 +14,7 @@ try {
   const click = (name) =>
     p.getByRole("button", { name, exact: true }).first().click();
   await p.goto(process.env.BASE_URL || "http://127.0.0.1:3062");
+  await click("Training hub");
   await click("Build a workout");
   await click("Speed & plyos");
   await p.getByRole("checkbox").check();

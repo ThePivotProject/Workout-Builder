@@ -15,6 +15,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   await page.goto(base + "?demo");
+  await click("Training hub");
   await click("Exercise Library");
   for (const group of Object.keys(groups)) {
     await page.getByLabel("Training category").selectOption(group);

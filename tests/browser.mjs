@@ -11,7 +11,7 @@ try {
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   await page.goto(process.env.BASE_URL || "http://localhost:3000");
-  await page.getByText("Training hub").waitFor();
+  await click("Training hub");
   assert.ok(
     await page.locator(".logo img").evaluate((img) => img.naturalWidth > 0),
   );
@@ -34,7 +34,7 @@ try {
   await click("Continue");
   await click("Generate workout");
   await click("Full workout preview");
-  const fullList = page.locator(".full-workout-preview li");
+  const fullList = page.locator(".full-workout-preview .preview-cards article");
   assert.ok((await fullList.count()) > 1);
   assert.ok(await fullList.first().innerText());
   await click("Edit exercise by exercise");
@@ -44,8 +44,7 @@ try {
   await click("Remove");
   assert.equal(await page.locator(".paging select option").count(), n - 1);
   await click("Add exercise");
-  await page.getByLabel("Search exercises").fill("Bodyweight squat");
-  await click("Add Bodyweight squat");
+  await page.locator("dialog button[aria-label^='Add ']:enabled").first().click();
   assert.equal(await page.locator(".paging select option").count(), n);
   await click("Move down");
   await click("Swap");
@@ -55,6 +54,7 @@ try {
   await click("Save");
   await page.getByText("Plan saved").waitFor();
   await page.reload();
+  await click("Training hub");
   await click("Saved Workouts");
   await page.locator(".entry").click();
   await click("Actions");
@@ -123,7 +123,8 @@ try {
   await click("View training");
   await page.getByLabel("Readiness").selectOption("Pain or injury");
   await click("Training");
-  assert.equal(await cards.count(), 0);
+  await page.getByText("Check readiness under Session before training.").waitFor();
+  assert.ok(await page.getByLabel("Response").first().isDisabled());
   await click("Report");
   await click("Send check-in");
   await page.getByText(/Session 1 · Pain/).waitFor();

@@ -124,6 +124,13 @@ export function Live({ people, data, notify }) {
             ))}
         </select>
       )}
+      <details>
+        <summary>Connect a separate TV wirelessly</summary>
+        <label>TV code<input placeholder="Optional" maxLength={11} value={code}
+          onChange={(e)=>pair(e.target.value.toLowerCase().replace(/[^a-f0-9]/g,"").slice(0,10))}/></label>
+        <label>TV display name<input placeholder="Athlete" maxLength={60} value={alias}
+          onChange={(e)=>label(e.target.value)}/></label>
+      </details>
       <p>
         Check readiness and all movements before starting. The HDMI display
         shows the selected athlete’s name.
@@ -131,10 +138,8 @@ export function Live({ people, data, notify }) {
       <div className="row">
         <button
           className="hot"
-          disabled={!who || (!!plan && !session?.items.length)}
+          disabled={!who || (!!code && code.length!==10) || (!!plan && !session?.items.length)}
           onClick={() => {
-            pair("");
-            label("");
             set("run");
           }}
         >

@@ -1,3 +1,5 @@
+import {MobileBoard} from "./gym-board";
+import {divisions} from "./gym-engine";
 import { AthleteAgenda } from "./athlete-agenda";
 import { locationOf } from "./diamond";
 import { when } from "./assessment";
@@ -64,7 +66,7 @@ function Profile({ data, go, profile, save, count, live, preview }) {
   const field = (k, label, options) => (
     <Field
       label={label}
-      value={p[k]}
+      value={p[k] ?? ""}
       options={k === "goal" ? ["", ...options] : options}
       emptyLabel={k === "goal" ? "Choose a goal" : undefined}
       maxLength={k === "name" ? 60 : 80}
@@ -124,6 +126,7 @@ function Profile({ data, go, profile, save, count, live, preview }) {
           <div className="grid">
             {field("name", "Display name")}
             {field("sport", "Sport", sports)}
+            {field("ageDivision", "Age division", ["", ...divisions])}
             {field("role", "Position", roles[p.sport].split(" "))}
             {field("experience", "Experience", levels)}
           </div>
@@ -627,7 +630,7 @@ export function Athlete({
         </button>
       </section>
       <div className="ath-tabs" aria-label="Athlete home sections">
-        {["Explore", "My progress", "This week", "Team challenge"].map(
+        {["Explore", "My progress", "This week", "Team challenge", "Grit Run Leaderboard"].map(
           (tab) => (
             <button
               key={tab}
@@ -770,6 +773,7 @@ export function Athlete({
           </button>
         </section>
       )}
+      {homeTab === "Grit Run Leaderboard" && <MobileBoard initialDivision={profile.ageDivision} target={previewTarget || null}/>}
       {homeTab === "Team challenge" && <AthleteChallenge {...team} />}
       {homeTab === "Lift Them Up" && (
         <section className="ath-panel">

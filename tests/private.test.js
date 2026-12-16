@@ -28,6 +28,7 @@ insert into roster_private.calendar_candidates values('${a}','A','check'),('${b}
       readFileSync("supabase/camera-metrics.sql", "utf8") +
       readFileSync("supabase/circuit.sql", "utf8") +
       readFileSync("supabase/age-leaderboard.sql", "utf8") +
+      readFileSync("supabase/grit-run-leaderboard.sql", "utf8") +
       `
 insert into roster_private.owner(address) values('coach@example.org');set role authenticated;set request.uid='${other}'`,
   );
@@ -49,6 +50,22 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   await assert.rejects(rpc("challenge", null, null, null));
   await db.exec("set request.uid='" + coach + "'");
   assert.equal((await admin("load")).people.length, 2);
+  const attempt = crypto.randomUUID();
+  const finished = new Date().toISOString();
+  const result = [attempt, a, null, "Softball", "12 & Under", 6198, finished];
+  const savedBoard = await rpc("run_save", ...result);
+  assert.equal(savedBoard[0].cs, 6198);
+  assert.deepEqual(await rpc("run_save", ...result), savedBoard);
+  await assert.rejects(rpc("run_save", ...result.slice(0,5), 6000, finished));
+  await rpc("run_save", crypto.randomUUID(), b, null, "Baseball", "12 & Under", 6198, finished);
+  await rpc("run_save", crypto.randomUUID(), null, "Guest", "Adult Fitness", "13 & Over", 4500, finished);
+  await rpc("run_save", crypto.randomUUID(), a, null, "Softball", "13 & Over", 5700, finished);
+  await rpc("run_save", crypto.randomUUID(), a, null, "Softball", "13 & Over", 6700, finished);
+  const frame = JSON.stringify({gym:true, move:"bird-dog",board:savedBoard});
+  await rpc("gym_screen","ababababab",frame);
+  await rpc("gym_screen","ababababab",frame);
+  await rpc("gym_screen","ababababab",null);
+  await assert.rejects(rpc("gym_screen","ababababab",JSON.stringify({board:savedBoard,privateProfile:{}})));
   const teams = await rpc("challenge", null, null, null);
   assert.deepEqual(teams.members.map((m) => m.team).sort(), [1, 2]);
   await rpc(
@@ -157,6 +174,17 @@ insert into roster_private.owner(address) values('coach@example.org');set role a
   await assert.rejects(rpc("preview", a));
   await assert.rejects(measure(a));
   const { session, device } = await family("claim", invite, "493716");
+  const myBoard = await rpc("run_standings",session,null);
+  assert.equal(myBoard.length,3);
+  assert.equal(myBoard.filter(row=>row.own).length,2);
+  assert.ok(myBoard.every(row=>row.rank===1));
+  assert.equal(myBoard.find(row=>row.division==="13 & Over").cs,5700);
+  await assert.rejects(rpc("run_save", ...result));
+  await assert.rejects(rpc("run_standings","expired",null));
+  await assert.rejects(rpc("run_standings",session,b));
+  await assert.rejects(db.query("select * from roster_private.grit_run_leaderboard"));
+  await rpc("profile",session,JSON.stringify({name:"A",ageDivision:"12 & Under"}));
+  await assert.rejects(rpc("profile",session,JSON.stringify({name:"A",ageDivision:"unknown"})));
   const sessionB = (await family("claim", inviteB, "493716")).session;
   assert.equal(
     (await rpc("cards", session, "load", null, null, null)).balance,
