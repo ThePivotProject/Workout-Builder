@@ -1,3 +1,4 @@
+import { PlanOverview } from "./plan-overview.jsx";
 import { mixedSpace, prescriptionText } from "./pillars";
 import { locationOf, distanceFor } from "./diamond";
 import { Guided } from "./guided";
@@ -111,6 +112,7 @@ export function Editor({
   return (
     <>
       <div className="screen">
+        <PlanOverview plan={plan} share={!athlete} />
         <div className="tabs">
           {[
             ...(plan.program ? ["Schedule"] : []),

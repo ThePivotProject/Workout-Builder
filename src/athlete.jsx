@@ -337,19 +337,6 @@ export function Athlete({
   const [homeTab, setHomeTab] = useState("Explore");
   const [cardsData, setCardsData] = useState(null);
   const [cardsError, setCardsError] = useState(false);
-  const [slide, setSlide] = useState(0);
-  useEffect(() => {
-    if (
-      !cardsData?.photos?.length ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const t = setInterval(
-      () => setSlide((n) => (n + 1) % cardsData.photos.length),
-      12000,
-    );
-    return () => clearInterval(t);
-  }, [cardsData?.photos]);
   const [recipient, setRecipient] = useState("");
   const [cardMessage, setCardMessage] = useState("");
   const [cardBusy, setCardBusy] = useState(false);
@@ -524,16 +511,7 @@ export function Athlete({
     ["Understand", "Performance anatomy", BookOpen, path("baseball-pitching")],
   ];
   return (
-    <div
-      className="ath-home"
-      style={
-        cardsData?.photos?.length
-          ? {
-              backgroundImage: `linear-gradient(rgba(10, 14, 23, .52), rgba(10, 14, 23, .72)), url(https://drive.google.com/thumbnail?id=${encodeURIComponent(cardsData.photos[slide])}&sz=w1600)`,
-            }
-          : undefined
-      }
-    >
+    <div className="ath-home">
       {!preview && <FocusToday/>}
       {preview && <AthleteAgenda
         rows={upcoming}

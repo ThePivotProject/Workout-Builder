@@ -1,3 +1,4 @@
+import { PlanOverview } from "./plan-overview.jsx";
 import { GoalPicker } from "./goal-picker";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -17,6 +18,7 @@ import {
   householdAction,
   publishFocus,
   getCalendar,
+  getAssignedPlan,
   recordSet,
 } from "./focus-data";
 import { MobileBoard } from "./gym-board";
@@ -307,6 +309,7 @@ export function ProgramStudio({ people, launchTV }) {
         <h1>Build a program</h1>
         <button onClick={launchTV}>Launch Live Gym</button>
       </div>
+      {plan && <PlanOverview plan={plan} share />}
       <GoalPicker
         value={goal}
         onChange={(g) => {
@@ -479,7 +482,25 @@ function SessionBlocks({ settings, session }) {
     </details>
   );
 }
-function WorkoutCard({ row, busy, onSet, onFinish, hold }) {
+function AssignedOverview({ row, target }) {
+  const [plan, setPlan] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setPlan(null);
+    setFailed(false);
+    getAssignedPlan(target, row.id).then((value) => {
+      if (active && value?.sessions) setPlan(value);
+      else if (active) setFailed(true);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [target, row.id]);
+  if (plan) return <PlanOverview plan={plan} />;
+  if (!failed) return <p>Loading full overview…</p>;
+  return <><p role="status">Full program overview unavailable. Showing this workout.</p>
+    <PlanOverview plan={{ ...row.settings, name: row.name, p: row.session.p, sessions: [row.session] }} /></>;
+}
+function WorkoutCard({ row, target, busy, onSet, onFinish, hold }) {
   const [opened, open] = useState(-1),
     items = row.session.items;
   const complete = row.complete || false;
@@ -500,6 +521,7 @@ function WorkoutCard({ row, busy, onSet, onFinish, hold }) {
             ? "Auto-Generated Daily Workout"
             : "Auto-Generated Program"}
       </small>
+      <AssignedOverview row={row} target={target} />
       <h3>{row.name}</h3>
       <p>
         {locationOf(row.session)} · {row.session.phase || row.session.goal}
@@ -684,6 +706,7 @@ export function FocusToday({ target = null, showBoard = true }) {
             <React.Fragment key={row.id + row.index}>
               <WorkoutCard
                 row={row}
+                target={target}
                 busy={busy}
                 hold={data.hold}
                 onSet={(i, j, v) => act(() => recordSet(target, row, i, j, v))}

@@ -96,6 +96,12 @@ export async function getCalendar(target) {
     ),
   };
 }
+export async function getAssignedPlan(target, entry) {
+  if (db) return focusRpc("grit_focus_plan", { target, entry });
+  const assignment = read("wb-assignments").find((item) => item.id === entry && item.athlete === (target || "Demo athlete"));
+  if (!assignment) throw Error("Workout unavailable");
+  return assignment.body;
+}
 export async function publishFocus(
   op,
   plan,

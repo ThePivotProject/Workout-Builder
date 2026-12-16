@@ -126,7 +126,7 @@ export function FamilyAccount({ onCoach, onPaired }) {
     } else checked(await db.auth.signInWithPassword({ email, password }));
   }
   return (
-    <main className="focus-shell">
+    <main className={session && child ? "focus-shell athlete-workspace" : "focus-shell"}>
       <img width="120" src="./grit.webp" alt="The GRIT" />
       <h1>{session ? "Your training" : "Sign in to The GRIT"}</h1>
       {!db ? (

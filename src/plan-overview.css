@@ -1,0 +1,36 @@
+.plan-overview {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid #525552;
+  border-radius: 10px;
+  background: #171a19;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.plan-overview h2,
+.plan-overview h3 {
+  margin: 0 0 8px;
+}
+.plan-overview p {
+  color: #eee;
+}
+.plan-overview summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 12px 0;
+}
+.plan-overview details {
+  border-top: 1px solid #555;
+}
+.plan-overview li {
+  margin: 8px 0;
+}
+.overview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.overview-actions button {
+  min-height: 44px;
+}

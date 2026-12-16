@@ -55,6 +55,7 @@ test("family verification, siblings, daily extension and atomic publication", as
           "live",
           "grit-run-leaderboard",
           "focus-programs",
+          "focus-plan-overview",
         ]
           .map((n) => readFileSync("supabase/" + n + ".sql", "utf8"))
           .join("\n"),
@@ -122,6 +123,8 @@ test("family verification, siblings, daily extension and atomic publication", as
     assert.ok((await calendar()).rows[0].complete);
     const ext = makeProgram({ ...opts, weeks: 3, days: 2 }, daily.sessions[0]);
     const extended = await pub("extend", ext);
+    assert.equal((await rpc("focus_plan", a, null, extended)).sessions.length, 6);
+    await assert.rejects(rpc("focus_plan", b, null, extended));
     assert.equal(await pub("extend", ext), extended);
     assert.equal(
       (await calendar()).rows.filter((r) => r.date === opts.startDate).length,
