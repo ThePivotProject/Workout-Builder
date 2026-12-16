@@ -47,13 +47,22 @@ export const diamondCategory = Object.fromEntries(
   ),
 );
 export function environment(e) {
-  if (!["Bodyweight", "Partner", "Ball", "Bands"].includes(e.gear))
-    return "In-Facility (My Space)";
-  return e.places.includes("Gym") ? "Both" : "At-Home / Outside";
+  const facility = e.places.some((p) => ["Gym", "Cage"].includes(p));
+  const outside =
+    e.places.some((p) => ["Home", "Field", "Track"].includes(p)) &&
+    !["Dumbbells", "Barbell", "Kettlebell", "Med ball", "Step"].includes(
+      e.gear,
+    );
+  return facility && outside
+    ? "Both"
+    : outside
+      ? "At-Home / Outside"
+      : "In-Facility (My Space)";
 }
 export function locationOf(session) {
   return (
     session.location ||
+    (session.p?.place === "Gym + Field / Cage" && session.p.place) ||
     (session.p?.place === "Gym"
       ? "In-Facility"
       : ["Home", "Field", "Track"].includes(session.p?.place)
@@ -62,6 +71,7 @@ export function locationOf(session) {
   );
 }
 export const distanceFor = {
+  "Home to first run-through": "60 ft",
   "Two point start": "10 yd",
   "Falling start": "10 yd",
   "Side start": "10 yd",

@@ -1,3 +1,4 @@
+import { mixedSpace, prescriptionText } from "./pillars";
 import { locationOf, distanceFor } from "./diamond";
 import { Guided } from "./guided";
 import { Deck } from "./deck";
@@ -258,8 +259,23 @@ export function Editor({
                 <Field
                   label="Training location"
                   value={locationOf(s)}
-                  options={["In-Facility", "Outside / At-Home"]}
-                  set={(location) => update({ location })}
+                  options={["In-Facility", "Outside / At-Home", mixedSpace]}
+                  set={(location) =>
+                    update({
+                      location,
+                      p: {
+                        ...p,
+                        place:
+                          location === mixedSpace
+                            ? mixedSpace
+                            : location === "In-Facility"
+                              ? "Gym"
+                              : p.place === "Home"
+                                ? "Home"
+                                : "Field",
+                      },
+                    })
+                  }
                 />
                 <Field
                   label="Session notes"
@@ -304,7 +320,7 @@ export function Editor({
               <Deck label="Phase" className="overview" jump>
                 {items
                   .reduce((groups, x, j) => {
-                    const name = byId[x.id].category;
+                    const name = byId[x.id].pillar;
                     if (
                       groups.at(-1)?.name !== name ||
                       groups.at(-1)?.rows.length === 4
@@ -401,7 +417,7 @@ export function Editor({
                             <p>
                               {variations[x.variation]} · {x.sets} ×{" "}
                               {x.reps || x.seconds + " sec"} · rest {x.rest}s ·{" "}
-                              {x.note}
+                              {prescriptionText(x)} {x.note}
                             </p>
                             <button
                               disabled={
@@ -473,6 +489,18 @@ export function Editor({
                                 150,
                                 180,
                               ])}
+                              <Field
+                                label="Load / weight or RPE"
+                                value={x.load || ""}
+                                set={(load) => edit(j, { load })}
+                                placeholder="e.g. 10 lb or RPE 5/10"
+                              />
+                              <Field
+                                label="Tempo"
+                                value={x.tempo || ""}
+                                set={(tempo) => edit(j, { tempo })}
+                                placeholder="e.g. 3–1–1"
+                              />
                               <Field
                                 label="Distance per effort"
                                 value={x.distance ?? distanceFor[e.name] ?? ""}
@@ -604,6 +632,9 @@ export function Editor({
                             <small>
                               {variations[item.variation]} · {item.rest}s rest
                             </small>
+                            <p>
+                              {prescriptionText(item)} {item.distance}
+                            </p>
                             {item.note && <p>{item.note}</p>}
                           </article>
                         ))}
@@ -641,7 +672,8 @@ export function Editor({
                       {x.reps || x.seconds + "s"} / {x.rest}s rest
                     </b>
                     <br />
-                    {e.action}. {[e.easy, "", e.hard][x.variation]} {x.note}
+                    {e.action}. {[e.easy, "", e.hard][x.variation]}{" "}
+                    {prescriptionText(x)} {x.note}
                   </p>
                 );
               })}

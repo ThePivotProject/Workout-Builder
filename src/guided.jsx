@@ -1,3 +1,4 @@
+import { prescriptionText } from "./pillars";
 import React, { useState, useEffect } from "react";
 import { byId, variations } from "./library";
 import { Modal } from "./components";
@@ -61,6 +62,7 @@ function Movement({ x, respond }) {
       <p>
         {[e.easy, e.action, e.hard][level]} · {e.cue}
       </p>
+      <p>{prescriptionText(x)}</p>
       {x.distance && <p>{x.distance} per effort</p>}
       {x.note && <p>{x.note}</p>}
       <div className="row">

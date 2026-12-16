@@ -1,3 +1,4 @@
+import { strength, mechanics, focusTags, prescriptionText } from "./pillars";
 import { groups, diamondCategory, environment, distanceFor } from "./diamond";
 import { Deck } from "./deck";
 import { Photos } from "./photos";
@@ -378,6 +379,8 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
       ? "All exercises"
       : "Softball & Baseball",
   );
+  const [pillar, setPillar] = useState("");
+  const [focus, setFocus] = useState("");
   const [group, setGroup] = useState("");
   const [place, setPlace] = useState("");
   const diamond = collection === "Softball & Baseball";
@@ -385,13 +388,22 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
   const list = library.filter(
     (e) =>
       (!diamond ||
-        (diamondCategory[e.name] &&
+        ((diamondCategory[e.name] ||
+          e.pillar === strength ||
+          e.sports.includes("Softball") ||
+          e.category === "MOVE") &&
+          (!pillar || e.pillar === pillar) &&
+          (!focus || e.focus === focus) &&
           (!group || group === diamondCategory[e.name]) &&
           (!place || environment(e) === place || environment(e) === "Both"))) &&
       matches(e, f) &&
       (!swap || !used.includes(e.id)) &&
       (!swap || (eligible(e, p) && e.id !== swap)),
   );
+  if (diamond)
+    list.sort(
+      (a, b) => Number(b.pillar === strength) - Number(a.pillar === strength),
+    );
   return (
     <>
       <div className="grid">
@@ -407,6 +419,27 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
         {field("query", "Search exercises")}
         {diamond ? (
           <>
+            <Field
+              label="Training pillar"
+              options={["", strength, mechanics]}
+              value={pillar}
+              set={(v) => {
+                setPillar(v);
+                setFocus("");
+                setGroup("");
+              }}
+            />
+            <Field
+              label="Movement or mechanical focus"
+              options={[
+                "",
+                ...(pillar
+                  ? focusTags[pillar]
+                  : Object.values(focusTags).flat()),
+              ]}
+              value={focus}
+              set={setFocus}
+            />
             <Field
               label="Training category"
               value={group}
@@ -480,7 +513,8 @@ export function Catalog({ onAdd, p, swap, used = [] }) {
                   <small>{e.category}</small>
                   {e.name}
                   <small>
-                    {e.gear} · {e.age}+ {diamond && " · " + environment(e)}
+                    {e.focus} · {e.gear} · {e.age}+{" "}
+                    {diamond && " · " + environment(e)}
                   </small>
                 </button>
                 <button
@@ -531,6 +565,9 @@ export function Detail({ e, level = 1, athlete = false, item }) {
           ? (item || e).reps + " reps"
           : (item || e).seconds + " sec"}{" "}
         · {item?.distance ?? distanceFor[e.name]} · {item?.rest ?? e.rest}s rest
+      </p>
+      <p>
+        {e.focus} · {e.places.join(" / ")} {prescriptionText(item)}
       </p>
       {item?.note && <p>{item.note}</p>}
       <Deck label="Guide">

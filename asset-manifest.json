@@ -1386,6 +1386,48 @@
       "source": null,
       "rights": null,
       "status": "missing"
+    },
+    "barbell-romanian-deadlift": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "tee-contact-drill": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "dry-swing-checkpoint": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "stride-line-shadow-throw": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "ground-ball-funnel": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
+    },
+    "home-to-first-run-through": {
+      "start": null,
+      "finish": null,
+      "source": null,
+      "rights": null,
+      "status": "missing"
     }
   }
 }

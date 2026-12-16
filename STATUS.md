@@ -63,3 +63,5 @@ Added a database-separated coach notes table, reviewed family publication, homew
 Four stations and a coached GET GRITTY challenge share a 60-minute timer with a presentation view. The scorecard records five mechanics ratings through the existing coach metrics RPC. Athlete history uses the existing family access path. The two owner-supplied gym photographs ship as local WebP assets.
 
 The Softball & Baseball collection contains 31 curated drills in five training categories. Coaches can edit distance and location and assign sessions to individual athletes or existing GRIT challenge teams. Athlete checkoffs use the private session report path. Exercise photography follows the existing media review manifest. Run tests/diamond.mjs against a served build with BASE_URL set to the app root.
+
+The 186-entry catalog now includes strength and mechanical training pillars, coach-prescribed load and tempo, and sessions spanning the gym and field or cage. The mobile assignment regression is tests/pillars.mjs.

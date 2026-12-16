@@ -12,12 +12,12 @@ import {
 } from "../src/library.js";
 import { eligible, issue, total } from "../src/rules.js";
 test("catalog integrity and filters", () => {
-  assert.equal(Object.keys(byId).length, 180);
+  assert.equal(Object.keys(byId).length, 186);
   assert.deepEqual(
     Object.values(Object.groupBy(library, (e) => e.category)).map(
       (a) => a.length,
     ),
-    [25, 20, 35, 25, 30, 30, 15],
+    [28, 20, 36, 25, 32, 30, 15],
   );
   for (const e of library)
     for (const key of [

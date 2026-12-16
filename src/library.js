@@ -1,3 +1,4 @@
+import { assignPillar, mixedSpace } from "./pillars.js";
 import { transfer } from "./coaching.js";
 import { rows } from "./drills.js";
 export const roles = {
@@ -12,7 +13,7 @@ export const roles = {
 export const sports = Object.keys(roles),
   levels = ["Beginner", "Intermediate", "Advanced"],
   variations = ["SCALE IT BACK", "STANDARD", "GET GRITTY"],
-  places = ["Gym", "Home", "Track", "Field"],
+  places = ["Gym", "Home", "Track", "Field", "Cage", mixedSpace],
   goals = [
     "Strength",
     "Acceleration",
@@ -73,7 +74,7 @@ const reads =
   "Hitter Pitcher Catcher Infielder Outfielder Infielder Outfielder Quarterback Receiver Defender Defender Quarterback Sprinter Sprinter".split(
     " ",
   );
-export const library = rows
+const baseLibrary = rows
   .trim()
   .split("#")
   .slice(1)
@@ -148,7 +149,7 @@ export const library = rows
         roles: rolesHere,
         sports: sportsHere,
         space,
-        places: places.filter(
+        places: ["Gym", "Home", "Track", "Field"].filter(
           (p) =>
             !(p === "Home" && space > 2) &&
             !(p === "Gym" && space > 15) &&
@@ -194,6 +195,120 @@ export const library = rows
       };
     });
   });
+const specialty = [
+  [
+    "Romanian deadlift",
+    "Barbell Romanian deadlift",
+    "Barbell",
+    "Lower Pull/Hinge",
+    ["Gym"],
+    "With a coach, stand holding a light training bar at the thighs",
+    "Unlock knees and slide the bar close as hips travel back",
+    "Stand tall with the bar over midfoot",
+    "Bar drifting forward",
+  ],
+  [
+    "Standing pivots",
+    "Tee contact drill",
+    "Bat and tee",
+    "Hitting Mechanics",
+    ["Field", "Cage"],
+    "Set a ball on a tee near the front hip and clear the swing lane",
+    "Stride softly, turn the hips and drive the ball toward the center of the net",
+    "Hold a balanced finish before replacing the ball",
+    "Reaching across the plate",
+  ],
+  [
+    "Standing pivots",
+    "Dry swing checkpoint",
+    "Bodyweight",
+    "Hitting Mechanics",
+    ["Gym", "Field", "Cage", "Home"],
+    "Take a batting stance with hands together and no bat",
+    "Stride, turn the rear hip and pause with hands at imagined contact",
+    "Turn through and hold balance on the lead leg",
+    "Spinning the front foot before planting",
+  ],
+  [
+    "Standing pivots",
+    "Stride line shadow throw",
+    "Bodyweight",
+    "Throwing/Arm Care",
+    ["Gym", "Field", "Cage", "Home"],
+    "Stand sideways on a marked line with empty hands together",
+    "Separate hands, step toward the target and slowly rotate into an easy shadow throw",
+    "Finish balanced over the stride leg",
+    "Stepping across the line",
+  ],
+  [
+    "Lateral shuffle",
+    "Ground ball funnel",
+    "Ball",
+    "Fielding/Footwork",
+    ["Gym", "Field", "Cage"],
+    "Place a ball on the floor a stride ahead",
+    "Approach with short steps, lower hips and gather the ball in front with two hands",
+    "Bring hands toward the chest and step toward a target",
+    "Bending only from the waist",
+  ],
+  [
+    "Two point start",
+    "Home to first run-through",
+    "Bodyweight",
+    "Speed & Acceleration",
+    ["Field"],
+    "Mark first base and leave a clear slowdown lane beyond it",
+    "From a batting stance turn toward first and accelerate through the marker",
+    "Slow gradually beyond the base",
+    "Braking before the marker",
+  ],
+].map(([base, name, gear, focus, places, start, action, finish, mistake]) => {
+  const template = baseLibrary.find((e) => e.name === base);
+  const bar = gear === "Barbell";
+  return {
+    ...template,
+    id: name.toLowerCase().replaceAll(" ", "-"),
+    name,
+    gear,
+    focus,
+    places,
+    start,
+    action,
+    finish,
+    mistake,
+    diamondOnly: !bar,
+    sports: ["Baseball", "Softball"],
+    roles: bar
+      ? ["Athlete"]
+      : ["Hitter", "Infielder", "Pitcher", "Outfielder", "Catcher"],
+    sets: 2,
+    reps: bar ? 6 : 4,
+    rest: 60,
+    cue: finish,
+    easy: bar
+      ? "Rehearse the hinge without the bar"
+      : "Walk through one repetition and pause at each checkpoint",
+    hard: "Repeat with the same precision after a coach checks the finish",
+    safety: bar
+      ? "Use a coach-selected training bar and supervised technique."
+      : "Clear the lane before each repetition and stop for pain.",
+    benefit: action,
+    prevention: finish,
+  };
+});
+export const library = [...baseLibrary, ...specialty].map((e) => {
+  const playable = [...e.places];
+  if (
+    e.gear === "Bodyweight" &&
+    e.space <= 5 &&
+    e.places.includes("Field") &&
+    !playable.includes("Cage")
+  )
+    playable.push("Cage");
+  if (playable.some((place) => ["Gym", "Field", "Cage"].includes(place)))
+    playable.push(mixedSpace);
+  return assignPillar({ ...e, places: playable });
+});
 export const byId = Object.fromEntries(library.map((e) => [e.id, e]));
 export const gearList = [...new Set(library.map((e) => e.gear))].slice(1);
 export const matches = (e, f) =>

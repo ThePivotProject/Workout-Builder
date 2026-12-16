@@ -1,4 +1,4 @@
-import {distanceFor} from "./diamond.js";
+import { distanceFor } from "./diamond.js";
 import { byId, levels } from "./library.js";
 export const gentle = (p) =>
   p.goal === "Recovery" ||
@@ -12,6 +12,7 @@ export function eligible(e, p) {
     p.age <= 18 &&
     levels.indexOf(p.experience) >= levels.indexOf(e.difficulty) &&
     e.places.includes(p.place) &&
+    (!e.diamondOnly || e.sports.includes(p.sport)) &&
     (e.gear === "Bodyweight" || p.gear.includes(e.gear)) &&
     (e.pattern !== "read" ||
       (p.gear.includes("Partner") &&
@@ -82,7 +83,9 @@ export function homeOption(items, p) {
     (x) => byId[x.id].gear === "Bodyweight" && x.variation !== 2,
   );
   const first = allowed.find((x) => byId[x.id].category === "PRIME");
-  const last = allowed.find((x) => byId[x.id].category === "RESET") || allowed.find((x) => x !== first && byId[x.id].category === "PRIME");
+  const last =
+    allowed.find((x) => byId[x.id].category === "RESET") ||
+    allowed.find((x) => x !== first && byId[x.id].category === "PRIME");
   if (!first || !last) return [];
   const result = [first, last];
   for (const x of allowed) {
