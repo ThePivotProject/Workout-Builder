@@ -49,6 +49,7 @@ private final class WatchModel: ObservableObject {
     @Published var busy = false
     private var accessToken = ""
     private var pollTask: Task<Void, Never>?
+    private var startTick: ContinuousClock.Instant?
     private let base = URL(string: "https://rarxvrtxpjurfcptfuxf.supabase.co")!
     private let publicKey = GRITConfig.publicKey
 
@@ -107,12 +108,14 @@ private final class WatchModel: ObservableObject {
         accessToken = ""
         signedIn = false
         run = nil
+        startTick = nil
         message = ""
     }
 
-    private func rpc(_ op: String, event: String? = nil) async throws -> RunState? {
+    private func rpc(_ op: String, event: String? = nil, elapsed: Int? = nil) async throws -> RunState? {
         var body: [String: Any] = ["op": op]
         if let event { body["event"] = event }
+        if let elapsed { body["elapsed_cs"] = elapsed }
         do {
             let data = try await request("rest/v1/rpc/grit_watch", body: body, authorized: true)
             return try JSONDecoder().decode(RunState?.self, from: data)
@@ -144,8 +147,17 @@ private final class WatchModel: ObservableObject {
         guard let run, !busy else { return }
         busy = true
         defer { busy = false }
-        do { self.run = try await rpc(action, event: run.event); message = "" }
-        catch { message = "Could not update timer. Check connection." }
+        let tick = ContinuousClock().now
+        let elapsed = action == "stop" ? startTick.map { start in
+            let duration = start.duration(to: tick).components
+            return max(1, Int(duration.seconds * 100 + duration.attoseconds / 10_000_000_000_000_000))
+        } : nil
+        do {
+            self.run = try await rpc(action, event: run.event, elapsed: elapsed)
+            if action == "start" { startTick = tick }
+            if action == "stop" { startTick = nil }
+            message = ""
+        } catch { message = "Could not update timer. Check connection." }
     }
 }
 

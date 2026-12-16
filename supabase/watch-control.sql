@@ -8,12 +8,13 @@ create table roster_private.watch_control (
   phase text not null check (phase in ('ready','timing','result')),
   started_at timestamptz,
   stopped_at timestamptz,
+  elapsed_cs integer,
   updated_at timestamptz not null default clock_timestamp()
 );
 alter table roster_private.watch_control enable row level security;
 revoke all on roster_private.watch_control from public, anon, authenticated;
 
-create function public.grit_watch(op text, controller uuid default null, event uuid default null)
+create function public.grit_watch(op text, controller uuid default null, event uuid default null, elapsed_cs integer default null)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare current_run roster_private.watch_control%rowtype;
   uid uuid := auth.uid(); at_time timestamptz := clock_timestamp();
@@ -32,7 +33,7 @@ begin
       insert into roster_private.watch_control(owner_id,controller,event,phase,updated_at)
         values(uid,controller,event,'ready',at_time)
         on conflict(owner_id) do update set controller=excluded.controller,event=excluded.event,
-          phase='ready',started_at=null,stopped_at=null,updated_at=excluded.updated_at;
+          phase='ready',started_at=null,stopped_at=null,elapsed_cs=null,updated_at=excluded.updated_at;
     end if;
   elsif op='sync' then
     if controller is null or current_run.controller is distinct from controller or current_run.event is distinct from event
@@ -48,15 +49,21 @@ begin
     if op='start' and current_run.phase='ready' then
       update roster_private.watch_control set phase='timing',started_at=at_time where owner_id=uid;
     elsif op='stop' and current_run.phase='timing' then
-      update roster_private.watch_control set phase='result',stopped_at=at_time where owner_id=uid;
+      if elapsed_cs is not null and (elapsed_cs<1 or elapsed_cs>360000
+          or abs(elapsed_cs - extract(epoch from (at_time-current_run.started_at))*100)>1500) then
+        raise exception 'Invalid elapsed time';
+      end if;
+      update roster_private.watch_control set phase='result',stopped_at=at_time,
+        elapsed_cs=coalesce(grit_watch.elapsed_cs,greatest(1,round(extract(epoch from (at_time-current_run.started_at))*100)::integer))
+        where owner_id=uid;
     else raise exception 'Run already changed. Refresh and retry'; end if;
   elsif op<>'status' then raise exception 'Invalid operation';
   end if;
   select * into current_run from roster_private.watch_control where owner_id=uid;
   if current_run.owner_id is null or current_run.updated_at <= at_time-interval '15 seconds' then return null; end if;
   return jsonb_build_object('event',current_run.event,'phase',current_run.phase,
-    'started',current_run.started_at,'stopped',current_run.stopped_at);
+    'started',current_run.started_at,'stopped',current_run.stopped_at,'elapsed_cs',current_run.elapsed_cs);
 end $$;
-revoke all on function public.grit_watch(text,uuid,uuid) from public,anon,authenticated;
-grant execute on function public.grit_watch(text,uuid,uuid) to authenticated;
+revoke all on function public.grit_watch(text,uuid,uuid,integer) from public,anon,authenticated;
+grant execute on function public.grit_watch(text,uuid,uuid,integer) to authenticated;
 commit;

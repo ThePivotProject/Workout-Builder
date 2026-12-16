@@ -264,7 +264,7 @@ export function Gym(props) {
         }
         if (state.phase === "result" && watchSaved.current !== event) {
           watchSaved.current = event;
-          const cs = Math.max(1, Math.round((Date.parse(state.stopped) - Date.parse(state.started)) / 10));
+          const cs = state.elapsed_cs;
           const payload = {
             attempt: event,
             runner: current.guest ? null : current.runner.id,
@@ -568,6 +568,7 @@ export function Gym(props) {
                   Runner
                   <select
                     value={runner.id}
+                    disabled={watchEnabled}
                     onChange={(e) => setRunner(e.target.value)}
                   >
                     {group.map((p) => (
