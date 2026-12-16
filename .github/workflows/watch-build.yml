@@ -1,0 +1,19 @@
+name: Verify Apple Watch build
+on:
+  push:
+    branches: [codex/grit-watch]
+  pull_request:
+    paths: ["apple-watch/**", ".github/workflows/watch-build.yml"]
+permissions:
+  contents: read
+jobs:
+  watch:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - run: xcodegen generate --spec apple-watch/project.yml
+      - run: xcodebuild -project apple-watch/GRITWatch.xcodeproj -scheme GRITWatch -sdk watchsimulator CODE_SIGNING_ALLOWED=NO build

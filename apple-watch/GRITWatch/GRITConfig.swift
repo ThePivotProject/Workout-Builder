@@ -1,0 +1,3 @@
+enum GRITConfig {
+    static let publicKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJhcnh2cnR4cGp1cmZjcHRmdXhmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNTk1ODgsImV4cCI6MjExMjczNTU4OH0.9ZkvOEQXIhtMivg1TZBlhbjGMhEVtuebsvpszfnpV84"
+}
