@@ -77,15 +77,21 @@ export function Gym(props) {
   const [scheduled, schedule] = useState(null),
     [saving, setSaving] = useState(false);
   const [board, setBoard] = useState([]),
-    [status, setStatus] = useState("");
+    [status, setStatus] = useState(""),
+    [watchEnabled, setWatchEnabled] = useState(false),
+    [watchStatus, setWatchStatus] = useState("");
   const audio = useRef(null),
     inFlight = useRef(false),
     priorSlot = useRef(null),
-    manualDivision = useRef(new Set());
+    manualDivision = useRef(new Set()),
+    watchController = useRef(crypto.randomUUID()),
+    watchCurrent = useRef(null),
+    watchSaved = useRef(null);
   const group = guest
     ? [{ id: "guest", name: guestName.trim(), division: guestDiv }]
     : roster;
   const runner = group.find((x) => x.id === runnerId) || group[0];
+  watchCurrent.current = { run, runner, guest, sport };
   const elapsedAt = (t) =>
     Math.min(
       plan?.total || 0,
@@ -180,6 +186,7 @@ export function Gym(props) {
   function reset() {
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     setPlan(null);
+    setWatchEnabled(false);
     setClean(false);
     setRun(null);
     setStatus("");
@@ -230,6 +237,67 @@ export function Gym(props) {
     tick(time);
     setClock({ ...clock, since: run.resume ? time : 0 });
     setRun(null);
+    setWatchEnabled(false);
+  }
+  useEffect(() => {
+    if (!watchEnabled || !db || !run?.event) return;
+    const event = run.event;
+    const controller = watchController.current;
+    let active = true;
+    let established = false;
+    let timer;
+    async function sync() {
+      try {
+        const state = checked(await db.rpc("grit_watch", {
+          op: established ? "sync" : "activate", controller, event,
+        }));
+        if (!active || !state) return;
+        established = true;
+        setWatchStatus("Apple Watch ready");
+        const current = watchCurrent.current;
+        if (current.run?.event !== event) return;
+        if (state.phase === "timing" && current.run.phase === "ready") {
+          const since = Date.parse(state.started);
+          setRun((previous) => previous?.event === event && previous.phase === "ready"
+            ? { ...previous, phase: "timing", since, start: performance.now() - Math.max(0, Date.now() - since), attempt: event }
+            : previous);
+        }
+        if (state.phase === "result" && watchSaved.current !== event) {
+          watchSaved.current = event;
+          const cs = Math.max(1, Math.round((Date.parse(state.stopped) - Date.parse(state.started)) / 10));
+          const payload = {
+            attempt: event,
+            runner: current.guest ? null : current.runner.id,
+            guest_name: current.runner.name,
+            sport_name: current.sport,
+            division: current.runner.division,
+            cs,
+            finished: new Date(state.stopped).toISOString(),
+          };
+          setRun((previous) => previous?.event === event
+            ? { ...previous, phase: "result", payload, cs, attempt: event }
+            : previous);
+          upload(payload);
+        }
+      } catch (error) {
+        if (active) setWatchStatus("Watch connection unavailable · " + error.message);
+      } finally {
+        if (active) timer = setTimeout(() => sync(), 750);
+      }
+    }
+    sync();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      db.rpc("grit_watch", { op: "close", controller }).then(() => {}).catch(() => {});
+    };
+  }, [watchEnabled, run?.event]);
+  async function watchCommand(op) {
+    try {
+      await db.rpc("grit_watch", { op, event: run.event }).then(checked);
+    } catch (error) {
+      setWatchStatus(error.message);
+    }
   }
   const frame = plan
     ? {
@@ -509,14 +577,19 @@ export function Gym(props) {
                     ))}
                   </select>
                 </label>
-                <button className="hot" onClick={startRun}>
+                {db && (
+                  <button aria-pressed={watchEnabled} onClick={() => setWatchEnabled(!watchEnabled)}>
+                    {watchEnabled ? "Disconnect Apple Watch" : "Connect Apple Watch"}
+                  </button>
+                )}
+                <button className="hot" onClick={watchEnabled ? () => watchCommand("start") : startRun}>
                   Start run
                 </button>
                 <button onClick={resume}>Resume workout</button>
               </>
             )}
             {run.phase === "timing" && (
-              <button className="hot" onClick={stopRun}>
+              <button className="hot" onClick={watchEnabled ? () => watchCommand("stop") : stopRun}>
                 Stop run
               </button>
             )}
@@ -529,7 +602,8 @@ export function Gym(props) {
                   <button
                     onClick={() => {
                       setStatus("");
-                      setRun({ ...run, phase: "ready", cs: 0 });
+                      setWatchEnabled(false);
+                      setRun({ ...run, phase: "ready", cs: 0, event: crypto.randomUUID() });
                     }}
                   >
                     Time another runner
@@ -542,6 +616,7 @@ export function Gym(props) {
               ))}
           </>
         )}
+        {watchEnabled && <span role="status">{watchStatus}</span>}
         {pairingError && (
           <span role="alert">Paired TV disconnected · reconnecting</span>
         )}

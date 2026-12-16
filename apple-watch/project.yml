@@ -1,0 +1,21 @@
+name: GRITWatch
+options:
+  bundleIdPrefix: com.thepivotproject
+  deploymentTarget:
+    watchOS: "9.0"
+targets:
+  GRITWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - GRITWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thepivotproject.gritwatch
+        PRODUCT_NAME: GRIT Watch
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_WKApplication: YES
+        INFOPLIST_KEY_WKWatchOnly: YES
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: 4
+        CODE_SIGN_STYLE: Automatic
