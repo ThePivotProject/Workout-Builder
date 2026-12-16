@@ -1,0 +1,322 @@
+.gym-setup,
+.gym-stage,
+.grit-mobile {
+  color: #f7f6f2;
+  background: #121414;
+  font-family: Inter, sans-serif;
+}
+.gym-setup {
+  margin: 1.25rem auto;
+  padding: clamp(18px, 3vw, 44px);
+  border: 1px solid #414340;
+  border-radius: 10px;
+  background:
+    linear-gradient(110deg, #141616 50%, #141616ed),
+    url(/stadium.webp) center/cover;
+}
+.gym-setup h1 {
+  margin: 10px 0 25px;
+}
+.gym-setup-body,
+.gym-floor,
+.grit-race,
+.gym-boards {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: clamp(16px, 3vw, 54px);
+}
+.gym-setup fieldset {
+  border: 0;
+  padding: 0;
+  margin: 10px 0;
+}
+.gym-setup label,
+.gym-setup legend {
+  display: block;
+  margin: 8px 0;
+  font-weight: 600;
+}
+.gym-setup select,
+.gym-setup input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  margin: 5px 0 12px;
+}
+.gym-setup .gym-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gym-check input {
+  width: 19px;
+  min-height: 19px;
+  accent-color: var(--accent);
+}
+.gym-roster {
+  max-height: 160px;
+  overflow: auto;
+}
+.gym-setup details {
+  margin-top: 16px;
+}
+.gym-brand,
+.gym-mast,
+.gym-progress,
+.grit-title,
+.grit-scoreline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.gym-brand img,
+.gym-mast img {
+  width: clamp(95px, 13vw, 240px);
+  max-height: 10vh;
+  object-fit: contain;
+}
+.gym-brand time {
+  font: var(--sport);
+  font-size: clamp(26px, 4vw, 72px);
+}
+.gym-stage {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  align-content: space-between;
+  gap: 1.8vh;
+  min-height: 100svh;
+  padding: 2.8vh 3.8vw;
+  background:
+    radial-gradient(ellipse at 86% 0, #292925 0, transparent 54%), #101212;
+}
+body:has(.gym-stage) header,
+body:has(.gym-stage) main > .local {
+  display: none;
+}
+body:has(.gym-stage) main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.gym-mast {
+  border-bottom: 1px solid #494c48;
+  padding-bottom: 1.5vh;
+}
+.gym-mast > div {
+  text-align: right;
+}
+.gym-mast > div:first-of-type {
+  margin-left: auto;
+}
+.gym-stage small,
+.gym-setup small {
+  font-size: clamp(12px, 1.5vmin, 24px);
+  letter-spacing: 0.11em;
+  color: #ffc393;
+}
+.gym-mast small,
+.gym-mast time,
+.gym-mast strong,
+.gym-interval small,
+.grit-timing small {
+  display: block;
+}
+.gym-mast time,
+.gym-mast strong,
+.gym-interval,
+.grit-timing strong,
+.grit-scoreline strong {
+  font: var(--sport);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(34px, 6.7vmin, 110px);
+}
+.gym-floor {
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.gym-floor article {
+  display: block;
+  border: none;
+  background: none;
+  padding: 0;
+}
+.gym-stage h1 {
+  font-size: clamp(50px, 9.4vmin, 154px);
+  margin: 0.12em 0;
+  line-height: 0.95;
+}
+.gym-floor aside,
+.grit-board {
+  border-left: 3px solid var(--accent);
+  background: #212422;
+  padding: clamp(14px, 2.3vmin, 40px);
+  align-self: start;
+}
+.gym-floor aside h2,
+.grit-title strong,
+.grit-board h3 {
+  font-size: clamp(24px, 4.4vmin, 75px);
+  margin: 0.3em 0;
+}
+.gym-cues,
+.gym-floor aside p,
+.grit-race li {
+  font-size: clamp(17px, 2.8vmin, 43px);
+  line-height: 1.3;
+}
+.gym-cues p {
+  margin: 0.2em 0;
+}
+.gym-cues b {
+  color: #ffd3b5;
+}
+.gym-demo img {
+  width: 25%;
+  max-height: 15vh;
+  object-fit: contain;
+}
+.gym-progress {
+  flex-wrap: wrap;
+  gap: 0.5vh;
+}
+.gym-progress span,
+.gym-progress b {
+  color: white;
+  font-size: clamp(14px, 2.3vmin, 34px);
+}
+.gym-stage progress {
+  display: block;
+  width: 100%;
+  height: 1.2vh;
+  min-height: 7px;
+  accent-color: var(--accent);
+}
+.gym-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gym-actions button {
+  min-height: 44px;
+}
+.gym-stage .gym-actions button {
+  font-size: clamp(14px, 1.9vmin, 28px);
+}
+.grit-takeover {
+  background: linear-gradient(115deg, #461a0f, #171311 65%);
+}
+.grit-title h1 {
+  color: #ffa55d;
+  animation: grit-pulse 1.8s ease-in-out infinite alternate;
+}
+@keyframes grit-pulse {
+  to {
+    color: #fff2d3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grit-title h1 {
+    animation: none;
+  }
+}
+.grit-race {
+  align-items: center;
+}
+.grit-race ol {
+  margin: 0;
+  padding-left: 2em;
+}
+.grit-race li {
+  padding: 0.4em;
+}
+.grit-race li b,
+.grit-board small {
+  display: block;
+}
+.grit-timing strong {
+  font-size: clamp(56px, 11vmin, 170px);
+}
+.grit-timing progress {
+  margin: 1em 0;
+}
+.grit-timing.overtime {
+  color: #ff8b89;
+}
+.overtime progress {
+  accent-color: #e53b39;
+}
+.overtime b {
+  color: #ff8b89;
+}
+.grit-scoreline {
+  justify-content: flex-start;
+}
+.gym-boards {
+  grid-template-columns: 1fr 1fr;
+}
+.grit-board h3 {
+  margin: 0;
+}
+.grit-board ol {
+  margin: 0.4em 0 0;
+  padding: 0;
+}
+.grit-board li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.8em;
+  border-top: 1px solid #485047;
+  padding: 0.3em 0;
+  font-size: clamp(14px, 2vmin, 31px);
+}
+.grit-board span {
+  color: white;
+}
+.grit-board small {
+  font-size: 0.7em;
+}
+.grit-board strong {
+  font-size: 1.3em;
+}
+.my-run {
+  background: #373321;
+}
+.grit-mobile {
+  padding: 18px;
+}
+.grit-pr {
+  position: sticky;
+  top: 0;
+  background: #322313;
+  padding: 10px;
+  color: #ffd7b4;
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .gym-setup-body,
+  .gym-floor,
+  .grit-race,
+  .gym-boards {
+    grid-template-columns: 1fr;
+  }
+  .gym-mast {
+    gap: 8px;
+  }
+  .gym-mast img {
+    width: 75px;
+  }
+  .gym-mast time,
+  .gym-mast strong {
+    font-size: 27px;
+  }
+  .gym-stage {
+    align-content: start;
+  }
+  .gym-actions button {
+    flex-grow: 1;
+  }
+}

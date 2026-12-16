@@ -222,3 +222,49 @@ export async function gritCardPreview(target) {
   if (!db || family || !target) throw Error("Coach sign-in required");
   return checked(await db.rpc("grit_card_preview", { target }));
 }
+
+const demoRuns = "grit-demo-run-attempts";
+function demoStandings(target) {
+  const rows = JSON.parse(localStorage.getItem(demoRuns) || "[]");
+  const best = new Map();
+  for (const row of rows) {
+    if (!row.runner) continue;
+    const key = row.division + row.runner;
+    if (!best.has(key) || row.cs < best.get(key).cs) best.set(key, row);
+  }
+  const standings = [];
+  for (const division of new Set(rows.map((row) => row.division))) {
+    const group = [...best.values()]
+      .filter((row) => row.division === division)
+      .sort((a, b) => a.cs - b.cs || a.guest_name.localeCompare(b.guest_name));
+    let rank = 0;
+    group.forEach((row, i) => {
+      if (i === 0 || group[i - 1].cs !== row.cs) rank = i + 1;
+      standings.push({
+        division,
+        name: row.guest_name,
+        sport: row.sport_name,
+        cs: row.cs,
+        rank,
+        own: row.runner === target,
+      });
+    });
+  }
+  return standings;
+}
+export async function runStandings(target = null) {
+  if (!db) return demoStandings(target || "Demo athlete");
+  return checked(
+    await db.rpc("grit_run_standings", {
+      credential: family ? session : null,
+      target,
+    }),
+  );
+}
+export async function saveRun(result) {
+  if (db) return checked(await db.rpc("grit_run_save", result));
+  const rows = JSON.parse(localStorage.getItem(demoRuns) || "[]");
+  if (!rows.some((row) => row.attempt === result.attempt))
+    localStorage.setItem(demoRuns, JSON.stringify([...rows, result]));
+  return demoStandings(null);
+}

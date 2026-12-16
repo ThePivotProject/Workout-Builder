@@ -13,7 +13,7 @@ try {
         ["?family", "Six-digit PIN"],
         ["", "Welcome to The GRIT"],
         ["?athlete", "Six-digit PIN"],
-        ["?demo", "Training hub"],
+        ["?demo", "Generate 30-minute workout"],
         ["?demo&athlete", "Athlete hub"],
       ].map(async ([route, expected]) => {
         const p = await b.newPage({

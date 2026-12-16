@@ -32,7 +32,7 @@ try {
     };
   });
   await p.goto(base);
-  await click("The GRIT Live");
+  await click("Assigned workouts & coaching tools");
   await p.locator(".remote select").first().selectOption({ index: 1 });
   await p.locator(".remote select").nth(1).selectOption({ index: 1 });
   await p.getByText("Connect a separate TV wirelessly").click();

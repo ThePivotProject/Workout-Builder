@@ -24,7 +24,8 @@ try {
         name + width,
       );
     }
-    await click("Build a workout");
+    await click("Training hub");
+  await click("Build a workout");
     await shot("setup");
     await click("Continue");
     await click("Continue");

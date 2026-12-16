@@ -33,6 +33,7 @@ try {
     .first()
     .waitFor();
   await page.goto(base);
+  await click("Training hub");
   await click("Build a workout");
   await click("Continue");
   await click("Continue");

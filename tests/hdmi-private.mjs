@@ -85,7 +85,7 @@ try {
   await page.getByLabel("Coach email").fill("coach@example.org");
   await page.getByLabel("Password").fill("fictional-demo-pass");
   await click("Sign in");
-  await click("The GRIT Live");
+  await click("Assigned workouts & coaching tools");
   await page.locator(".remote select").first().selectOption("athlete");
   await page.locator(".remote select").nth(1).selectOption(plan.id);
   await click("Start session");

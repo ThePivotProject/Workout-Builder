@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { GymDisplay } from "./gym-display";
+import { gymAudio } from "./gym-audio";
+import React, { useEffect, useState, useRef } from "react";
 import { checked, db } from "./auth";
 export const empty = { base: 0, since: 0, limit: 0 };
 export function elapsed(clock) {
@@ -60,7 +62,7 @@ export function TV() {
               ? local.frame
               : null;
           if (!active) return;
-          show(f?.move ? f : null);
+          show(f?.gym || f?.move ? f : null);
           clearTimeout(t);
           t = setTimeout(() => show(null), 12000);
         } catch {
@@ -75,12 +77,51 @@ export function TV() {
       clearTimeout(t);
     };
   }, []);
+  const speaker = useRef(null),
+    lastHorn = useRef(""),
+    lastInterval = useRef(null);
+  const [soundEnabled, setSound] = useState(false);
+  useEffect(() => () => speaker.current?.close(), []);
+  useEffect(() => {
+    if (!frame?.gym || !soundEnabled) return;
+    if (
+      frame.run === "ready" &&
+      frame.attempt &&
+      lastHorn.current !== frame.attempt
+    ) {
+      lastHorn.current = frame.attempt;
+      speaker.current?.play(true);
+    }
+    if (
+      frame.since &&
+      lastInterval.current !== null &&
+      lastInterval.current !== frame.end
+    )
+      speaker.current?.play();
+    lastInterval.current = frame.end;
+  }, [frame, soundEnabled]);
+  async function enable() {
+    try {
+      speaker.current ??= gymAudio();
+      await speaker.current.enable();
+      setSound(true);
+    } catch {
+      setSound(false);
+    }
+  }
+  if (frame?.gym)
+    return (
+      <GymDisplay frame={frame}>
+        {!soundEnabled && <button onClick={enable}>Enable TV sound</button>}
+      </GymDisplay>
+    );
   return (
     <div
       className="broadcast"
-      onClick={() =>
-        document.documentElement.requestFullscreen?.().catch(() => {})
-      }
+      onClick={() => {
+        enable();
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      }}
     >
       <div>
         <img src="./grit.webp" alt="The GRIT" /> <b>LIVE</b>　{frame?.alias}

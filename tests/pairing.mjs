@@ -104,6 +104,7 @@ try {
   await page.getByLabel("Coach email").fill("coach@example.org");
   await page.getByLabel("Password").fill("fictional-demo-pass");
   await click("Sign in");
+  await click("Training hub");
   await page.getByRole("heading", { name: "Today’s sessions" }).waitFor();
   await page
     .getByRole("button", { name: "Work with athlete", exact: true })

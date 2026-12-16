@@ -303,7 +303,7 @@
 .ath-card-stats > div { border-top: 1px solid #3b3b40; padding-top: 8px; }
 .ath-card-stats small, .ath-card-top small { color: #ffa265; font-size: 10px; letter-spacing: .08em; }
 .ath-home .ath-card-stats p { font: 600 13px/1.35 Inter, sans-serif; max-width: none; margin: 4px 0; overflow-wrap: anywhere; }
-.ath-tabs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; margin: 12px 0; }
+.ath-tabs { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; margin: 12px 0; }
 .ath-tabs button { min-height: 44px; padding: 5px; font-size: 12px; line-height: 1.1; }
 .team-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .team-scores > div { background: #242428; padding: 10px; border-radius: 8px; display: grid; gap: 4px; }
