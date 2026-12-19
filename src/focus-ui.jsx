@@ -1,5 +1,7 @@
 import {AthleteCurated} from "./Curated";
 import { PlanOverview } from "./plan-overview.jsx";
+import { Diagram } from "./turf.jsx";
+import { turfById } from "./turf-plan.js";
 import { GoalPicker } from "./goal-picker";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -528,22 +530,31 @@ function WorkoutCard({ row, target, busy, onSet, onFinish, hold }) {
         {locationOf(row.session)} · {row.session.phase || row.session.goal}
       </p>
       <SessionBlocks settings={row.settings} session={row.session} />
+      {row.session.note && <p><b>Coach notes:</b> {row.session.note}</p>}
       {items.map((item, i) => {
-        const e = byId[item.id];
+        const e = byId[item.id], turf = turfById[item.id];
         return (
           <div className="focus-move" key={i}>
             <button
               onClick={() => open(opened === i ? -1 : i)}
               aria-expanded={opened === i}
             >
-              {e?.name || item.id} · How-To
+              {turf?.name || e?.name || item.id} · How-To
             </button>
             <p>
               {item.sets} sets ×{" "}
               {item.reps ? item.reps + " reps" : item.seconds + "s"} ·{" "}
               {item.rest}s rest
             </p>
-            {e && opened === i && (
+            {turf && opened === i && (
+              <div className="focus-turf-guide" data-theme="turf">
+                {item.id !== "turf-ramp" && <Diagram drill={turf} />}
+                <ol><li>{turf.setup}</li><li>{turf.action}</li><li>{turf.finish}</li></ol>
+                {["cod","control"].includes(turf.pillar) && <p className="turf-safety-callout">Lower your center before planting; absorb through the shin, keep the knee aligned over the toes, and control deceleration through the hamstrings.</p>}
+                <details><summary>At-home swap</summary><p>{turf.swap}</p></details>
+              </div>
+            )}
+            {e && !turf && opened === i && (
               <div>
                 <Photos key={e.id} exercise={e} />
                 <ol>
@@ -762,7 +773,7 @@ export function FocusToday({ target = null, showBoard = true }) {
             </React.Fragment>
           ))}
           <h3>This week</h3>
-          <div className="focus-week">
+          <div id="athlete-week" className="focus-week">
             {Array.from({ length: 7 }, (_, i) => {
               const date = shiftDay(monday, i),
                 rows = data.rows.filter((r) => r.date === date);

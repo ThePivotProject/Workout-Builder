@@ -306,7 +306,7 @@ function Outline({ a, reports, launch, family, preview }) {
             </button>
           ),
       )}
-      <p>{[...new Set(s.items.map((x) => byId[x.id].category))].join(" · ")}</p>
+      <p>{[...new Set(s.items.map((x) => byId[x.id]?.category || "Turf"))].join(" · ")}</p>
       {hold ? (
         <p role="alert">Paused for coach review. Wait for a new assignment.</p>
       ) : family || preview ? (
@@ -512,12 +512,18 @@ export function Athlete({
   ];
   return (
     <div className="ath-home">
-      {!preview && <FocusToday/>}
-      {preview && <AthleteAgenda
+      <div className="ath-quick-access" aria-label="Quick access">
+        <button onClick={() => document.getElementById("athlete-today")?.scrollIntoView({behavior:"smooth"})}>Today</button>
+        <button onClick={() => document.getElementById("athlete-week")?.scrollIntoView({behavior:"smooth"})}>This week</button>
+        <button onClick={() => go(21)}>GRIT on Turf</button>
+        <button onClick={() => go(13)}>Metrics / Progress</button>
+      </div>
+      <div id="athlete-today">{!preview && <FocusToday/>}</div>
+      {preview && <div id="athlete-week"><AthleteAgenda
         rows={upcoming}
         day={today(now)}
         open={(row) => launch(row.assignment, row.index)}
-      />}
+      /></div>}
       <details className="ath-more" open={!live || preview || undefined}>
         <summary>More athlete tools</summary>
       <section className="ath-banner athlete-card">

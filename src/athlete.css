@@ -349,3 +349,6 @@
 .ath-agenda p { margin:4px 0; }
 .ath-agenda .agenda-session { display:grid; text-align:left; width:100%; padding:7px 10px; gap:2px; }
 .agenda-session span {font-size:12px;}
+.ath-quick-access {display:flex;gap:8px;overflow-x:auto;margin:12px 0;scrollbar-width:thin}
+.ath-quick-access button {white-space:nowrap;flex:1;min-width:max-content;font-size:12px}
+.ath-week-strip {margin:16px 0}.ath-week-strip h2 {font-size:17px}.ath-week-strip>div {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.ath-week-strip button {min-width:0;display:flex;flex-direction:column;gap:2px;padding:8px 2px}.ath-week-strip button small,.ath-week-strip button span {font-size:10px}.ath-week-strip button strong {font-size:16px}

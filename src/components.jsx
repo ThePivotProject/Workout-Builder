@@ -117,6 +117,7 @@ export function Home({ go, workWith, data, people }) {
         <i />
       </div>
       <div className="coach-tools">
+        <button onClick={() => go(21)}>GRIT on Turf <ArrowRight /></button>
         <button onClick={() => go(3)}>
           Exercise Library <ArrowRight />
         </button>

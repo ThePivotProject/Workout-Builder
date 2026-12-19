@@ -8,6 +8,7 @@ import { Assessment } from "./assessment";
 import { Blocks } from "./blocks";
 import { Corner } from "./corner";
 import { SpeedShelf } from "./shelf";
+import { Turf } from "./turf";
 import {ProgramStudio} from "./focus-ui";
 import {FamilyAccount} from "./family-account";
 import {accountMode} from "./auth";
@@ -270,19 +271,20 @@ function App({ preview, exit, restoredCoach = false }) {
     17: "GRIT Performance Circuit",
     18: "Live Gym",
     19: "Build a Program",
+    21: "GRIT on Turf",
     15: athlete ? "Coach’s Corner" : "Command Center",
     14: athlete ? "GRIT Score" : "The GRIT Live",
   };
   const links = athlete
-    ? [8, 9, 10, 11, 12, 7, ...(preview ? [13] : [])]
-    : [19, 18, 0, 1, 2, 3, 4, 5];
+    ? [8, 10, 21, 13]
+    : [0, 19, 21];
   const link = (i) => (
     <button
       key={i}
       aria-current={page === i ? "page" : undefined}
       onClick={() => go(i)}
     >
-      {nav[i] || labels[i]}
+      {(!athlete && ({0: "Today / Gym TV", 19: "Builder"})[i]) || (athlete && ({8: "Today", 10: "This Week", 13: "Metrics / Progress"})[i]) || nav[i] || labels[i]}
     </button>
   );
   if (!athlete && page === 20) return <Curated people={people} close={()=>go(0)} />;
@@ -306,7 +308,7 @@ function App({ preview, exit, restoredCoach = false }) {
               <img src="./grit.webp" alt="The GRIT · Home" />
             </button>
           )}
-          <nav>{links.map(link)}</nav>
+          <nav>{links.map(link)}{!athlete && <button onClick={() => open("roster")}>Athletes / Roster</button>}</nav>
           {preview ? (
             <button className="hot" onClick={exit}>
               Exit preview
@@ -326,7 +328,7 @@ function App({ preview, exit, restoredCoach = false }) {
             Local demo · Use fictional data only. Saves stay in this browser.
           </div>
         )}
-        {page !== 0 && page !== 18 && page !== 19 && page !== 8 && (
+        {page !== 0 && page !== 18 && page !== 19 && page !== 21 && page !== 8 && (
           <div className="section">
             <button aria-label="Back" onClick={() => go(athlete ? 8 : 0)}>
               <ArrowLeft />
@@ -348,6 +350,11 @@ function App({ preview, exit, restoredCoach = false }) {
             data={data}
             notify={notify}
             launch={(a, i) => {
+              if (a.body.sessions[i]?.turf) {
+                go(8);
+                notify("Open this Turf workout from Today.");
+                return;
+              }
               active(a.id);
               edit(a.body);
               select(i);
@@ -363,6 +370,7 @@ function App({ preview, exit, restoredCoach = false }) {
             {...{ athlete, preview, people, data, store, notify }}
           />
         )}
+        {page === 21 && <Turf athlete={athlete} people={people} />}
         {page === 19 && !athlete && <ProgramStudio people={people} launchTV={()=>go(18)}/>}
         {page === 18 && !athlete && <Gym openPrograms={()=>go(19)} openHub={()=>go(0)} {...{people,data,notify}}/>}
         {page === 14 &&
@@ -608,6 +616,8 @@ function App({ preview, exit, restoredCoach = false }) {
           {popup === "nav" && (
             <div className="menu">
               {links.map(link)}
+              {!athlete && <><button onClick={() => open("roster")}>Athletes / Roster</button>{[18, 1, 2, 3, 4, 5].map(link)}</>}
+              {athlete && [9, 11, 12, 7].map(link)}
               {link(15)}
             </div>
           )}

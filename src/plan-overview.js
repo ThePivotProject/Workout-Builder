@@ -1,3 +1,4 @@
+import { turfById } from "./turf-plan.js";
 import { byId, variations } from "./library.js";
 import { locationOf } from "./diamond.js";
 import { skillBlocks } from "./focus-program.js";
@@ -6,7 +7,7 @@ import { prescriptionText } from "./pillars.js";
 export function describePlan(plan) {
   const sessions = (plan.sessions || []).map((session, index) => {
     const items = (session.items || []).map((item) => {
-      const exercise = byId[item.id];
+      const exercise = byId[item.id] || turfById[item.id];
       const amount = item.reps
         ? `${item.reps} reps`
         : `${item.seconds || 0} sec`;
@@ -15,7 +16,7 @@ export function describePlan(plan) {
         prescription: `${item.sets} sets × ${amount}${item.rest != null ? ` · ${item.rest}s rest` : ""}`,
         gear: exercise?.gear || "Equipment not specified",
         cues: [
-          exercise?.start,
+          exercise?.start || exercise?.setup,
           exercise?.action,
           exercise?.finish,
           item.variation === 0
