@@ -120,3 +120,13 @@ The coach's **Build a Program** workspace includes sport rosters, verified-email
 For rollout, apply `supabase/focus-programs.sql` after `supabase/grit-run-leaderboard.sql`. Enable the Supabase email provider and confirmation emails, configure an authenticated delivery service, and allow the deployed app's exact `?account` callback under Auth URL Configuration. Confirm a real email link on the device that requested it before releasing the frontend. No service-role key belongs in the build.
 
 Run `node --test tests/focus-program.test.js` for the program and database checks, and run `node tests/focus-browser.mjs` with `BASE_URL` pointing at the app for the coach and athlete flows.
+
+## Strength, Speed & Curated Athlete Program Builder
+
+Open **Coach Today → Build Curated Plan**. In `?demo` use fictional information only. The portfolio demo is rebuilt with `node portfolio.mjs` when The-GRIT-Athlete-Training-Program is checked out alongside this repository. Both demos use browser storage. For live use, apply `supabase/curated.sql` after the existing focus migrations and deploy the configured Workout-Builder. Use HTTPS, allow microphone access, or type into the transcript. Browser speech services may process dictation remotely. Avoid names and sensitive details.
+
+Single sessions start today. Programs start on the upcoming Monday (including today) with Monday/Thursday or Monday/Wednesday/Friday sessions. Review readiness, supervision, space, equipment and competing commitments before approval. Time blocks include coaching, setup and recovery. The speed sheet is for supervised intermediate and advanced athletes aged 12–18. Stop for pain or loss of form.
+
+Only **Approve & Save Plan** publishes. A linked athlete or guardian opens **Curated schedule & today’s plan** in Today. The latest approved plan has its own calendar alongside existing assignments. No email or SMS is sent. Athlete swaps and time changes are session-local. Checkoffs persist by day and block. Note-only edits keep progress. Replacing a schedule starts new progress. Exercise reference images are credited in public/curated/sources.txt.
+
+Run `npm test` for the generator and PostgreSQL authorization tests. With Vite on port 5173 run `node tests/curated.mjs` for mobile Chromium tests with simulated recognition (set CHROME to your executable).

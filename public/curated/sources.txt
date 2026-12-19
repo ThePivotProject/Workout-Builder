@@ -1,0 +1,19 @@
+gate-opener Standing_Hip_Circles
+glute-bridge Butt_Lift_Bridge
+side-plank Side_Bridge
+forearm-plank Plank
+single-leg-bridge Single_Leg_Glute_Bridge
+bodyweight-squat Bodyweight_Squat
+walking-lunge Bodyweight_Walking_Lunge
+squat-jump Freehand_Jump_Squat
+skater-bound Lateral_Bound
+diagonal-bound Alternate_Leg_Diagonal_Bound
+broad-jump Standing_Long_Jump
+two-point-start Linear_3-Part_Start_Technique
+carioca Carioca_Quick_Step
+power-skip Fast_Skipping
+band-pull-apart Band_Pull_Apart
+goblet-squat Goblet_Squat
+Source: https://github.com/yuhonas/free-exercise-db (Unlicense). Files 0.jpg and 1.jpg under exercises/<folder>.
+step-up Step-up_with_Knee_Raise
+barbell-romanian-deadlift Romanian_Deadlift

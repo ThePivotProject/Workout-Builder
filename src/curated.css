@@ -1,0 +1,378 @@
+body:has(.cpRoot) {
+  overflow: hidden;
+}
+.cpRoot {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: #090a0b;
+  color: #fafafa;
+  z-index: 9999;
+  font: 500 clamp(12px, 1.7dvh, 15px)/1.24 system-ui;
+  --fire: #ff6b00;
+}
+.cp {
+  height: 100%;
+  max-width: 550px;
+  margin: auto;
+  background: #111214;
+  padding: max(env(safe-area-inset-top), 1dvh) 3%
+    max(env(safe-area-inset-bottom), 1dvh);
+  padding-inline: min(3vw, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1dvh, 10px);
+  justify-content: space-between;
+}
+.cp * {
+  box-sizing: border-box;
+}
+.cp :is(p, h1, h2, ol) {
+  margin: 0;
+  color: inherit;
+  line-height: 1.18;
+}
+.cp h1,
+.cp h2,
+.cpBar > b {
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  font-style: italic;
+}
+.cp h1 {
+  font-size: 2.15em;
+}
+.cp h2 {
+  font-size: 1.4em;
+}
+.cpBar > b {
+  font-size: 1.42em;
+  white-space: nowrap;
+}
+.cp em,
+.cp strong,
+.cpVoice span {
+  color: var(--fire);
+}
+.cp strong,
+.cp small {
+  display: block;
+  font-size: 0.78em;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 850;
+}
+.cp small {
+  color: #afb1b9;
+}
+.cpGroup strong {
+  margin-bottom: 0.55em;
+}
+.cpBar,
+.cpPills,
+.cpRow,
+.cpPhotos,
+.cpTags {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cpBar {
+  justify-content: space-between;
+}
+.cpBar > .cpGroup,
+.cpBar > select:first-child,
+.cpPills button,
+.cpBar button[aria-pressed],
+.cpBar:has(.cpHot) button {
+  flex: 1;
+}
+.cpPills {
+  flex-wrap: wrap;
+}
+.cpPills button:nth-child(1):nth-last-child(6),
+.cpPills:has(:nth-child(6)) button {
+  flex: 1 0 30%;
+}
+.cp :is(button, select, textarea) {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #383b42;
+  border-radius: 10px;
+  background: #1a1c20;
+  color: white;
+  min-height: clamp(32px, 5dvh, 46px);
+  padding: 4px 7px;
+  font: 700 0.92em/1.15 system-ui;
+}
+.cp button[aria-pressed="true"],
+.cp button.cpHot,
+.cp button.cpHot:hover {
+  background: var(--fire);
+  color: #110d09;
+  border-color: var(--fire);
+}
+.cp button[aria-current="date"] {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.cp button.cpHot,
+.cp button.cpVoice {
+  min-height: 6dvh;
+  font-weight: 900;
+  font-size: 1em;
+}
+.cp button.cpVoice {
+  background: linear-gradient(110deg, #552711, #251a13);
+  border-color: var(--fire);
+  gap: 10px;
+}
+.cp textarea {
+  flex: 1;
+  resize: none;
+  min-height: 45px;
+  font: 400 16px/1.4 system-ui;
+  padding: 10px;
+}
+.cp textarea::placeholder {
+  color: #aaaeb6;
+}
+.cp svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+.cpBar .cpPills button,
+.cpBar button[aria-pressed] {
+  padding: 2px;
+  font-size: 0.8em;
+  min-height: 4.5dvh;
+}
+.cpNote,
+.cpRow {
+  background: #1a1c20;
+  padding: 5px 7px;
+  border-radius: 10px;
+}
+.cpNote {
+  border-left: 3px solid var(--fire);
+  font-size: 0.91em;
+}
+.cpRead {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.cpRead button {
+  flex: none;
+  color: var(--fire);
+}
+.cpNote button,
+.cpRow button,
+.cpBar button[aria-label="Back"] {
+  min-height: 0;
+  background: transparent;
+  border: none;
+  padding: 3px;
+}
+.cpNote strong {
+  margin-right: auto;
+}
+.cpTags {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.cpTags span {
+  background: #342319;
+  color: #ffab70;
+  padding: 3px 5px;
+  font-size: 0.75em;
+  border-radius: 6px;
+}
+.cpList {
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  min-height: 0;
+  flex: 1;
+}
+.cpRow {
+  min-height: 0;
+  font-size: 0.91em;
+  gap: 2px;
+  padding: 2px 4px;
+}
+.cpRow button {
+  height: 100%;
+  font-size: 0.82em;
+  padding: 1px;
+}
+.cpRow button:nth-child(2) {
+  flex-direction: column;
+  width: 16%;
+}
+.cpRow button:last-child {
+  width: 21%;
+  height: 60%;
+  background: #282b30;
+  border-radius: 16px;
+}
+.cpRow button:last-child[aria-pressed="true"] {
+  color: #ff9b54;
+  background: #442713;
+}
+.cpRow .cpMove {
+  flex: 1;
+  text-align: left;
+  justify-content: start;
+  font-size: 1em;
+  position: relative;
+}
+.cpMove span {
+  position: absolute;
+  top: 4%;
+  left: 0;
+  border-radius: 50%;
+  width: 1.55em;
+  line-height: 1.55;
+  text-align: center;
+  background: var(--fire);
+  color: black;
+}
+.cpMove img {
+  width: 32%;
+  height: 92%;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-right: 3px;
+}
+.cp progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--fire);
+}
+.cpPhotos {
+  flex: 1;
+  min-height: 0;
+  text-align: center;
+}
+.cpPhotos div {
+  height: 100%;
+  width: 50%;
+}
+.cpPhotos img {
+  width: 100%;
+  height: calc(100% - 1.4em);
+  object-fit: contain;
+  display: block;
+}
+.cp input {
+  min-height: auto;
+  accent-color: var(--fire);
+}
+.cp ol {
+  padding-left: 20px;
+}
+.cp li {
+  margin-bottom: 0.35em;
+}
+.cp [role="status"] {
+  color: #ffad73;
+}
+@media (max-height: 735px), (max-width: 365px) {
+  .cp {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .cp .cpRow {
+    font-size: 10px;
+  }
+  .cp textarea {
+    padding: 5px;
+  }
+  .cp small {
+    display: none;
+  }
+  .cp h1 {
+    font-size: 1.8em;
+  }
+  .cp .cpBar button {
+    padding: 3px;
+  }
+}
+.cp select[aria-label="Week"] {
+  width: 76px;
+}
+.cp .cpBar > b {
+  color: white;
+}
+.cp .cpBar h2 {
+  font-size: 1.3em;
+}
+.cp .cpNote strong {
+  font: 800 10px system-ui;
+}
+.cpWeek {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  flex: 1;
+  min-height: 0;
+}
+.cp .cpWeek button {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: left;
+  min-height: 0;
+  padding: 5px 9px;
+}
+.cpWeek .cpTraining {
+  border-color: #ff6b00;
+  background: #352218;
+}
+.cpWeek small {
+  font-size: 0.72em;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cpWeek span {
+  font-size: 0.85em;
+}
+.cpLesson {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.cpLesson p {
+  font-size: 1em;
+}
+.cpNote .cpTags {
+  margin: 4px 0;
+}
+.cpNote p {
+  font-size: 0.86em;
+}
+@media (max-height: 735px) {
+  .cpWeek button {
+    font-size: 10px !important;
+  }
+  .cpWeek small {
+    display: none;
+  }
+  .cp .cpNote p {
+    font-size: 10px;
+  }
+  .cpGroup strong {
+    margin-bottom: 2px;
+  }
+  .cp button.cpVoice {
+    min-height: 4.8dvh;
+  }
+}

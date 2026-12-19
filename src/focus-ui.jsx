@@ -1,3 +1,4 @@
+import {AthleteCurated} from "./Curated";
 import { PlanOverview } from "./plan-overview.jsx";
 import { GoalPicker } from "./goal-picker";
 import React, { useState, useEffect, useRef } from "react";
@@ -653,6 +654,7 @@ export function FocusToday({ target = null, showBoard = true }) {
     day && shiftDay(day, -((new Date(day + "T12:00:00").getDay() + 6) % 7));
   return (
     <div className="focus-shell">
+      <AthleteCurated target={target}/>
       <div className="focus-heading">
         <h2>Today</h2>
         {showBoard && (

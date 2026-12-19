@@ -1,3 +1,4 @@
+import {Curated} from "./Curated";
 import { locationOf } from "./diamond";
 import { byId } from "./library";
 import { homeOption } from "./rules";
@@ -284,6 +285,7 @@ function App({ preview, exit, restoredCoach = false }) {
       {nav[i] || labels[i]}
     </button>
   );
+  if (!athlete && page === 20) return <Curated people={people} close={()=>go(0)} />;
   const title = nav[page] || (page === 6 ? plan.name : labels[page]);
   const saved = data.plans.filter((x) => x.body.program === (page === 5));
   return (

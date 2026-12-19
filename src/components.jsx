@@ -72,6 +72,7 @@ export function Home({ go, workWith, data, people }) {
       <div className="coach-home-actions">
         <button className="hot" onClick={() => go(18)}>Launch Live Gym TV</button>
         <button onClick={() => go(19)}>Generate &amp; assign a program</button>
+        <button style={{background:"#FF6B00",color:"#111214"}} onClick={()=>go(20)}>Build Curated Plan</button>
         <button onClick={() => go(1)}>Generate &amp; assign a workout</button>
       </div>
       <section className="coach-today">

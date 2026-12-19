@@ -56,6 +56,7 @@ test("family verification, siblings, daily extension and atomic publication", as
           "grit-run-leaderboard",
           "focus-programs",
           "focus-plan-overview",
+          "curated",
         ]
           .map((n) => readFileSync("supabase/" + n + ".sql", "utf8"))
           .join("\n"),
@@ -82,6 +83,11 @@ test("family verification, siblings, daily extension and atomic publication", as
       rpc("focus_publish", op, JSON.stringify(p), ids, team, who, null);
     const calendar = (who = a) => rpc("focus_today", who, null);
     await role(coach);
+    const curated = (op,p={})=>rpc("curated",op,a,null,JSON.stringify(p))
+    const schedule = {note:"Hip drive",tags:["Power"],days:2,weeks:0,minutes:30,grid:{0:[1,2,3,4,5]}}
+    await assert.rejects(curated("approve",schedule))
+    const approved = await curated("approve",{...schedule,approved:true})
+    assert.equal(approved.note,schedule.note)
     const [t] = await home("team", {
       name: "Courts",
       sport: "Basketball",
@@ -97,11 +103,22 @@ test("family verification, siblings, daily extension and atomic publication", as
     const code = await invite(a),
       second = await invite(b);
     await role(outsider);
+    await assert.rejects(curated("load"))
     assert.ok((await home("claim", { code })).error);
     await assert.rejects(calendar());
     await role(parent);
     assert.equal((await home("claim", { code })).length, 1);
     await assert.rejects(calendar(b));
+    await assert.rejects(curated("approve",{...schedule,approved:true}))
+    assert.equal((await curated("load")).id,approved.id)
+    const mark={id:approved.id,slot:"0:2",done:true}
+    assert.deepEqual((await curated("check",mark)).checks,["0:2"])
+    await role(coach)
+    const edited=await curated("approve",{...approved,approved:true,note:"Revised"})
+    assert.equal(edited.note,"Revised")
+    assert.deepEqual(edited.checks,["0:2"])
+    await role(parent)
+    assert.deepEqual((await curated("check",{...mark,done:false})).checks,[])
     assert.equal((await home("claim", { code: second })).length, 2);
     const opts = {
       sport: "Basketball",
