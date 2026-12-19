@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { db, checked, startPairedSession, restorePairedSession, family, invite } from "./auth";
 import { Login } from "./access";
+import { ForgotPassword } from "./password-recovery";
 import { householdAction } from "./focus-data";
 import { FocusToday } from "./focus-ui";
 import { BlueprintHome } from "./blueprint";
@@ -9,6 +10,7 @@ export function FamilyAccount({ onCoach, onPaired }) {
     [ready, loaded] = useState(false),
     [routing, setRouting] = useState(false),
     [pinMode, setPinMode] = useState(family),
+    [forgot, setForgot] = useState(false),
     [checkingPaired, setCheckingPaired] = useState(true),
     [children, setChildren] = useState([]),
     [child, pick] = useState(""),
@@ -126,6 +128,7 @@ export function FamilyAccount({ onCoach, onPaired }) {
       say("Check your email to confirm your account.");
     } else checked(await db.auth.signInWithPassword({ email, password }));
   }
+  if (forgot && !session) return <main className="focus-shell"><img width="120" src="./grit.webp" alt="The GRIT"/><ForgotPassword onBack={() => setForgot(false)} /></main>;
   return (
     <main className={session && child ? "focus-shell athlete-workspace" : "focus-shell"}>
       <img width="120" src="./grit.webp" alt="The GRIT" />
@@ -198,6 +201,7 @@ export function FamilyAccount({ onCoach, onPaired }) {
           <button disabled={busy} className="hot">
             {mode === "Email link" ? "Send sign-in link" : mode}
           </button>
+          {mode === "Sign in" && <button type="button" onClick={() => setForgot(true)}>Forgot password?</button>}
         </form>
       ) : routing ? (
         <p>Opening your workspace…</p>

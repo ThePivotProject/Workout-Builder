@@ -41,6 +41,7 @@ import { initial } from "./workout";
 import { build } from "./program";
 import { prescription, eligible } from "./rules";
 import { Login, Roster } from "./access";
+import { PasswordRecoveryGate } from "./password-recovery";
 import { identity, db, privateMode, family, signOut, hasFamilySession, clearFamilySession } from "./auth";
 import { load, write } from "./storage";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
@@ -764,11 +765,13 @@ function Entry() {
 }
 createRoot(document.getElementById("root")).render(
   <Recovery>
+    <PasswordRecoveryGate>
     {new URLSearchParams(location.search).has("tv") ||
     new URLSearchParams(location.search).has("demoTV") ? (
       <TV />
     ) : (
       (accountMode || family) ? <Entry /> : <App />
     )}
+    </PasswordRecoveryGate>
   </Recovery>,
 );

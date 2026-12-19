@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { db, coach, family, invite, identity, unlock, checked } from "./auth";
 import { Deck } from "./deck";
+import { ForgotPassword } from "./password-recovery";
 export function Login({ start, pinMode = family, embedded = false, unlockPin = unlock }) {
   const [register, toggle] = useState(false),
+    [forgot, setForgot] = useState(false),
     [pairing, setPairing] = useState(false),
     [busy, wait] = useState(false),
     [message, say] = useState("");
@@ -48,6 +50,7 @@ export function Login({ start, pinMode = family, embedded = false, unlockPin = u
       wait(false);
     }
   }
+  if (forgot && !pinMode) return <div className="focus-shell"><ForgotPassword onBack={() => setForgot(false)} /></div>;
   return (
     <div className={embedded ? "" : "focus-shell"}>
       <section>
@@ -144,6 +147,7 @@ export function Login({ start, pinMode = family, embedded = false, unlockPin = u
                     ? "Set PIN"
                     : "Sign in"}
             </button>
+            {!pinMode && !register && <button type="button" onClick={() => setForgot(true)}>Forgot password?</button>}
             {!pinMode && (
               <p>
                 <button
