@@ -375,7 +375,7 @@ function App({ preview, exit, restoredCoach = false }) {
         )}
         {page === 21 && <Turf athlete={athlete} people={people} />}
         {page === 19 && !athlete && <GritBuilder people={people} notify={notify} go={go} singleSetup={{blocks:()=>open("blocks"),speed:()=>open("speed"),p,set:configure,submit:(manual)=>run(()=>edit(build(p,false,null,manual)))}}/>}
-        {page === 22 && <AssessmentHub go={go} people={people} athlete={athlete} preview={!!preview}/>}
+        {page === 22 && <AssessmentHub go={go} people={people} athlete={athlete} preview={!!preview} onAthleteAdded={person=>store(current=>({...current,people:[...(current.people||[]),person]}))}/>}
         {page === 18 && !athlete && <Gym openPrograms={()=>go(19)} openHub={()=>go(0)} {...{people,data,notify}}/>}
         {page === 14 &&
           !preview &&
