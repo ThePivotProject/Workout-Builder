@@ -21,6 +21,7 @@ import { Picker } from "./preview";
 import { CoachChallenge } from "./challenge";
 import { Metrics } from "./metrics";
 import { Athlete } from "./athlete";
+import { BlueprintBuilder } from "./blueprint";
 import { Deck } from "./deck";
 import { Recovery } from "./recovery";
 import React, { useState, useEffect } from "react";
@@ -261,7 +262,7 @@ function App({ preview, exit, restoredCoach = false }) {
   }
   const labels = {
     7: athlete ? "Check-ins" : "Assignments",
-    8: "Home",
+    8: "Your GRIT Blueprint",
     9: "Build",
     10: "Train",
     11: "Learn",
@@ -389,6 +390,7 @@ function App({ preview, exit, restoredCoach = false }) {
         {page === 17 && !athlete && (
           <PerformanceCircuit {...{ people, data, store, notify }} />
         )}
+        {page === 0 && !athlete && <BlueprintBuilder people={people} notify={notify} />}
         {page === 0 && (
           <Home
             go={go}

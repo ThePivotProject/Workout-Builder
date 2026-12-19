@@ -3,6 +3,7 @@ import { db, checked, startPairedSession, restorePairedSession, family, invite }
 import { Login } from "./access";
 import { householdAction } from "./focus-data";
 import { FocusToday } from "./focus-ui";
+import { BlueprintHome } from "./blueprint";
 export function FamilyAccount({ onCoach, onPaired }) {
   const [session, setSession] = useState(null),
     [ready, loaded] = useState(false),
@@ -214,7 +215,7 @@ export function FamilyAccount({ onCoach, onPaired }) {
               </select>
             </label>
           )}
-          {child && <FocusToday key={uid + child} target={child} />}
+          {child && <><BlueprintHome key={uid + child} target={child} profile={{name: children.find(c => c.id === child)?.name}} /><FocusToday key={uid + child} target={child} /></>}
           <details key={children.length} open={!children.length || undefined}>
             <summary>Link an athlete</summary>
             <form

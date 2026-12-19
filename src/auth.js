@@ -304,3 +304,17 @@ export async function saveRun(result) {
 export async function focusRpc(name, args={}) {
   return checked(await db.rpc(name,{...args,credential:family?session:null}));
 }
+
+export async function blueprint(op, target = null, payload = null) {
+  if (db) return focusRpc("grit_blueprint", { op, target, payload });
+  const key = "grit-blueprint-" + (target || "Demo athlete");
+  const doneKey = key + "-" + new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+  if (op === "publish") { localStorage.setItem(key, JSON.stringify(payload)); localStorage.removeItem(doneKey); }
+  let completed = JSON.parse(localStorage.getItem(doneKey) || "[]");
+  if (op === "complete") {
+    completed = completed.filter((x) => x !== payload.key);
+    if (payload.done) completed.push(payload.key);
+    localStorage.setItem(doneKey, JSON.stringify(completed));
+  }
+  return { blueprint: JSON.parse(localStorage.getItem(key) || "null"), completed, metrics: JSON.parse(localStorage.getItem("wb-metrics") || "[]").filter((m) => m.athlete === (target || "Demo athlete")), profile: {} };
+}

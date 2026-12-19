@@ -1,3 +1,4 @@
+import { BlueprintHome } from "./blueprint";
 import {FocusToday} from "./focus-ui";
 import {MobileBoard} from "./gym-board";
 import {divisions} from "./gym-engine";
@@ -512,6 +513,7 @@ export function Athlete({
   ];
   return (
     <div className="ath-home">
+      <BlueprintHome profile={profile} target={previewTarget || null} metrics={data.metrics} go={go} preview={preview}/>
       <div className="ath-quick-access" aria-label="Quick access">
         <button onClick={() => document.getElementById("athlete-today")?.scrollIntoView({behavior:"smooth"})}>Today</button>
         <button onClick={() => document.getElementById("athlete-week")?.scrollIntoView({behavior:"smooth"})}>This week</button>
