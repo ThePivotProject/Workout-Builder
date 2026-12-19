@@ -499,10 +499,8 @@ export function Athlete({
               />
             ))}
           </Deck>
-        ) : live ? (
-          <p>No assigned plans yet.</p>
         ) : (
-          <Outline a={example} reports={[]} preview />
+          <BlueprintHome profile={profile} target={previewTarget || null} metrics={data.metrics} go={go} preview={preview}/>
         )}
       </div>
     );
@@ -517,8 +515,7 @@ export function Athlete({
       <div className="ath-quick-access" aria-label="Quick access">
         <button onClick={() => document.getElementById("athlete-today")?.scrollIntoView({behavior:"smooth"})}>Today</button>
         <button onClick={() => document.getElementById("athlete-week")?.scrollIntoView({behavior:"smooth"})}>This week</button>
-        <button onClick={() => go(21)}>GRIT on Turf</button>
-        <button onClick={() => go(13)}>Metrics / Progress</button>
+        <button onClick={() => go(22)}>Assessments &amp; Turf</button>
       </div>
       <div id="athlete-today">{!preview && <FocusToday/>}</div>
       {preview && <div id="athlete-week"><AthleteAgenda

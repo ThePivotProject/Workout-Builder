@@ -1,3 +1,5 @@
+import { GritBuilder } from "./grit-hub";
+import { AssessmentHub } from "./assessment-hub";
 import {Curated} from "./Curated";
 import { locationOf } from "./diamond";
 import { byId } from "./library";
@@ -9,7 +11,6 @@ import { Blocks } from "./blocks";
 import { Corner } from "./corner";
 import { SpeedShelf } from "./shelf";
 import { Turf } from "./turf";
-import {ProgramStudio} from "./focus-ui";
 import {FamilyAccount} from "./family-account";
 import {accountMode} from "./auth";
 import { Gym } from "./gym";
@@ -21,7 +22,6 @@ import { Picker } from "./preview";
 import { CoachChallenge } from "./challenge";
 import { Metrics } from "./metrics";
 import { Athlete } from "./athlete";
-import { BlueprintBuilder } from "./blueprint";
 import { Deck } from "./deck";
 import { Recovery } from "./recovery";
 import React, { useState, useEffect } from "react";
@@ -189,7 +189,7 @@ function App({ preview, exit, restoredCoach = false }) {
     );
   const people = db
     ? data.people || []
-    : [{ name: "Demo athlete", id: "Demo athlete" }];
+    : [{ name: "Demo athlete", id: "Demo athlete" }, ...JSON.parse(localStorage.getItem("grit-quick-athletes") || "[]")];
   const display = (id) => people.find((p) => p.id === id)?.name || "Family";
   function go(n) {
     if (n === 1 || n === 2) selectAthlete(null);
@@ -271,21 +271,22 @@ function App({ preview, exit, restoredCoach = false }) {
     16: "Athlete assessment",
     17: "GRIT Performance Circuit",
     18: "Live Gym",
-    19: "Build a Program",
+    19: "GRIT Builder",
+    22: "Assessments & Turf",
     21: "GRIT on Turf",
     15: athlete ? "Coach’s Corner" : "Command Center",
     14: athlete ? "GRIT Score" : "The GRIT Live",
   };
   const links = athlete
-    ? [8, 10, 21, 13]
-    : [0, 19, 21];
+    ? [8, 10, 22, 13]
+    : [0, 19, 22];
   const link = (i) => (
     <button
       key={i}
       aria-current={page === i ? "page" : undefined}
       onClick={() => go(i)}
     >
-      {(!athlete && ({0: "Today / Gym TV", 19: "Builder"})[i]) || (athlete && ({8: "Today", 10: "This Week", 13: "Metrics / Progress"})[i]) || nav[i] || labels[i]}
+      {(!athlete && ({0: "Today / Gym TV", 19: "Builder", 22: "Turf & Assessments"})[i]) || (athlete && ({8: "Today", 10: "This Week", 13: "Metrics / Progress", 22: "Metrics & Turf"})[i]) || nav[i] || labels[i]}
     </button>
   );
   if (!athlete && page === 20) return <Curated people={people} close={()=>go(0)} />;
@@ -372,7 +373,8 @@ function App({ preview, exit, restoredCoach = false }) {
           />
         )}
         {page === 21 && <Turf athlete={athlete} people={people} />}
-        {page === 19 && !athlete && <ProgramStudio people={people} launchTV={()=>go(18)}/>}
+        {page === 19 && !athlete && <GritBuilder people={people} notify={notify} go={go} singleSetup={{blocks:()=>open("blocks"),speed:()=>open("speed"),p,set:configure,submit:(manual)=>run(()=>edit(build(p,false,null,manual)))}}/>}
+        {page === 22 && <AssessmentHub go={go} people={people} athlete={athlete} preview={!!preview}/>}
         {page === 18 && !athlete && <Gym openPrograms={()=>go(19)} openHub={()=>go(0)} {...{people,data,notify}}/>}
         {page === 14 &&
           !preview &&
@@ -390,7 +392,7 @@ function App({ preview, exit, restoredCoach = false }) {
         {page === 17 && !athlete && (
           <PerformanceCircuit {...{ people, data, store, notify }} />
         )}
-        {page === 0 && !athlete && <BlueprintBuilder people={people} notify={notify} />}
+
         {page === 0 && (
           <Home
             go={go}

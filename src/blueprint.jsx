@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { blueprint } from "./auth";
+import { Foundation } from "./foundation";
+import { ProgressCard } from "./progress";
+import { AssessmentSummary } from "./assessment-summary";
+import { blueprint, assessmentHub } from "./auth";
+import { draftFromAssessment } from "./assessment-draft";
 import { library, byId } from "./library";
 import { media } from "./assets";
 import { tests } from "./metrics";
@@ -23,7 +27,7 @@ function generate(text, name, sport) {
 function Card({children, className=""}) { return <section className={'bp-card '+className}>{children}</section>; }
 function Pills({items, empty}) {return items?.length ? <div className="bp-pills">{items.map((x,i)=><span key={i}>{x}</span>)}</div> : <p>{empty}</p>;}
 export function BlueprintHome({profile, target, metrics=[], go, preview}) {
-  const [data,setData]=useState(null), [error,setError]=useState(""), [how,setHow]=useState(null), [history,setHistory]=useState(false);
+  const [data,setData]=useState(null), [error,setError]=useState(""), [how,setHow]=useState(null), [history,setHistory]=useState(false), [progressRevision,setProgressRevision]=useState(0);
   useEffect(()=>{let active=true; setData(null); blueprint("load",target).then(x=>{if(active)setData(x)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[target]);
   const b=data?.blueprint, p={...profile,...data?.profile}, rows=data?.metrics || metrics;
   const metricIds=["broad","vertical","firstStep","dash20","swing"];
@@ -32,6 +36,9 @@ export function BlueprintHome({profile, target, metrics=[], go, preview}) {
     <Card className="bp-hero"><small>YOUR DEVELOPMENT · YOUR GAME</small><h1>YOUR GRIT BLUEPRINT</h1><h2>{p?.name || "Athlete"}</h2><div className="bp-pills"><span>{p?.sport || "Sport not set"}</span><span>{p?.ageDivision || "Age division not set"}</span><span>{p?.experience || "Level not set"}</span></div>
       <h3>Coach’s Blueprint Overview</h3><p>{b?.coach_overview_note || "Your coach’s personalized blueprint will appear here once it is approved and published."}</p>{b?.coach_overview_note && <button onClick={()=>window.speechSynthesis?.speak(new SpeechSynthesisUtterance(b.coach_overview_note))}>🔊 Listen</button>}</Card>
     {error && <p role="alert">{error}</p>}{!data && !error && <p>Loading your blueprint…</p>}
+    <ProgressCard target={target} preview={preview} revision={progressRevision}/>
+    <AssessmentSummary target={target} enabled={!preview || !!target}/>
+    {((data && !b) || error) && <Foundation target={target} preview={preview} onProgress={()=>setProgressRevision(x=>x+1)}/>}
     {b && <><div className="bp-grid"><Card><small>01 / ATHLETIC PROFILE</small><h2>Built-in strengths</h2><Pills items={b.strengths_json} empty="Your coach will add your strengths."/><h3>Movement & stability priorities</h3><Pills items={b.growth_priorities_json} empty="Your coach will add your priorities."/><h3>Movement & mindset</h3><Pills items={b.mindset_tempo_cues} empty="Your coach will add your cues."/></Card>
     <Card><small>02 / TESTING SNAPSHOT</small><h2>Your core GRIT metrics</h2>{metricIds.map(id=>{const all=rows.filter(r=>r.test===id).sort((a,c)=>c.measured.localeCompare(a.measured));const lower=id==='dash20'; const best=all.length?(lower?Math.min:Math.max)(...all.map(r=>Number(r.value))):null;return <div className="bp-metric" key={id}><span>{tests[id]?.[0] || id}</span><strong>{all[0] ? `${all[0].value} ${tests[id]?.[1] || ''}` : '—'}</strong><small>{best===null?'No test yet':`PR ${best} · ${all.length>1 && (lower ? +all[0].value < +all[1].value : +all[0].value > +all[1].value) ? '↑' : '→'}`}</small></div>})}<button onClick={()=>go ? go(13) : setHistory(!history)}>View metrics & history</button>{history && <div><h3>Test history</h3>{rows.length ? rows.map((r,i)=><p key={i}>{tests[r.test]?.[0] || r.test} · {r.value} {tests[r.test]?.[1] || ""} · {r.measured}</p>) : <p>No results yet.</p>}</div>}</Card></div>
     <div className="bp-grid"><Card><small>03 / IN-SPORT CARRYOVER</small><h2>Training that transfers</h2><p>{b.sport_focus_text || "Your coach will add your sport focus."}</p></Card><Card><small>03 / LONGEVITY</small><h2>Built for the long game</h2><p>{b.longevity_plan_text || "Your coach will add your sustainability focus."}</p></Card></div>
@@ -40,7 +47,7 @@ export function BlueprintHome({profile, target, metrics=[], go, preview}) {
   </div>;
 }
 export function BlueprintBuilder({people, notify}) {
- const [target,setTarget]=useState(''), [form,setForm]=useState(blank), [transcript,setTranscript]=useState(''), [busy,setBusy]=useState(false), [loading,setLoading]=useState(false), [notice,setNotice]=useState('');
+ const [target,setTarget]=useState(''), [form,setForm]=useState(blank), [transcript,setTranscript]=useState(''), [busy,setBusy]=useState(false), [loading,setLoading]=useState(false), [notice,setNotice]=useState(''), [minutes,setMinutes]=useState(30);
  const skipLoad=useRef(false);
  useEffect(()=>{if(skipLoad.current){skipLoad.current=false;return} if(!target){setForm(blank());return} let active=true;setLoading(true);setForm(blank());blueprint('load',target).then(d=>{if(active){setForm(d.blueprint || blank());setLoading(false)}}).catch(e=>{if(active){setNotice(e.message);setLoading(false)}});return()=>{active=false}},[target]);
  const field=(key,label)=><label>{label}<textarea value={form[key] || ''} onChange={e=>setForm({...form,[key]:e.target.value})}/></label>;
@@ -59,7 +66,11 @@ export function BlueprintBuilder({people, notify}) {
     setNotice('Draft generated. Review every field and exercise before publishing.');
   } catch(e){setNotice(e.message)}
  }
+ async function fromAssessment(){
+  if(!target){setNotice('Select an athlete first.');return}
+  setBusy(true);try{const rows=await assessmentHub('load',target);const result=draftFromAssessment(rows[0],minutes);setForm(f=>({...f,coach_overview_note:result.overview,growth_priorities_json:result.priorities,outside_3day_plan_json:result.days}));setNotice('Assessment-based draft ready. Review every exercise and note before publishing.')}catch(e){setNotice(e.message)}finally{setBusy(false)}
+ }
  async function publish(){if(!target || loading)return;if(!form.coach_overview_note.trim() || form.outside_3day_plan_json.some(day=>!day.length || day.some(item=>!item.dose.trim()))){setNotice('Add an overview and at least one exercise with a prescription for each day before publishing.');return}setBusy(true);try{await blueprint('publish',target,{...form,strengths_json:form.strengths_json.map(x=>x.trim()).filter(Boolean),growth_priorities_json:form.growth_priorities_json.map(x=>x.trim()).filter(Boolean),mindset_tempo_cues:form.mindset_tempo_cues.map(x=>x.trim()).filter(Boolean)});notify('Blueprint published');setNotice('Published to athlete home.')}catch(e){setNotice(e.message)}finally{setBusy(false)}}
- return <details className="bp-builder"><summary>Create / Update Your GRIT Blueprint</summary><div className="blueprint"><Card><label>Athlete<select value={target} onChange={e=>{setTarget(e.target.value);setNotice('')}}><option value="">Choose athlete</option>{people.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><button onClick={dictate}>🎙 Dictate coaching notes</button><label>Coaching notes<textarea value={transcript} onChange={e=>setTranscript(e.target.value)} placeholder="Outline athlete’s GRIT Blueprint…"/></label><button onClick={generateDraft}>Generate editable draft</button>{notice && <p role="status">{notice}</p>}</Card>
+ return <details className="bp-builder"><summary>Create / Update Your GRIT Blueprint</summary><div className="blueprint"><Card><label>Athlete<select value={target} onChange={e=>{setTarget(e.target.value);setNotice('')}}><option value="">Choose athlete</option>{people.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><button onClick={dictate}>🎙 Dictate coaching notes</button><label>Coaching notes<textarea value={transcript} onChange={e=>setTranscript(e.target.value)} placeholder="Outline athlete’s GRIT Blueprint…"/></label><button onClick={generateDraft}>Generate editable draft</button><label>Assessment draft duration<select value={minutes} onChange={e=>setMinutes(Number(e.target.value))}><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option></select></label><button disabled={busy||loading} onClick={fromAssessment}>Draft from latest assessment</button>{notice && <p role="status">{notice}</p>}</Card>
  {target && <><Card><h2>Coach review</h2>{field('coach_overview_note','Coach’s Blueprint Overview')}{tagField('strengths_json','Built-in strengths')}{tagField('growth_priorities_json','Movement & stability priorities')}{tagField('mindset_tempo_cues','Movement & mindset cues')}{field('sport_focus_text','Sport-specific carryover')}{field('longevity_plan_text','Longevity & sustainability')}</Card><Card><h2>3-day outside plan</h2>{form.outside_3day_plan_json.map((day,i)=><div key={i}><h3>Day {i+1}</h3>{day.map((item,j)=><div className="bp-edit" key={j}><label>Exercise<select value={item.id} onChange={e=>{const next=structuredClone(form.outside_3day_plan_json);next[i][j].id=e.target.value;setForm({...form,outside_3day_plan_json:next})}}>{options.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label><label>Sets, reps & tempo<input value={item.dose} onChange={e=>{const next=structuredClone(form.outside_3day_plan_json);next[i][j].dose=e.target.value;setForm({...form,outside_3day_plan_json:next})}}/></label><button onClick={()=>{const next=structuredClone(form.outside_3day_plan_json);next[i].splice(j,1);setForm({...form,outside_3day_plan_json:next})}}>Remove</button></div>)}<button onClick={()=>{const next=structuredClone(form.outside_3day_plan_json);next[i].push({id:options[0].id,dose:''});setForm({...form,outside_3day_plan_json:next})}}>Add exercise</button></div>)}</Card><button className="hot" disabled={busy || loading} onClick={publish}>Approve & Publish to Athlete Home</button></>}</div></details>;
 }

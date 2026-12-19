@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import {attributes, priorities, localWeek} from "./progress-model";
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_KEY: key } = import.meta.env;
 const params = new URLSearchParams(location.search);
 const demo = params.has("demo") || params.has("demoTV");
@@ -317,4 +318,56 @@ export async function blueprint(op, target = null, payload = null) {
     localStorage.setItem(doneKey, JSON.stringify(completed));
   }
   return { blueprint: JSON.parse(localStorage.getItem(key) || "null"), completed, metrics: JSON.parse(localStorage.getItem("wb-metrics") || "[]").filter((m) => m.athlete === (target || "Demo athlete")), profile: {} };
+}
+
+export async function assessmentHub(op, target = null, payload = null) {
+  if (db) return focusRpc('grit_assessment_hub', {op, target, payload});
+  const key = 'grit-assessments-' + (target || 'Demo athlete');
+  const rows = JSON.parse(localStorage.getItem(key) || '[]');
+  if (op === 'save') {
+    rows.unshift({...payload, recorded_at:new Date().toISOString()});
+    localStorage.setItem(key, JSON.stringify(rows.slice(0, 20)));
+    await gritProgress('assessment', target, {id:payload.id});
+  }
+  return rows;
+}
+
+export async function gritProgress(op, target = null, payload = null) {
+  if (db) return focusRpc('grit_progress', {op, target, payload});
+  const key = 'grit-progress-' + (target || 'Demo athlete');
+  const state = JSON.parse(localStorage.getItem(key) || '{"events":[],"checks":[],"baselines":[]}');
+  const week=localWeek(), xpFor=name=>state.events.filter(e=>e.attribute===name).reduce((n,e)=>n+e.points,0);
+  let added=0;
+  if(op==='baseline') {
+    if (!payload || Object.keys(payload).length!==6 || attributes.some(a=>!Number.isInteger(payload[a])||payload[a]<0||payload[a]>99)) throw Error('Enter six ratings from 0 to 99');
+    state.baselines=attributes.map(name=>({name,baseline:payload[name],baselineXp:xpFor(name)}));
+  } else if(op==='check') {
+    if(!Number.isInteger(payload.day)||payload.day<0||payload.day>2||!Number.isInteger(payload.item)||payload.item<0||payload.item>4)throw Error('Invalid checkoff');
+    state.checks=state.checks.filter(c=>!(c.week===week&&c.day===payload.day&&c.item===payload.item));
+    if(payload.done)state.checks.push({week,day:payload.day,item:payload.item});
+  } else if(op==='complete') {
+    const day=payload.day;
+    if(!Number.isInteger(day)||day<0||day>2)throw Error('Invalid day');
+    if(state.checks.filter(c=>c.week===week&&c.day===day).length!==5)throw Error('Complete all five blocks first');
+    const source=week+':'+day, attribute=['Speed','Complete Body Control','Explosive Power'][day];
+    if(!state.events.some(e=>e.kind==='foundation'&&e.source===source)) {
+      const rows=state.baselines.map(a=>({...a,xp:xpFor(a.name)}));
+      added=priorities(rows).includes(attribute)?200:100;
+      state.events.push({kind:'foundation',source,attribute,points:added});
+    }
+  } else if(op==='assessment') {
+    if(!state.events.some(e=>e.kind==='assessment'&&e.source===payload.id))state.events.push({kind:'assessment',source:payload.id,points:200});
+  } else if(op!=='load')throw Error('Invalid operation');
+  localStorage.setItem(key,JSON.stringify(state));
+  return {added,total:state.events.reduce((n,e)=>n+e.points,0), attributes:state.baselines.map(a=>({...a,xp:xpFor(a.name)})),checks:state.checks.filter(c=>c.week===week).map(c=>[c.day,c.item]),completed:state.events.filter(e=>e.kind==='foundation'&&e.source.startsWith(week+':')).map(e=>e.source),week};
+}
+
+export async function quickAddAthlete(name, age, sport) {
+  name=name.trim(); sport=sport.trim(); age=Number(age);
+  if (!name || name.length>100 || !Number.isInteger(age) || age<5 || age>100 || !sport || sport.length>80) throw Error('Enter a name, age (5–100), and primary sport.');
+  if(db) return checked(await db.rpc('grit_quick_athlete',{name,age,sport}));
+  const rows=JSON.parse(localStorage.getItem('grit-quick-athletes')||'[]');
+  const person={id:crypto.randomUUID(),name,age,sport};
+  localStorage.setItem('grit-quick-athletes',JSON.stringify([...rows,person]));
+  return person;
 }
