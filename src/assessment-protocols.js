@@ -18,10 +18,10 @@ export const protocols = {
  turf: {title:'GRIT on Turf 7-Test Agility, Stability & COD Assessment',tests:[
   {name:'5-10-5 Pro Agility Shuttle',fields:[time('Left time (seconds)'),time('Right time (seconds)')],symmetry:'time'},
   {name:'Lateral Bound & Stick Test',fields:[time('Left distance (inches)'),time('Right distance (inches)'),check('Left · 2-second stick, knee aligned'),check('Right · 2-second stick, knee aligned')]},
-  {name:'Single-Leg Triple Hop for Distance & Stick',fields:[time('Left distance (inches)'),time('Right distance (inches)'),rating('Body flow (1–5)')],symmetry:'distance'},
+  {name:'Single-Leg Triple Hop for Distance & Stick',fields:[time('Left distance (inches)'),time('Right distance (inches)'),{...rating('Body flow (1–5)'),step:'0.1'}],symmetry:'distance'},
   {name:'Reactive 4-Cone Mirror / Cue Drill',fields:[count('Clean touches'),check('Hip height maintained')],countdown:10},
   {name:'10-Yard First-Step Burst',fields:[time('Time (seconds)'),check('Approx. 45° shin angle observed')]},
-  {name:'Hip Mobility, Flexor Command & Pelvic Control',fields:[{label:'Part A',type:'select',options:['90/90 Hip Switches','Kneeling Hip Flexor Drive']},{label:'Part B',type:'select',options:['Single-Leg Hip Airplane','Gate Opener']},rating('Movement control (1–5)')]},
+  {name:'Hip Mobility, Flexor Command & Pelvic Control',fields:[{label:'Part A',type:'select',options:['90/90 Hip Switches','Kneeling Hip Flexor Drive']},{label:'Part B',type:'select',options:['Single-Leg Hip Airplane','Gate Opener']},{...rating('Movement control (1–5)'),step:'0.1'}]},
   {name:'Ladder Foot Quickness & Accuracy',fields:[time('Time (seconds)'),count('Rung touches'),check('Posture maintained')],penalty:true},
  ]},
 };

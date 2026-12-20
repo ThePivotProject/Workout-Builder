@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import {attributes, priorities, localWeek} from "./progress-model";
+import {assessmentRatings,scoreMetric,pitchingRating,standards} from "./grit-attributes";
+import {assessmentPRs} from "./assessment-pr";
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_KEY: key } = import.meta.env;
 const params = new URLSearchParams(location.search);
 const demo = params.has("demo") || params.has("demoTV");
@@ -316,6 +318,9 @@ export async function blueprint(op, target = null, payload = null) {
     completed = completed.filter((x) => x !== payload.key);
     if (payload.done) completed.push(payload.key);
     localStorage.setItem(doneKey, JSON.stringify(completed));
+    const [day] = payload.key.split(':').map(Number), bp=JSON.parse(localStorage.getItem(key)||'null');
+    const plan=bp?.outside_3day_plan_json?.[day];
+    if(payload.done && plan?.length && plan.every((_,i)=>completed.includes(`${day}:${i}`))) await gritProgress('blueprint',target,{source:localWeek()+':'+day});
   }
   return { blueprint: JSON.parse(localStorage.getItem(key) || "null"), completed, metrics: JSON.parse(localStorage.getItem("wb-metrics") || "[]").filter((m) => m.athlete === (target || "Demo athlete")), profile: {} };
 }
@@ -325,21 +330,26 @@ export async function assessmentHub(op, target = null, payload = null) {
   const key = 'grit-assessments-' + (target || 'Demo athlete');
   const rows = JSON.parse(localStorage.getItem(key) || '[]');
   if (op === 'save') {
+    const prs=assessmentPRs(payload.protocol,payload.results,rows);
     rows.unshift({...payload, recorded_at:new Date().toISOString()});
     localStorage.setItem(key, JSON.stringify(rows.slice(0, 20)));
     await gritProgress('assessment', target, {id:payload.id});
+    const context=payload.results?.[0]?.context||{};const ratings=assessmentRatings(payload.protocol,payload.results,context.age,context.height);
+    if(Object.keys(ratings).length)await gritProgress('assessed',target,ratings);
+    for(const pr of prs)await gritProgress('pr',target,{source:`assessment:${payload.id}:${pr.index}`,attribute:pr.attribute});
   }
   return rows;
 }
 
 export async function gritProgress(op, target = null, payload = null) {
-  if (db) return focusRpc('grit_progress', {op, target, payload});
+  if (db) return focusRpc('grit_progress_v2', {op, target, payload});
   const key = 'grit-progress-' + (target || 'Demo athlete');
   const state = JSON.parse(localStorage.getItem(key) || '{"events":[],"checks":[],"baselines":[]}');
   const week=localWeek(), xpFor=name=>state.events.filter(e=>e.attribute===name).reduce((n,e)=>n+e.points,0);
   let added=0;
   if(op==='baseline') {
     if (!payload || Object.keys(payload).length!==6 || attributes.some(a=>!Number.isInteger(payload[a])||payload[a]<0||payload[a]>99)) throw Error('Enter six ratings from 0 to 99');
+    state.changes=state.baselines.map(a=>({name:a.name,previous:Math.min(99,a.baseline+Math.floor(Math.max(0,xpFor(a.name)-a.baselineXp)/300)),current:payload[a.name]}));
     state.baselines=attributes.map(name=>({name,baseline:payload[name],baselineXp:xpFor(name)}));
   } else if(op==='check') {
     if(!Number.isInteger(payload.day)||payload.day<0||payload.day>2||!Number.isInteger(payload.item)||payload.item<0||payload.item>4)throw Error('Invalid checkoff');
@@ -354,6 +364,15 @@ export async function gritProgress(op, target = null, payload = null) {
       const rows=state.baselines.map(a=>({...a,xp:xpFor(a.name)}));
       added=priorities(rows).includes(attribute)?200:100;
       state.events.push({kind:'foundation',source,attribute,points:added});
+    }
+  } else if(op==='assessed') {
+    const changes=[];for(const [name,value] of Object.entries(payload||{})){if(!attributes.includes(name)||!Number.isInteger(value)||value<50||value>99)continue;const old=state.baselines.find(x=>x.name===name);if(old)changes.push({name,previous:Math.min(99,old.baseline+Math.floor(Math.max(0,xpFor(name)-old.baselineXp)/300)),current:value});state.baselines=state.baselines.filter(x=>x.name!==name);state.baselines.push({name,baseline:value,baselineXp:xpFor(name)})}state.changes=[...(state.changes||[]).filter(x=>!changes.some(c=>c.name===x.name)),...changes];
+  } else if(op==='workout'||op==='blueprint'||op==='pr'||op==='turf') {
+    if(!payload?.source)throw Error('Missing event source');
+    if(!state.events.some(e=>e.kind===op&&e.source===payload.source)){
+      const attribute=payload.attribute||null,rows=state.baselines.map(a=>({...a,xp:xpFor(a.name)}));
+      added=['workout','turf'].includes(op)&&attribute&&priorities(rows).includes(attribute)?200:100;
+      state.events.push({kind:op,source:payload.source,attribute,points:added});
     }
   } else if(op==='assessment') {
     if(!state.events.some(e=>e.kind==='assessment'&&e.source===payload.id))state.events.push({kind:'assessment',source:payload.id,points:200});
@@ -370,4 +389,25 @@ export async function quickAddAthlete(name, age, sport) {
   const person={id:crypto.randomUUID(),name,age,sport};
   localStorage.setItem('grit-quick-athletes',JSON.stringify([...rows,person]));
   return person;
+}
+
+export async function ratingChanges(target=null) {
+ if(db)return focusRpc('grit_rating_changes',{target});
+ return JSON.parse(localStorage.getItem('grit-progress-'+(target||'Demo athlete'))||'{}').changes||[];
+}
+
+export async function recordBenchmark(target,metric,years,value,efficiency=null){
+ const standard=standards.find(s=>s.key===metric), score=['baseballMph','softballMph'].includes(metric)?pitchingRating(metric,value,efficiency,years):scoreMetric(metric,value,years);
+ if(!standard||score===null||Number(value)>10000||(['hopFlow','hipControl'].includes(metric)&&(Number(value)<1||Number(value)>5))||(metric==='hopSymmetry'&&Number(value)>100))throw Error('Enter a valid measurement and age.');
+ const entry=crypto.randomUUID();if(db)return checked(await db.rpc('grit_record_benchmark',{target,entry,metric,years:Number(years),value:Number(value),efficiency:efficiency===''||efficiency==null?null:Number(efficiency)}));
+ const key='grit-benchmarks-'+(target||'Demo athlete'),rows=JSON.parse(localStorage.getItem(key)||'[]'),previous=rows.filter(r=>r.metric===metric),lower=standard.direction==='lower',best=previous.length?(lower?Math.min:Math.max)(...previous.map(r=>r.value)):null,pr=best!==null&&(lower?Number(value)<best:Number(value)>best);
+ rows.push({metric,value:Number(value),years:Number(years)});localStorage.setItem(key,JSON.stringify(rows));await gritProgress('assessed',target,{[standard.attribute]:Math.round(score)});if(pr)await gritProgress('pr',target,{source:'benchmark:'+entry,attribute:standard.attribute});return {attribute:standard.attribute,rating:Math.round(score),pr};
+}
+
+export async function completeTurf(target,goal){
+ if(db)return focusRpc('grit_turf_complete',{target,goal});
+ const attribute=({'First-step acceleration':'Speed','Top-end speed':'Speed','Quickness & footwork':'Speed','Change of direction':'Awareness & Reaction','True agility':'Awareness & Reaction','Body control':'Complete Body Control'})[goal];
+ if(!attribute)throw Error('Invalid Turf focus');
+ const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ return gritProgress('turf',target,{source:day,attribute});
 }

@@ -1,3 +1,4 @@
+import {progressMessage} from "./progress-model";
 import { GritBuilder } from "./grit-hub";
 import { AssessmentHub } from "./assessment-hub";
 import {Curated} from "./Curated";
@@ -42,7 +43,7 @@ import { build } from "./program";
 import { prescription, eligible } from "./rules";
 import { Login, Roster } from "./access";
 import { PasswordRecoveryGate } from "./password-recovery";
-import { identity, db, privateMode, family, signOut, hasFamilySession, clearFamilySession } from "./auth";
+import { identity, db, privateMode, family, signOut, hasFamilySession, clearFamilySession, gritProgress } from "./auth";
 import { load, write } from "./storage";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/inter/latin-500.css";
@@ -67,7 +68,8 @@ function App({ preview, exit, restoredCoach = false }) {
     [mode, toggle] = useState(athleteDemo),
     [assignment, active] = useState(),
     [selectedAthlete, selectAthlete] = useState(null),
-    [pickerId, setPickerId] = useState("");
+    [pickerId, setPickerId] = useState(""),
+    [builderContext,setBuilderContext] = useState(null);
   const athlete = !!preview || mode || user?.kind === "athlete";
   useEffect(() => {
     document.querySelector("link[rel=manifest]").href =
@@ -192,7 +194,8 @@ function App({ preview, exit, restoredCoach = false }) {
     ? data.people || []
     : [{ name: "Demo athlete", id: "Demo athlete" }, ...JSON.parse(localStorage.getItem("grit-quick-athletes") || "[]")];
   const display = (id) => people.find((p) => p.id === id)?.name || "Family";
-  function go(n) {
+  function go(n, options = null) {
+    if(n===19)setBuilderContext(options);
     if (n === 1 || n === 2) selectAthlete(null);
     route(n);
     open(null);
@@ -248,15 +251,16 @@ function App({ preview, exit, restoredCoach = false }) {
   function persist(table, row) {
     if (preview) return;
     return run(async () => {
+      let before=null;
+      if(table==='reports')try{before=await gritProgress('load')}catch{}
       store(await write(table, row));
+      let earned='';if(table==='reports')try{earned=progressMessage(before,await gritProgress('load'))}catch{}
       open(null);
-      notify(
-        table === "plans"
+      notify(earned || (table === "plans"
           ? "Plan saved"
           : table === "reports"
             ? "Check-in recorded"
-            : "Approved snapshot assigned",
-      );
+            : "Approved snapshot assigned"));
       if (table === "plans") set(row.body);
       if (table === "reports") go(7);
     });
@@ -373,8 +377,8 @@ function App({ preview, exit, restoredCoach = false }) {
             {...{ athlete, preview, people, data, store, notify }}
           />
         )}
-        {page === 21 && <Turf athlete={athlete} people={people} />}
-        {page === 19 && !athlete && <GritBuilder people={people} notify={notify} go={go} singleSetup={{blocks:()=>open("blocks"),speed:()=>open("speed"),p,set:configure,submit:(manual)=>run(()=>edit(build(p,false,null,manual)))}}/>}
+        {page === 21 && <Turf athlete={athlete} people={people} onBuilder={()=>go(19)} target={preview?.id||null} preview={!!preview} />}
+        {page === 19 && !athlete && <GritBuilder people={people} notify={notify} go={go} context={builderContext} extendedSetup={{blocks:()=>open('blocks'),speed:()=>open('speed'),p,set:configure,extend:base,submit:(manual)=>run(()=>edit(build(p,true,base,manual)))}} singleSetup={{blocks:()=>open("blocks"),speed:()=>open("speed"),p,set:configure,submit:(manual)=>run(()=>edit(build(p,false,null,manual)))}}/>}
         {page === 22 && <AssessmentHub go={go} people={people} athlete={athlete} preview={!!preview} onAthleteAdded={person=>store(current=>({...current,people:[...(current.people||[]),person]}))}/>}
         {page === 18 && !athlete && <Gym openPrograms={()=>go(19)} openHub={()=>go(0)} {...{people,data,notify}}/>}
         {page === 14 &&
@@ -453,7 +457,7 @@ function App({ preview, exit, restoredCoach = false }) {
                 </button>
               ))}
             </Deck>
-            <button className="hot" onClick={() => go(page - 3)}>
+            <button className="hot" onClick={() => go(19,{mode:page===4?"single":"program"})}>
               New {page === 4 ? "workout" : "program"}
             </button>
           </>
@@ -469,7 +473,8 @@ function App({ preview, exit, restoredCoach = false }) {
             }}
             save={(a) => persist("plans", { id: a.id, body: a })}
             extend={() => {
-              route(2);
+              setBuilderContext({mode:"program",legacyProgram:true});
+              route(19);
               open(null);
               window.scrollTo(0, 0);
               seed(plan.sessions[0]);
@@ -608,7 +613,8 @@ function App({ preview, exit, restoredCoach = false }) {
                 selectAthlete(person.id);
                 seed(null);
                 open(action === "blocks" ? "blocks" : null);
-                route(action === "program" ? 2 : 1);
+                setBuilderContext({mode:action === "program" ? "program" : "single",athleteId:person.id});
+                route(19);
                 window.scrollTo(0, 0);
               }}
               start={(v) => {
@@ -621,7 +627,7 @@ function App({ preview, exit, restoredCoach = false }) {
           {popup === "nav" && (
             <div className="menu">
               {links.map(link)}
-              {!athlete && <><button onClick={() => open("roster")}>Athletes / Roster</button>{[18, 1, 2, 3, 4, 5].map(link)}</>}
+              {!athlete && <><button onClick={() => open("roster")}>Athletes / Roster</button>{[18, 3, 4, 5].map(link)}</>}
               {athlete && [9, 11, 12, 7].map(link)}
               {link(15)}
             </div>

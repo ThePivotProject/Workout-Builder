@@ -1,4 +1,4 @@
-import { checked, db, focusRpc } from "./auth";
+import { checked, db, focusRpc, gritProgress } from "./auth";
 import { facilityDay, shiftDay } from "./focus-program";
 import { sessionDate } from "./dates";
 const read = (key, fallback = []) =>
@@ -210,4 +210,5 @@ export async function recordSet(
   }
   all[key] = state;
   write("focus-demo-progress", all);
+  if(finish){const attribute=({'Faster':'Speed','Quicker':'Awareness & Reaction','Stronger':'Strength Ratio'})[row.session.goal]||null;await gritProgress('workout',target,{source:key,attribute});}
 }

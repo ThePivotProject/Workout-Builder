@@ -42,7 +42,7 @@ try {
                 .getPropertyValue("--accent")
                 .trim(),
             ),
-            "#ff741b",
+            "#ff6b00",
           );
           console.log("Rendered", path + route || "home");
         } finally {

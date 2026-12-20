@@ -1,3 +1,5 @@
+import {gritProgress} from "./auth";
+import {progressMessage} from "./progress-model";
 import {AthleteCurated} from "./Curated";
 import { PlanOverview } from "./plan-overview.jsx";
 import { Diagram } from "./turf.jsx";
@@ -237,7 +239,7 @@ function Roster({ people, teams, reload }) {
   );
 }
 
-export function ProgramStudio({ people, launchTV }) {
+export function ProgramStudio({ people, launchTV, initialAthlete = "" }) {
   const [options, setOptions] = useState({
       ...defaults,
       startDate: facilityDay(),
@@ -247,7 +249,7 @@ export function ProgramStudio({ people, launchTV }) {
     [pos, seek] = useState(0),
     [teams, setTeams] = useState([]),
     [team, selectTeam] = useState(""),
-    [ids, setIds] = useState([]),
+    [ids, setIds] = useState(initialAthlete ? [initialAthlete] : []),
     [message, say] = useState(""),
     [busy, wait] = useState(false);
   const reload = async () => setTeams(await householdAction("teams"));
@@ -723,9 +725,11 @@ export function FocusToday({ target = null, showBoard = true }) {
                 busy={busy}
                 hold={data.hold}
                 onSet={(i, j, v) => act(() => recordSet(target, row, i, j, v))}
-                onFinish={() =>
-                  act(() => recordSet(target, row, null, null, null, true))
-                }
+                onFinish={() => act(async () => {
+                  let before=null;try{before=await gritProgress('load',target)}catch{}
+                  await recordSet(target,row,null,null,null,true);
+                  try{const message=progressMessage(before,await gritProgress('load',target));if(message)say(message)}catch{}
+                })}
               />
               {row.daily && row.source === "auto_generated" && !data.hold && (
                 <div>

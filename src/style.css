@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  --accent: #ff741b;
+  --accent: #ff6b00;
   --edge: #333337;
   --sport: italic 800 24px/0.98 "Barlow Condensed", sans-serif;
   font:
@@ -9,6 +9,11 @@
 }
 * {
   box-sizing: border-box;
+}
+body {
+  background-color: #0e1013 !important;
+  background-image: linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size: 40px 40px;
 }
 header {
   border-bottom: 1px solid #272729;
@@ -42,7 +47,7 @@ input {
   border: 1px solid var(--edge);
   background: #1b1b1e;
   color: white;
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 14px;
   min-width: 0;
 }

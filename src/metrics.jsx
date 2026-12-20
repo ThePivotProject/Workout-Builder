@@ -1,3 +1,5 @@
+import {gritProgress} from "./auth";
+import {progressMessage} from "./progress-model";
 import React, { useState } from "react";
 import { Deck } from "./deck";
 import { write } from "./storage";
@@ -175,6 +177,7 @@ export function Metrics({
       return;
     wait(true);
     try {
+      let before=null;try{before=await gritProgress('load',target)}catch{}
       store(
         await write("metrics", {
           id: crypto.randomUUID(),
@@ -183,7 +186,8 @@ export function Metrics({
         }),
       );
       add(false);
-      notify("Result saved");
+      let earned='';try{earned=progressMessage(before,await gritProgress('load',target))}catch{}
+      notify(earned ? `PR · ${earned}` : "Result saved");
     } catch (e) {
       notify(e.message);
     } finally {

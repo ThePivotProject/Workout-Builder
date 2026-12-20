@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {assessmentPRs} from '../src/assessment-pr.js';
+test('assessment PRs compare only matching protocols, weaker side and adjusted penalties',()=>{const make=(a,b,t,p)=>[{values:{0:a,1:b}},{values:{}},{values:{}},{values:{}},{values:{}},{values:{}},{values:{0:t,1:p}}];const old=make(5,5.2,6,2),next=make(4.9,5.1,6,1);assert.deepEqual(assessmentPRs('turf',next,[{protocol:'turf',results:old}]).map(x=>x.index),[0,6]);assert.deepEqual(assessmentPRs('turf',next,[{protocol:'complete',results:old}]),[]);});
