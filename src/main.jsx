@@ -40,10 +40,10 @@ import { Editor } from "./editor";
 import { roles, sports, levels, goals } from "./library";
 import { initial } from "./workout";
 import { build } from "./program";
-import { prescription, eligible } from "./rules";
+import { prescription, eligible, total, budget } from "./rules";
 import { Login, Roster } from "./access";
 import { PasswordRecoveryGate } from "./password-recovery";
-import { identity, db, privateMode, family, signOut, hasFamilySession, clearFamilySession, gritProgress } from "./auth";
+import { identity, db, privateMode, family, signOut, hasFamilySession, clearFamilySession, gritProgress, assessmentHub, blueprint } from "./auth";
 import { load, write } from "./storage";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/inter/latin-500.css";
@@ -248,6 +248,22 @@ function App({ preview, exit, restoredCoach = false }) {
     open(null);
     route(6);
   }
+  function assessmentSingle(target, items, minutes) {
+    return run(async()=>{
+      const results=await assessmentHub('load',target), details=await blueprint('load',target);
+      const age=Number(results[0]?.results?.[0]?.context?.age ?? details.profile?.age);
+      if(!Number.isInteger(age)||age<5||age>18)throw Error('Enter the athlete’s age through 18 in an assessment or profile before generating this draft.');
+      const name=people.find(person=>person.id===target)?.name||'Athlete';
+      const sport=sports.includes(details.profile?.sport)?details.profile.sport:p.sport;
+      const role=roles[sport].split(' ').includes(p.role)?p.role:roles[sport].split(' ')[0];
+      const settings={...p,name:`${name} · Assessment workout`,age,sport,role,minutes,place:'Field',gear:[]};
+      const session=build(settings,false,null,true);const chosen=[];
+      for(const item of items){const exercise=byId[item.id];if(!exercise||!eligible(exercise,settings))continue;const prescribed=prescription(exercise,settings);if(total([...chosen,prescribed])<=budget(settings))chosen.push(prescribed)}
+      if(!chosen.length)throw Error('No suggested exercises match the current readiness and restrictions. Review the workout settings.');
+      session.sessions[0].items=chosen;selectAthlete(target);configure(settings);edit(session);
+      notify('Review the athlete, readiness, and every exercise before assigning.');
+    });
+  }
   function persist(table, row) {
     if (preview) return;
     return run(async () => {
@@ -378,7 +394,7 @@ function App({ preview, exit, restoredCoach = false }) {
           />
         )}
         {page === 21 && <Turf athlete={athlete} people={people} onBuilder={()=>go(19)} target={preview?.id||null} preview={!!preview} />}
-        {page === 19 && !athlete && <GritBuilder people={people} notify={notify} go={go} context={builderContext} extendedSetup={{blocks:()=>open('blocks'),speed:()=>open('speed'),p,set:configure,extend:base,submit:(manual)=>run(()=>edit(build(p,true,base,manual)))}} singleSetup={{blocks:()=>open("blocks"),speed:()=>open("speed"),p,set:configure,submit:(manual)=>run(()=>edit(build(p,false,null,manual)))}}/>}
+        {page === 19 && !athlete && <GritBuilder people={people} notify={notify} go={go} onSingle={assessmentSingle} context={builderContext} extendedSetup={{blocks:()=>open('blocks'),speed:()=>open('speed'),p,set:configure,extend:base,submit:(manual)=>run(()=>edit(build(p,true,base,manual)))}} singleSetup={{blocks:()=>open("blocks"),speed:()=>open("speed"),p,set:configure,submit:(manual)=>run(()=>edit(build(p,false,null,manual)))}}/>}
         {page === 22 && <AssessmentHub go={go} people={people} athlete={athlete} preview={!!preview} onAthleteAdded={person=>store(current=>({...current,people:[...(current.people||[]),person]}))}/>}
         {page === 18 && !athlete && <Gym openPrograms={()=>go(19)} openHub={()=>go(0)} {...{people,data,notify}}/>}
         {page === 14 &&
