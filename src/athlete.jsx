@@ -62,170 +62,20 @@ function readProfile() {
     return defaults;
   }
 }
-function Profile({ data, go, profile, save, count, live, preview }) {
+function Profile({ profile, save, count, live, preview }) {
   const [p, update] = useState(profile);
   const [mark, record] = useState("");
-  const field = (k, label, options) => (
-    <Field
-      label={label}
-      value={p[k] ?? ""}
-      options={k === "goal" ? ["", ...options] : options}
-      emptyLabel={k === "goal" ? "Choose a goal" : undefined}
-      maxLength={k === "name" ? 60 : 80}
-      set={(v) =>
-        update({
-          ...p,
-          [k]: v,
-          ...(k === "sport" ? { role: roles[v].split(" ")[0] } : {}),
-        })
-      }
-    />
-  );
-  return (
-    <div className="ath">
-      <div className="identity">
-        <img src={p.photo || path(p.portrait)} alt="" />
-        <div>
-          <small>
-            {p.sport} / {p.role}
-          </small>
-          <h2>{p.name}</h2>
-          {count} sessions completed
-        </div>
-      </div>
-      <Highlight data={data} go={go} />
-      <Deck label="Profile">
-        <div className="ath-about">
-          <small>BE BOLD. BE YOU.</small>
-          <h3>More than an athlete</h3>
-          {p.walkupSong || p.proudOf || p.beyondSport ? (
-            <dl>
-              {p.walkupSong && (
-                <>
-                  <dt>My walk-up song</dt>
-                  <dd>{p.walkupSong}</dd>
-                </>
-              )}
-              {p.proudOf && (
-                <>
-                  <dt>Something I’m proud of</dt>
-                  <dd>{p.proudOf}</dd>
-                </>
-              )}
-              {p.beyondSport && (
-                <>
-                  <dt>Beyond my sport</dt>
-                  <dd>{p.beyondSport}</dd>
-                </>
-              )}
-            </dl>
-          ) : (
-            <p>Share a little about what makes you, you.</p>
-          )}
-          <p>These answers are visible to your coach and paired family.</p>
-        </div>
-        <section>
-          <div className="grid">
-            {field("name", "Display name")}
-            {field("sport", "Sport", sports)}
-            {field("ageDivision", "Age division", ["", ...divisions])}
-            {field("role", "Position", roles[p.sport].split(" "))}
-            {field("experience", "Experience", levels)}
-          </div>
-          <div className="portraits">
-            {portraits.map((id) => (
-              <button
-                key={id}
-                aria-pressed={!p.photo && p.portrait === id}
-                aria-label={id}
-                onClick={() => update({ ...p, photo: undefined, portrait: id })}
-              >
-                <img src={path(id)} alt="" />
-              </button>
-            ))}
-          </div>
-        </section>
-        <section>
-          {field("goal", "Performance goal", goals)}
-          {field("strength", "My strength")}
-          {field("focus", "What I’m working on")}
-        </section>
-        <section>
-          <Field
-            label="Personal benchmark or accomplishment"
-            value={mark}
-            set={record}
-            maxLength={80}
-            placeholder="10 m sprint · 2.1 s"
-          />
-          <button
-            disabled={!mark.trim()}
-            onClick={() => {
-              update({
-                ...p,
-                marks: [
-                  new Date().toLocaleDateString() + " · " + mark,
-                  ...p.marks,
-                ],
-              });
-              record("");
-            }}
-          >
-            Add entry
-          </button>
-          <Deck label="History" size={2}>
-            {p.marks.map((v, i) => (
-              <p key={i}>{v}</p>
-            ))}
-          </Deck>
-        </section>
-        <section>
-          <h3>Be bold. Be you.</h3>
-          <p>All optional. Share what feels right for you.</p>
-          {field("walkupSong", "What’s your walk-up song?")}
-          {field("proudOf", "What’s something you’re proud of?")}
-          {field("beyondSport", "What do you enjoy beyond your sport?")}
-        </section>
-        {live && (
-          <section>
-            <h3>Profile photo</h3>
-            <p>Use a guardian-approved photo. Your coach can see it.</p>
-            <input
-              aria-label="Profile photo"
-              disabled={preview}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={async (e) => {
-                const f = e.target.files[0];
-                if (!f) return;
-                try {
-                  const photo = await portrait(f);
-                  update((prev) => ({ ...prev, photo }));
-                } catch {
-                  alert("Choose a JPEG, PNG or WebP under 15 MB.");
-                }
-              }}
-            />
-            {p.photo && (
-              <button
-                disabled={preview}
-                onClick={() => update({ ...p, photo: undefined })}
-              >
-                Remove photo
-              </button>
-            )}
-          </section>
-        )}
-      </Deck>
-      <button
-        className="hot"
-        disabled={preview || !p.name.trim()}
-        onClick={() => save(p)}
-      >
-        {preview ? "Preview only" : "Save profile"}
-      </button>
-    </div>
-  );
+  const field = (key, label, options) => <Field label={label} value={p[key] ?? ""} options={key === "goal" ? ["", ...options] : options} emptyLabel={key === "goal" ? "Choose a goal" : key === "ageDivision" ? "Choose age division" : undefined} maxLength={key === "name" ? 60 : 80} set={value => update(current => ({...current, [key]: value, ...(key === "sport" ? {role:(roles[value] || "Athlete").split(" ")[0]} : {})}))}/>;
+  return <div className="ath profile-editor">
+    <div className="profile-heading"><div><small>YOUR GRIT / ATHLETE PROFILE</small><h1>Build your profile</h1><p>Keep your details and goals together so your coach can meet you where you are.</p></div><div className="profile-portrait"><img src={p.photo || "./earned.webp"} alt={p.photo ? "Your profile photo" : "Everything Is Earned"}/><span>{p.photo ? "Your photo" : "Everything is earned"}</span></div></div>
+    <form onSubmit={e=>{e.preventDefault();if(!preview && p.name?.trim())save(p)}}>
+      <section className="profile-section"><div className="profile-section-head"><span>01</span><div><h2>The essentials</h2><p>{count} sessions completed · Your coach can see your profile.</p></div></div><div className="profile-fields">{field("name","Display name")}{field("sport","Sport",sports)}{field("ageDivision","Age division",["",...divisions])}{field("role","Position",(roles[p.sport] || "Athlete").split(" "))}{field("experience","Experience",levels)}</div></section>
+      <section className="profile-section"><div className="profile-section-head"><span>02</span><div><h2>Your development</h2><p>Tell your coach what matters to you right now.</p></div></div><div className="profile-fields">{field("goal","Performance goal",goals)}{field("strength","My strength")}{field("focus","What I’m working on")}</div></section>
+      {live && <section className="profile-section"><div className="profile-section-head"><span>03</span><div><h2>Profile photo</h2><p>Optional. Use a guardian-approved photo; your coach can see it.</p></div></div><div className="profile-photo-controls"><label className="profile-upload">Choose photo<input aria-label="Profile photo" disabled={preview} type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const photo=await portrait(f);update(current=>({...current,photo}))}catch{alert("Choose a JPEG, PNG or WebP under 15 MB.")}e.target.value=""}}/></label>{p.photo&&<button type="button" disabled={preview} onClick={()=>update(current=>({...current,photo:undefined}))}>Remove photo</button>}</div></section>}
+      <details className="profile-extra"><summary>Achievements &amp; personal details <small>Optional</small></summary><div className="profile-extra-content"><div className="profile-fields">{field("walkupSong","What’s your walk-up song?")}{field("proudOf","What’s something you’re proud of?")}{field("beyondSport","What do you enjoy beyond your sport?")}</div><p>These answers are visible to your coach and paired family.</p><Field label="Personal benchmark or accomplishment" value={mark} set={record} maxLength={80} placeholder="10 m sprint · 2.1 s"/><button type="button" disabled={!mark.trim()} onClick={()=>{update(current=>({...current,marks:[new Date().toLocaleDateString()+" · "+mark.trim(),...(Array.isArray(current.marks)?current.marks:[])]}));record("")}}>Add entry</button>{Array.isArray(p.marks)&&p.marks.length>0&&<ul>{p.marks.map((value,i)=><li key={i}>{value}</li>)}</ul>}</div></details>
+      <button className="hot profile-save" type="submit" disabled={preview || !p.name?.trim()}>{preview ? "Preview only" : "Save profile"}</button>
+    </form>
+  </div>;
 }
 function progress(a, reports) {
   const rows = reports.filter((r) => r.assignment === a.id).map((r) => r.body);
@@ -505,7 +355,7 @@ export function Athlete({
       </div>
     );
   const cards = [
-    ["Build", "My profile", UserRound, profile.photo || path(profile.portrait)],
+    ["Build", "My profile", UserRound, profile.photo || "./earned.webp"],
     ["Train", "My training", Activity, "./card1.webp"],
     ["Understand", "Performance anatomy", BookOpen, path("baseball-pitching")],
   ];
@@ -532,16 +382,7 @@ export function Athlete({
             onClick={() => go(9)}
             aria-label="Open athlete profile"
           >
-            {profile.photo ? (
-              <img src={profile.photo} alt="" />
-            ) : cardsData?.photos?.length ? (
-              <img
-                src={`https://drive.google.com/thumbnail?id=${encodeURIComponent(cardsData.photos[0])}&sz=w200`}
-                alt=""
-              />
-            ) : (
-              <UserRound />
-            )}
+            <img src={profile.photo || "./earned.webp"} alt="" />
           </button>
           <div>
             <small>

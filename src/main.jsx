@@ -338,7 +338,7 @@ function App({ preview, exit, restoredCoach = false }) {
             </button>
           ) : (
             <button className="profile" onClick={() => open("profile")}>
-              <UserRound />
+              {athlete ? <img className="profile-menu-photo" src={data.profile?.photo || "./earned.webp"} alt=""/> : <UserRound />}
               {athlete ? "Athlete" : "Coach"}
               <ChevronDown size={15} />
             </button>

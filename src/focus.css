@@ -136,12 +136,6 @@
   }
 }
 
-.ath-home, .athlete-workspace {
-  background-image: linear-gradient(rgba(7, 10, 14, .7), rgba(7, 10, 14, .86)), url('/athlete-home-background.png');
-  background-position: center, 26% top;
-  background-size: 100% 100%, auto 100vh;
-  background-repeat: no-repeat;
-  background-color: #0b0e10;
-}
+.ath-home, .athlete-workspace { background: transparent; }
 .ath-home .focus-shell, .athlete-workspace .focus-shell { background: rgba(20, 22, 22, .9); }
 .focus-turf-guide{background:#111921;color:#cbd5e1;border:1px solid rgba(203,213,225,.16);border-radius:12px;padding:12px}.focus-turf-guide .turf-map{max-height:150px}.focus-turf-guide summary{color:#22c55e}.focus-turf-guide li{margin:6px 0}
