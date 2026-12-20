@@ -25,3 +25,4 @@ header, main { position:relative; z-index:1; }
 .bp-modal { position:fixed; inset:0; z-index:100; background:#000c; display:grid; place-items:center; padding:20px; }
 .bp-modal .bp-card { max-width:560px; }
 @media(max-width:700px) { .bp-grid,.bp-days { grid-template-columns:1fr; } .bp-card { padding:18px; } }
+.bp-unroll{overflow:hidden;transform-origin:top;animation:bp-unroll .8s ease-out both;background-image:linear-gradient(#85cbe012 1px,transparent 1px),linear-gradient(90deg,#85cbe012 1px,transparent 1px);background-size:24px 24px}.bp-unroll:before{content:'';position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(#9cc8d5,#314c5b);box-shadow:0 4px 10px #0008}.bp-day-tile{padding:18px;background:#11171d;border:1px solid #ffffff20;border-radius:12px}.bp-day-tile button{min-height:44px}@keyframes bp-unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@media(prefers-reduced-motion:reduce){.bp-unroll{animation:none}}

@@ -34,3 +34,4 @@
 .overview-actions button {
   min-height: 44px;
 }
+.overview-calendar{border:1px solid #ffffff20;border-radius:12px;padding:12px;background:#16181d}.overview-calendar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;max-height:55dvh;overflow:auto}.overview-calendar-grid button{min-height:90px;text-align:left;display:grid;gap:4px;padding:12px}.overview-calendar-grid small{color:#ff8b38}.overview-calendar-grid span{font-size:.85em}

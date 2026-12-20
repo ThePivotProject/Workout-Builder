@@ -1,9 +1,11 @@
 import React, { useState } from "react";
+import { Pamphlet } from "./pamphlet";
 import { describePlan, overviewHTML, overviewText } from "./plan-overview";
 import "./plan-overview.css";
 
 export function PlanOverview({ plan, share = false }) {
   const [message, setMessage] = useState("");
+  const [grid,setGrid]=useState("week"), [week,setWeek]=useState(1), [selected,setSelected]=useState(null);
   const overview = describePlan(plan);
   async function copy() {
     try {
@@ -99,6 +101,9 @@ export function PlanOverview({ plan, share = false }) {
         </div>
       )}
       {message && <p role="status">{message}</p>}
+      <section className="overview-calendar" aria-label="Training calendar"><div className="overview-actions"><button aria-pressed={grid==='week'} onClick={()=>setGrid('week')}>Week View</button><button aria-pressed={grid==='month'} onClick={()=>setGrid('month')}>Month Grid View</button>{grid==='week'&&overview.weeks.map(w=><button key={w.week} aria-pressed={week===w.week} onClick={()=>setWeek(w.week)}>Week {w.week}</button>)}</div><div className="overview-calendar-grid">{overview.sessions.map((session,index)=>(grid==='month'||session.week===week)&&<button key={index} onClick={()=>setSelected(index)}><small>WEEK {session.week}</small><strong>{session.label}</strong><span>{session.location} · {plan.minutes||plan.p?.minutes||'—'} min</span></button>)}</div></section>
+      {selected!==null&&<Pamphlet title={overview.sessions[selected].label} items={(plan.sessions[selected].items||[]).map((item,i)=>({id:item.id,dose:overview.sessions[selected].items[i]?.prescription||''}))} preview onClose={()=>setSelected(null)}/>}
+      <details><summary>Full exercise details</summary>
       {overview.sessions.map((session, index) => (
         <details key={index} open>
           <summary>
@@ -145,6 +150,7 @@ export function PlanOverview({ plan, share = false }) {
           )}
         </details>
       ))}
+      </details>
     </section>
   );
 }

@@ -6,7 +6,6 @@ import { householdAction } from "./focus-data";
 import { FocusToday } from "./focus-ui";
 import { BlueprintHome } from "./blueprint";
 import { AssessmentHub } from "./assessment-hub";
-import { Metrics } from "./metrics";
 import { Turf } from "./turf";
 import { blueprint } from "./auth";
 export function FamilyAccount({ onCoach, onPaired }) {
@@ -226,7 +225,7 @@ export function FamilyAccount({ onCoach, onPaired }) {
               </select>
             </label>
           )}
-          {child && <><nav className="focus-actions" aria-label="Athlete navigation"><button onClick={()=>setView('home')} aria-current={view==='home'?'page':undefined}>Today</button><button onClick={()=>setView('assessments')} aria-current={view==='assessments'?'page':undefined}>Metrics &amp; Turf</button></nav>{view==='home'&&<><BlueprintHome key={uid + child} target={child} profile={{name: children.find(c => c.id === child)?.name}} go={n=>setView(n===13?'metrics':'home')}/><FocusToday key={uid + child} target={child}/></>}{view==='assessments'&&<AssessmentHub key={child} athlete athleteTarget={child} go={n=>setView(n===21?'turf':'metrics')}/>}{view==='turf'&&<><button onClick={()=>setView('assessments')}>← Assessments &amp; Turf</button><Turf athlete target={child}/></>}{view==='metrics'&&<><button onClick={()=>setView('assessments')}>← Assessments &amp; Turf</button><Metrics athlete people={children} rows={metricRows} notify={say}/></>}</>}
+          {child && <><nav className="focus-actions" aria-label="Athlete navigation"><button onClick={()=>setView('home')} aria-current={view==='home'?'page':undefined}>Today</button><button onClick={()=>setView('assessments')} aria-current={view==='assessments'?'page':undefined}>Metrics &amp; Turf</button></nav>{view==='home'&&<><BlueprintHome key={uid + child} target={child} profile={{name: children.find(c => c.id === child)?.name}} go={n=>setView(n===13?'assessments':'home')}/><FocusToday key={uid + child} target={child}/></>}{view==='assessments'&&<AssessmentHub key={child} athlete athleteTarget={child} go={n=>setView(n===21?'turf':'assessments')}/>}{view==='turf'&&<><button onClick={()=>setView('assessments')}>← Assessments &amp; Turf</button><Turf athlete target={child}/></>}</>}
           <details key={children.length} open={!children.length || undefined}>
             <summary>Link an athlete</summary>
             <form

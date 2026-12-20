@@ -383,38 +383,15 @@ export function AssessmentHub({
               </button>
               <button onClick={() => go(21)}>Turf drills</button>
             </article>
-            <article>
-              <small>03 / CAMERA & METRICS</small>
-              <h2>Performance metrics</h2>
-              <p>
-                Open the available jump and first-step camera tools and metrics
-                history.
-              </p>
-              <button onClick={() => go(13)}>Open app metrics</button>
-              <p>
-                GRIT Metrics opens separately and may require Vercel sign-in.
-              </p>
-              <a
-                href="https://grit-metrics.vercel.app/pitching.html"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Pitching Lab ↗
-              </a>
-              <a
-                href="https://grit-metrics.vercel.app/acceleration-video.html"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                First-Step Acceleration ↗
-              </a>
-              <a
-                href="https://grit-metrics.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Broad jump, vertical jump & leaderboard ↗
-              </a>
+            <article className="ah-metrics-launch">
+              <small>03 / CAMERA &amp; METRICS</small>
+              <h2>GRIT Metrics App <span aria-hidden="true">↗</span></h2>
+              <p>Launch a camera lab or explore your performance videos.</p>
+              <div className="ah-launch-links">
+                <a href="https://grit-metrics.vercel.app/pitching.html" target="_blank" rel="noopener noreferrer"><span><strong>Pitching Lab</strong><small>Baseball &amp; softball velocity</small></span><b aria-hidden="true">↗</b></a>
+                <a href="https://grit-metrics.vercel.app/acceleration-video.html" target="_blank" rel="noopener noreferrer"><span><strong>First-Step Acceleration</strong><small>Measure your first move</small></span><b aria-hidden="true">↗</b></a>
+                <a href="https://grit-metrics.vercel.app/" target="_blank" rel="noopener noreferrer"><span><strong>Jumps &amp; Leaderboard</strong><small>Open the Metrics app to choose a tool</small></span><b aria-hidden="true">↗</b></a>
+              </div><small>Opens separately · sign-in may be required</small>
             </article>
           </div>
           {!athlete && target && history.length > 0 && <button className="hot" onClick={()=>go(19,{athleteId:target,assessmentDraft:true})}>Review assessment plan &amp; ratings</button>}

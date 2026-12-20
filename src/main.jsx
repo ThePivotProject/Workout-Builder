@@ -21,7 +21,6 @@ import { Ratings } from "./ratings";
 import { today } from "./dates";
 import { Picker } from "./preview";
 import { CoachChallenge } from "./challenge";
-import { Metrics } from "./metrics";
 import { Athlete } from "./athlete";
 import { Deck } from "./deck";
 import { Recovery } from "./recovery";
@@ -195,6 +194,7 @@ function App({ preview, exit, restoredCoach = false }) {
     : [{ name: "Demo athlete", id: "Demo athlete" }, ...JSON.parse(localStorage.getItem("grit-quick-athletes") || "[]")];
   const display = (id) => people.find((p) => p.id === id)?.name || "Family";
   function go(n, options = null) {
+    if(n===13)n=22;
     if(n===19)setBuilderContext(options);
     if (n === 1 || n === 2) selectAthlete(null);
     route(n);
@@ -292,14 +292,14 @@ function App({ preview, exit, restoredCoach = false }) {
     16: "Athlete assessment",
     17: "GRIT Performance Circuit",
     18: "Live Gym",
-    19: "GRIT Builder",
+    19: "The GRIT Pit",
     22: "Assessments & Turf",
     21: "GRIT on Turf",
     15: athlete ? "Coach’s Corner" : "Command Center",
     14: athlete ? "GRIT Score" : "The GRIT Live",
   };
   const links = athlete
-    ? [8, 10, 22, 13]
+    ? [8, 10, 22]
     : [0, 19, 22];
   const link = (i) => (
     <button
@@ -307,7 +307,7 @@ function App({ preview, exit, restoredCoach = false }) {
       aria-current={page === i ? "page" : undefined}
       onClick={() => go(i)}
     >
-      {(!athlete && ({0: "Today / Gym TV", 19: "Builder", 22: "Turf & Assessments"})[i]) || (athlete && ({8: "Today", 10: "This Week", 13: "Metrics / Progress", 22: "Metrics & Turf"})[i]) || nav[i] || labels[i]}
+      {(!athlete && ({0: "Today / Gym TV", 19: "The GRIT Pit", 22: "Turf & Assessments"})[i]) || (athlete && ({8: "Today", 10: "This Week", 13: "Metrics / Progress", 22: "Metrics & Turf"})[i]) || nav[i] || labels[i]}
     </button>
   );
   if (!athlete && page === 20) return <Curated people={people} close={()=>go(0)} />;
@@ -400,16 +400,6 @@ function App({ preview, exit, restoredCoach = false }) {
         {page === 14 &&
           !preview &&
           (athlete ? <Ratings /> : <Live {...{ people, data, notify }} />)}
-        {page === 13 && (
-          <Metrics
-            athlete={athlete}
-            people={people}
-            rows={data.metrics}
-            ageBoard={data.ageBoard}
-            store={store}
-            notify={notify}
-          />
-        )}
         {page === 17 && !athlete && (
           <PerformanceCircuit {...{ people, data, store, notify }} />
         )}

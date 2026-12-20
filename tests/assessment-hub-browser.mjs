@@ -6,7 +6,7 @@ try {
  page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
  await page.goto((process.env.BASE_URL||'http://127.0.0.1:4173/')+'?demo');
  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Turf & Assessments',exact:true}).click();
- await page.locator('.ah-top select').selectOption({label:'Demo athlete'});await page.getByRole('button',{name:'Start 7 tests'}).click();
+ assert.equal(await page.locator('.ah-launch-links a').count(),3);assert.equal(await page.getByRole('button',{name:'Open app metrics'}).count(),0);await page.locator('.ah-top select').selectOption({label:'Demo athlete'});await page.getByRole('button',{name:'Start 7 tests'}).click();
  assert.equal(await page.locator('.assessment-hub').evaluate(el=>Math.round(el.getBoundingClientRect().height)),844);
  await page.getByLabel('Age at assessment').fill('14');await page.getByRole('button',{name:'🎥 Record live video'}).click();await page.waitForTimeout(1200);await page.getByRole('button',{name:'Stop recording'}).click();await page.getByRole('button',{name:'Remove clip'}).waitFor();
  const values=[[4.52,4.52],[60,60],[100,93,4.2],[8],[1.70],[4.2],[6.2,0]];
